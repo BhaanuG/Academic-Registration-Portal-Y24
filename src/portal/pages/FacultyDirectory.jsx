@@ -87,7 +87,7 @@ export default function FacultyDirectory({ cluster }) {
       const tableRows = directoryRows.map(({ person, subjectName, subject, teachingComponent }) => [
         person.id,
         person.name,
-        subject ? sectionFor(person.id, cluster) : "S - 58",
+        sectionFor(subject?.code || subjectName, person.id, teachingComponent, cluster || "Cluster 2"),
         `${teachingComponent} (${componentNames[teachingComponent] || teachingComponent})`,
         subject?.code || "TBA",
         subjectName,
@@ -278,7 +278,7 @@ export default function FacultyDirectory({ cluster }) {
                 </td>
                 <td>
                   <span className="font-semibold text-slate-800 text-xs">
-                    {subject ? sectionFor(person.id, cluster) : "S - 58"}
+                    {sectionFor(subject?.code || subjectName, person.id, teachingComponent, cluster || "Cluster 2")}
                   </span>
                 </td>
                 <td>
