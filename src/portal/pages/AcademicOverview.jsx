@@ -104,7 +104,7 @@ export default function Overview({ studentId, goTo }) {
               </div>
               <div>
                 <dt>ADDON DEGREE TRACK</dt>
-                <dd>{student.specialization && student.specialization.trim() ? "Specialization" : "—"}</dd>
+                <dd>Specialization</dd>
               </div>
               <div>
                 <dt>CURRENT TERM LEVEL</dt>
