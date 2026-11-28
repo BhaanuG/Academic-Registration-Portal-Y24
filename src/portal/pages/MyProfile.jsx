@@ -137,19 +137,19 @@ export default function Profile({ studentId }) {
             {/* 1. Student Name */}
             <div className="field-block">
               <span className="field-label">Student Name</span>
-              <input disabled value={student.name || "—"} readOnly className="field-input readonly font-medium" />
+              <input disabled value={student.name || "—"} readOnly className="field-input readonly font-bold text-slate-900" />
             </div>
 
             {/* 2. Roll Number */}
             <div className="field-block">
               <span className="field-label">Roll Number</span>
-              <input disabled value={student.username || student.studentId || studentId} readOnly className="field-input readonly font-semibold" />
+              <input disabled value={student.username || student.studentId || studentId} readOnly className="field-input readonly font-bold text-slate-900" />
             </div>
 
             {/* 3. Department */}
             <div className="field-block">
               <span className="field-label">Department</span>
-              <input disabled value={student.department || "CSE-2"} readOnly className="field-input readonly" />
+              <input disabled value={student.department || "CSE-2"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 4. Specialization */}
@@ -159,68 +159,68 @@ export default function Profile({ studentId }) {
                 disabled
                 value={student.specialization && student.specialization.trim() ? student.specialization : "—"}
                 readOnly
-                className="field-input readonly font-medium text-blue-800"
+                className="field-input readonly font-bold text-slate-900"
               />
             </div>
 
             {/* 5. Batch */}
             <div className="field-block">
               <span className="field-label">Batch</span>
-              <input disabled value={student.batch || "2024–2028"} readOnly className="field-input readonly" />
+              <input disabled value={student.batch || "2024–2028"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 6. Current Term */}
             <div className="field-block">
               <span className="field-label">Current Term</span>
-              <input disabled value="Third Year · Semester 6 (2026–27 EVEN)" readOnly className="field-input readonly font-medium" />
+              <input disabled value="Third Year · Semester 6 (2026–27 EVEN)" readOnly className="field-input readonly font-bold text-slate-900" />
             </div>
 
             {/* 7. University Email */}
             <div className="field-block">
               <span className="field-label">University Email</span>
-              <input disabled value={student.universityEmail || `${studentId}@kluniversity.in`} readOnly className="field-input readonly" />
+              <input disabled value={student.universityEmail || `${studentId}@kluniversity.in`} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 8. Mobile Number */}
             <div className="field-block">
               <span className="field-label">Mobile Number</span>
-              <input disabled value={student.mobileNumber || "—"} readOnly className="field-input readonly" />
+              <input disabled value={student.mobileNumber || "—"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 9. Gender */}
             <div className="field-block">
               <span className="field-label">Gender</span>
-              <input disabled value={student.gender || "—"} readOnly className="field-input readonly" />
+              <input disabled value={student.gender || "—"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 10. Residential Status */}
             <div className="field-block">
               <span className="field-label">Residential Status</span>
-              <input disabled value={student.residencyStatus || "Day Scholar"} readOnly className="field-input readonly" />
+              <input disabled value={student.residencyStatus || "Day Scholar"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 11. Parent / Guardian Name */}
             <div className="field-block">
               <span className="field-label">Parent / Guardian Name</span>
-              <input disabled value={student.parentName || "—"} readOnly className="field-input readonly" />
+              <input disabled value={student.parentName || "—"} readOnly className="field-input readonly font-bold text-slate-900" />
             </div>
 
             {/* 12. Parent Contact Number */}
             <div className="field-block">
               <span className="field-label">Parent Contact Number</span>
-              <input disabled value={student.parentPhoneNumber || "—"} readOnly className="field-input readonly" />
+              <input disabled value={student.parentPhoneNumber || "—"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
 
             {/* 13. Faculty Counselor */}
             <div className="field-block">
               <span className="field-label">Faculty Counselor</span>
-              <input disabled value={student.counselor?.name || "Faculty Counselor"} readOnly className="field-input readonly font-medium" />
+              <input disabled value={student.counselor?.name || "Faculty Counselor"} readOnly className="field-input readonly font-bold text-slate-900" />
             </div>
 
             {/* 14. Counselor Mobile Number */}
             <div className="field-block">
               <span className="field-label">Counselor Mobile Number</span>
-              <input disabled value={student.counselor?.mobileNumber || "—"} readOnly className="field-input readonly" />
+              <input disabled value={student.counselor?.mobileNumber || "—"} readOnly className="field-input readonly font-semibold text-slate-900" />
             </div>
           </div>
         </section>
