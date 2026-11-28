@@ -268,8 +268,20 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #059669;
+  color: #94a3b8;
   margin-top: 2px;
+}
+
+.selected-course-nav button b.completed {
+  color: #059669;
+}
+
+.selected-course-nav button b.pending {
+  color: #d97706;
+}
+
+.selected-course-nav button b.in-progress {
+  color: #2563eb;
 }
 
 .cohort-chip {

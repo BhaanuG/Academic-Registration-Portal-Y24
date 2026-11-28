@@ -114,10 +114,16 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
             const completed =
               item &&
               (prefs[`${item.code}-L`] || []).filter(Boolean).length === 3;
+            const statusClass = !item
+              ? "pending"
+              : completed
+              ? "completed"
+              : "in-progress";
+
             return (
               <button
                 key={bucket.id}
-                className={`${activeEntry.bucket.id === bucket.id ? "active" : ""} ${!item ? "selection-error" : ""}`}
+                className={`${activeEntry.bucket.id === bucket.id ? "active" : ""} ${statusClass}`}
                 onClick={() => setActiveBucket(bucket.id)}
               >
                 <span>{bucket.id}</span>
@@ -131,12 +137,12 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
                     <small>Select a subject in {bucket.id} to continue</small>
                   )}
                 </div>
-                <b>
+                <b className={`status-pill ${statusClass}`}>
                   {!item
                     ? "Action required"
                     : completed
                       ? "Complete"
-                      : `${item.components.length} part${item.components.length > 1 ? "s" : ""}`}
+                      : "Pending"}
                 </b>
               </button>
             );
