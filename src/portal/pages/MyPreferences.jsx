@@ -143,44 +143,8 @@ export default function MyPreference({ selections, prefs, cluster }) {
         }
       />
 
-      {/* Metric / Status Strip */}
-      <div className="summary-metrics-strip">
-        <div className="metric-chip">
-          <Layers size={18} className="text-amber-700" />
-          <div>
-            <span>Registered Subjects</span>
-            <strong>{selectedCoursesCount} of {buckets.length} Buckets Chosen</strong>
-          </div>
-        </div>
-
-        <div className="metric-chip">
-          <ShieldCheck size={18} className="text-emerald-700" />
-          <div>
-            <span>Lecture Rankings</span>
-            <strong>{completedLecturePrefs} of {selectedCoursesCount} Fully Ranked</strong>
-          </div>
-        </div>
-
-        <div className="metric-chip">
-          <CheckCircle2 size={18} className="text-amber-700" />
-          <div>
-            <span>Academic Cohort</span>
-            <strong>{cluster || "Cluster 2"}</strong>
-          </div>
-        </div>
-      </div>
-
       <div className="my-preferences-container">
         <div className="my-preferences-table-wrap" ref={tableRef}>
-          <div className="summary-print-header">
-            <div>
-              <h2>Koneru Lakshmaiah Education Foundation</h2>
-              <p>Academic Registration Portal · Student Course &amp; Faculty Preferences</p>
-            </div>
-            <div className="print-cohort-tag">
-              <span>Cohort: <strong>{cluster || "Cluster 2"}</strong></span>
-            </div>
-          </div>
 
           <table className="summary-table">
             <thead>
