@@ -3,9 +3,9 @@ import { Link } from "react-router";
 import PageHeading from "../components/common/PageHeading";
 import PreferenceSelect from "../components/academic/PreferenceSelect";
 import { buckets, componentNames, faculty, getSubSectionFaculty, sectionBase, sectionFor } from "../services/academicData";
-import { RotateCcw, AlertTriangle, CheckCircle2, X } from "lucide-react";
+import { RotateCcw, AlertTriangle, CheckCircle2, X, Download, FileText, Info } from "lucide-react";
 
-export default function Preferences({ selections, prefs, setPrefs, cluster }) {
+export default function Preferences({ studentId, selections, prefs, setPrefs, cluster }) {
   const entries = buckets.map((bucket) => ({
     bucket,
     subject: bucket.subjects.find((subject) => subject.code === selections[bucket.id]),
@@ -13,6 +13,8 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
   const [activeBucket, setActiveBucket] = useState(entries[0].bucket.id);
   const [showResetAllModal, setShowResetAllModal] = useState(false);
   const [showResetCurrentModal, setShowResetCurrentModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [isDownloading, setIsDownloading] = useState(false);
   const [resetStatus, setResetStatus] = useState("");
 
   const activeEntry = entries.find((entry) => entry.bucket.id === activeBucket) || entries[0];
@@ -75,6 +77,157 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
     setTimeout(() => setResetStatus(""), 4000);
   };
 
+  // PDF Export Handlers
+  const handleDownloadMyFacultyDirectory = async () => {
+    setIsDownloading(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const autoTableModule = await import("jspdf-autotable");
+      const autoTable = autoTableModule.default || autoTableModule;
+
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const currentCluster = cluster || "Cluster 2";
+
+      // Header Banner
+      doc.setFillColor(36, 52, 77); // KLEF Navy
+      doc.rect(0, 0, 210, 24, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Koneru Lakshmaiah Education Foundation", 14, 11);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(190, 205, 225);
+      doc.text(`Student Faculty Directory · Exclusively for ${studentId || "Student"} (${currentCluster})`, 14, 18);
+
+      // Meta Info
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+      const allCourses = buckets.flatMap((b) => b.subjects);
+      const rows = faculty.flatMap((person) =>
+        person.subjects.flatMap((subName) => {
+          const matchedSub = allCourses.find((c) => c.name === subName);
+          return person.components.map((comp) => [
+            person.id,
+            person.name,
+            sectionFor(matchedSub?.code || subName, person.id, comp, currentCluster),
+            `${comp} (${componentNames[comp] || comp})`,
+            matchedSub?.code || "TBA",
+            subName,
+          ]);
+        })
+      );
+
+      doc.text(`Generated on: ${today}  |  Student ID: ${studentId || "Student"}  |  Cohort: ${currentCluster}  |  Allocations: ${rows.length}`, 14, 31);
+
+      autoTable(doc, {
+        startY: 35,
+        head: [["EMP ID", "Faculty Member", "Section", "Component", "Course Code", "Course Name"]],
+        body: rows,
+        theme: "striped",
+        headStyles: { fillColor: [36, 52, 77], textColor: [255, 255, 255], fontSize: 8, fontStyle: "bold", halign: "left" },
+        bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], rowPageBreak: "avoid" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: { 0: { cellWidth: 22 }, 1: { cellWidth: 46, fontStyle: "bold" }, 2: { cellWidth: 20 }, 3: { cellWidth: 32 }, 4: { cellWidth: 24 }, 5: { cellWidth: 46 } },
+        margin: { left: 14, right: 14, bottom: 16 },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(148, 163, 184);
+          doc.text(`Page ${data.pageNumber} of ${pageCount}  ·  Exclusively for ${studentId || "Student"} (${currentCluster})  ·  KLEF`, 14, doc.internal.pageSize.height - 8);
+        },
+      });
+
+      doc.save(`KLEF-Faculty-Directory-${currentCluster.replace(/\s+/g, "_")}.pdf`);
+      setShowDownloadModal(false);
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
+  const handleDownloadEntireFacultyDirectory = async () => {
+    setIsDownloading(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const autoTableModule = await import("jspdf-autotable");
+      const autoTable = autoTableModule.default || autoTableModule;
+
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+      // Header Banner
+      doc.setFillColor(36, 52, 77); // KLEF Navy
+      doc.rect(0, 0, 210, 24, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Koneru Lakshmaiah Education Foundation", 14, 11);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(190, 205, 225);
+      doc.text("Entire Institutional Faculty Directory · Combined Cluster 1 & Cluster 2", 14, 18);
+
+      const allCourses = buckets.flatMap((b) => b.subjects);
+      const rows = [];
+
+      ["Cluster 1", "Cluster 2"].forEach((clst) => {
+        faculty.forEach((person) => {
+          person.subjects.forEach((subName) => {
+            const matchedSub = allCourses.find((c) => c.name === subName);
+            person.components.forEach((comp) => {
+              rows.push([
+                person.id,
+                person.name,
+                clst,
+                sectionFor(matchedSub?.code || subName, person.id, comp, clst),
+                `${comp} (${componentNames[comp] || comp})`,
+                matchedSub?.code || "TBA",
+                subName,
+              ]);
+            });
+          });
+        });
+      });
+
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Generated on: ${today}  |  Combined Institutional Allocation  |  Total Records: ${rows.length}`, 14, 31);
+
+      autoTable(doc, {
+        startY: 35,
+        head: [["EMP ID", "Faculty Member", "Cluster", "Section", "Comp", "Course Code", "Course Name"]],
+        body: rows,
+        theme: "striped",
+        headStyles: { fillColor: [36, 52, 77], textColor: [255, 255, 255], fontSize: 8, fontStyle: "bold", halign: "left" },
+        bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], rowPageBreak: "avoid" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 40, fontStyle: "bold" }, 2: { cellWidth: 20 }, 3: { cellWidth: 18 }, 4: { cellWidth: 20 }, 5: { cellWidth: 24 }, 6: { cellWidth: 40 } },
+        margin: { left: 14, right: 14, bottom: 16 },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(148, 163, 184);
+          doc.text(`Page ${data.pageNumber} of ${pageCount}  ·  KLEF Combined Faculty Directory (Clusters 1 & 2)`, 14, doc.internal.pageSize.height - 8);
+        },
+      });
+
+      doc.save("KLEF-Faculty-Directory.pdf");
+      setShowDownloadModal(false);
+    } catch (err) {
+      console.error("PDF generation failed:", err);
+    } finally {
+      setIsDownloading(false);
+    }
+  };
+
   const rankLabels = ["First preference", "Second preference", "Third preference"];
   const subComponents = subject ? subject.components.filter((c) => c !== "L") : [];
 
@@ -84,7 +237,16 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
         title="Faculty Preferences"
         description="Rank three faculty choices for Lecture. Each selected lecture section unlocks a dedicated sub-preference table to rank sub-sections (A, B, C) for Tutorial, Practical, and Skill."
         aside={
-          <div className="flex flex-col items-end gap-2">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="faculty-download-icon-btn"
+              onClick={() => setShowDownloadModal(true)}
+              title="Download Faculty Directory PDF"
+              aria-label="Download Faculty Directory PDF"
+            >
+              <Download size={18} />
+            </button>
             <button
               type="button"
               className="reset-action-pill"
@@ -527,6 +689,89 @@ export default function Preferences({ selections, prefs, setPrefs, cluster }) {
               >
                 <RotateCcw size={15} />
                 <span>Confirm Reset All</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Faculty Directory Download Options Modal */}
+      {showDownloadModal && (
+        <div className="modal-backdrop-centered" onClick={() => !isDownloading && setShowDownloadModal(false)}>
+          <div
+            className="admin-confirm-dialog"
+            style={{ maxWidth: "560px", width: "95%" }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="admin-confirm-header">
+              <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
+                <FileText size={24} className="text-blue-600" />
+              </div>
+              <div>
+                <h2>Faculty Allocation Directory</h2>
+                <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
+              </div>
+            </div>
+
+            <div className="admin-confirm-body">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
+                <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+                <div>
+                  <strong>Exclusive Student Allocation Notice:</strong>
+                  <p className="mt-1 text-slate-700">
+                    This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
+                  </p>
+                </div>
+              </div>
+
+              <div className="admin-confirm-summary-box">
+                <div className="admin-confirm-row">
+                  <span>Student ID:</span>
+                  <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+                </div>
+                <div className="admin-confirm-row">
+                  <span>Assigned Cohort Cluster:</span>
+                  <strong className="text-blue-700">{cluster || "Cluster 2"}</strong>
+                </div>
+                <div className="admin-confirm-row">
+                  <span>Section Range:</span>
+                  <span className="font-medium text-slate-700">
+                    {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setShowDownloadModal(false)}
+                disabled={isDownloading}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="primary-btn"
+                style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
+                onClick={handleDownloadMyFacultyDirectory}
+                disabled={isDownloading}
+              >
+                <Download size={15} />
+                <span>{isDownloading ? "Generating PDF…" : "Download My Faculty Directory"}</span>
+              </button>
+              <button
+                type="button"
+                className="primary-btn"
+                style={{ background: "#0f172a", borderColor: "#020617" }}
+                onClick={handleDownloadEntireFacultyDirectory}
+                disabled={isDownloading}
+              >
+                <Download size={15} />
+                <span>{isDownloading ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
               </button>
             </div>
           </div>

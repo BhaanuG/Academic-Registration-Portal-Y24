@@ -69,6 +69,7 @@ function PortalRoute() {
     if (page === "preferences")
       return (
         <FacultyPreferences
+          studentId={studentId}
           selections={selections}
           prefs={preferences}
           setPrefs={setPreferences}
