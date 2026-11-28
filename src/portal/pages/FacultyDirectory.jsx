@@ -150,11 +150,6 @@ export default function FacultyDirectory({ cluster }) {
         description="Search and inspect faculty allocations, teaching components (L, T, P, S), and section distributions across all offered semester courses."
         aside={
           <div className="flex items-center gap-3">
-            <div className="status-stamp">
-              <span>ASSIGNED COHORT</span>
-              <strong>{cluster || "Cluster 2"}</strong>
-            </div>
-
             <button
               type="button"
               className="faculty-download-icon-btn"

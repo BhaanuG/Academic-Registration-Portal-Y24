@@ -732,10 +732,6 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                   <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
                 </div>
                 <div className="admin-confirm-row">
-                  <span>Assigned Cohort Cluster:</span>
-                  <strong className="text-blue-700">{cluster || "Cluster 2"}</strong>
-                </div>
-                <div className="admin-confirm-row">
                   <span>Section Range:</span>
                   <span className="font-medium text-slate-700">
                     {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
