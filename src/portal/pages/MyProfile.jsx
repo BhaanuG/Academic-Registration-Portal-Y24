@@ -123,13 +123,7 @@ export default function Profile({ studentId }) {
               </div>
               <div>
                 <h2>Student Information</h2>
-                <p className="text-xs text-slate-500 font-medium">Verified Academic Enrollment Identity</p>
               </div>
-            </div>
-
-            <div className="verified-badge-pill flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full text-xs font-semibold">
-              <Shield size={13} className="text-emerald-600" />
-              <span>Official University Record</span>
             </div>
           </div>
 
