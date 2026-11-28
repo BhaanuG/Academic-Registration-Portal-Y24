@@ -23,8 +23,9 @@ import CoursesPage from "./admin/CoursesPage";
 import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
-import { getAllStudents } from "../services/studentData";
+import { getAllStudents, updateStudentRecord, deleteStudentRecord, updateStudentPasswordInSql } from "../services/studentData";
 import { readLocalRecord, writeLocalRecord, clearInMemoryStore } from "../services/api";
+import { sha256 } from "../services/authService";
 import {
   adminNavigation,
   resources,
@@ -255,26 +256,46 @@ export default function Admin() {
     } else {
       const updatedRec = { ...editing, ...formData, updatedAt: new Date().toISOString() };
       currentList = currentList.map((r) => (r.id === editing.id ? updatedRec : r));
+
+      // If updating a student record, synchronize immediately to the central student database
+      if (resource === "students") {
+        const studentId = updatedRec.username || updatedRec.studentId || updatedRec.id;
+        updateStudentRecord(studentId, updatedRec);
+      }
     }
 
     writeLocalRecord(localKey, currentList);
     setRecords(currentList);
     setEditing(null);
-    setStatus("Demonstration record saved locally.");
+    setStatus("Record saved and synchronized to portal database.");
   };
 
   const remove = async (record) => {
     if (!window.confirm("Are you sure you want to delete this record?")) return;
     const localKey = `klef-admin-${resource}`;
     const updatedList = records.filter((r) => r.id !== record.id);
+
+    // If deleting a student record, synchronize immediately to the central student database
+    if (resource === "students") {
+      const studentId = record.username || record.studentId || record.id;
+      deleteStudentRecord(studentId);
+    }
+
     writeLocalRecord(localKey, updatedList);
     setRecords(updatedList);
-    setStatus("Demonstration record deleted.");
+    setStatus("Record deleted and removed from portal database.");
   };
 
   const resetPassword = async (record) => {
-    if (!record.dateOfBirth) return setStatus("Add a date of birth before resetting this password.");
-    setStatus(`Demonstration reset: Password for ${record.name} set to Date of Birth (${record.dateOfBirth}).`);
+    const targetDob = record.dateOfBirth || "2007-01-01";
+    const studentId = record.username || record.studentId || record.id;
+    try {
+      const dobHash = await sha256(targetDob);
+      updateStudentPasswordInSql(studentId, dobHash);
+      setStatus(`Password for ${record.name} (${studentId}) successfully reset to Date of Birth (${targetDob}).`);
+    } catch {
+      setStatus(`Failed to reset password for ${record.name}.`);
+    }
   };
 
   const logout = async () => {

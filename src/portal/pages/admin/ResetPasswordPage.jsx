@@ -12,6 +12,8 @@ import {
 } from "lucide-react";
 import DatePicker from "../../components/common/DatePicker";
 import { readLocalRecord, writeLocalRecord } from "../../services/api";
+import { findStudentById, updateStudentRecord, updateStudentPasswordInSql } from "../../services/studentData";
+import { sha256 } from "../../services/authService";
 
 export default function AdminResetPasswordPage() {
   const [identifier, setIdentifier] = useState("");
@@ -41,11 +43,15 @@ export default function AdminResetPasswordPage() {
     setIsSearching(true);
     setNotFound(false);
 
-    // Look up student from live store first, then remote
+    // Look up student from live store first, then database
     const localStudents = readLocalRecord("klef-admin-students", []);
     let found = localStudents.find(
       (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
     );
+
+    if (!found) {
+      found = findStudentById(cleanId);
+    }
 
     if (found) {
       setMatchedAccount({
@@ -54,7 +60,7 @@ export default function AdminResetPasswordPage() {
         identifier: found.username,
         name: found.name || "Student",
         email: found.universityEmail || `${found.username}@kluniversity.in`,
-        department: "Computer Science & Engineering",
+        department: found.department || "Computer Science & Engineering",
         cluster: found.cluster || "Cluster 2",
         dateOfBirth: found.dateOfBirth || "2007-01-01",
         counselor: found.counselor?.name || "Dr. S. Srinivasa Rao",
@@ -62,36 +68,8 @@ export default function AdminResetPasswordPage() {
       setDobPassword(found.dateOfBirth || "2007-01-01");
       setIsSearching(false);
     } else {
-      // Check live store records or default student record
-      const localStudents = readLocalRecord("klef-admin-students", []);
-      const remoteStudent = localStudents.find(
-        (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
-      );
-      if (remoteStudent || cleanId === "98494XXXXX") {
-        const studentRecord = remoteStudent || {
-          id: "student-98494XXXXX",
-          username: "98494XXXXX",
-          name: "Anirudh Varma",
-          universityEmail: "98494XXXXX@kluniversity.in",
-          cluster: "Cluster 2",
-          dateOfBirth: "2007-01-01",
-        };
-        setMatchedAccount({
-          id: studentRecord.id || studentRecord.username,
-          type: "student",
-          identifier: studentRecord.username,
-          name: studentRecord.name || "Student",
-          email: studentRecord.universityEmail || `${studentRecord.username}@kluniversity.in`,
-          department: "Computer Science & Engineering",
-          cluster: studentRecord.cluster || "Cluster 2",
-          dateOfBirth: studentRecord.dateOfBirth || "2007-01-01",
-          counselor: "Dr. S. Srinivasa Rao",
-        });
-        setDobPassword(studentRecord.dateOfBirth || "2007-01-01");
-      } else {
-        setMatchedAccount(null);
-        setNotFound(true);
-      }
+      setMatchedAccount(null);
+      setNotFound(true);
       setIsSearching(false);
     }
   }, [identifier]);
@@ -120,16 +98,21 @@ export default function AdminResetPasswordPage() {
       );
       writeLocalRecord("klef-admin-students", updated);
 
+      // Synchronize directly into central database store and reset password hash
+      const dobHash = await sha256(dobPassword);
+      updateStudentRecord(targetId, { dateOfBirth: dobPassword, passwordHash: dobHash });
+      updateStudentPasswordInSql(targetId, dobHash);
+
       setMessage({
         type: "success",
-        title: "Demonstration Reset Completed",
-        text: `Credential updated for ${matchedAccount.name} (${targetId}) in demonstration state. (In production, password reset requires institutional backend synchronization).`,
+        title: "Password Reset Completed",
+        text: `Credential updated for ${matchedAccount.name} (${targetId}) in portal database. Student can now log in with the updated Date of Birth (${dobPassword}).`,
       });
     } catch {
       setMessage({
         type: "error",
         title: "Reset Operation Failed",
-        text: "Demonstration error while resetting student record.",
+        text: "Error while resetting student record in database.",
       });
     } finally {
       setIsSubmitting(false);
