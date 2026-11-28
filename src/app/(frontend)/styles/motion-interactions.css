@@ -279,7 +279,8 @@ textarea:focus,
 }
 
 .student-detail-drawer {
-  animation: drawer-slide-in var(--motion-notice) var(--motion-ease) both !important;
+  animation: modal-enter var(--motion-standard) var(--motion-ease) both !important;
+  transform-origin: center center;
 }
 
 /* --------------------------------------------------------------------------

@@ -263,88 +263,120 @@
   font-size: var(--text-sm);
 }
 
-/* Detail Drawer Styles */
+/* Detail Modal Popup Styles */
 .student-detail-drawer-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.4);
-  backdrop-filter: blur(2px);
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(4px);
   z-index: 1000;
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
 }
 
 .student-detail-drawer {
-  width: 440px;
-  max-width: 90vw;
-  height: 100%;
+  width: 100%;
+  max-width: 600px;
+  max-height: 85vh;
   background: var(--surface-card);
-  box-shadow: var(--shadow-xl);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-xl, 16px);
+  box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25), 0 0 0 1px rgba(15, 23, 42, 0.05);
   display: flex;
   flex-direction: column;
-  animation: slideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  overflow: hidden;
+  animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-@keyframes slideIn {
+@keyframes modalPopIn {
   from {
-    transform: translateX(100%);
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
   }
   to {
-    transform: translateX(0);
+    opacity: 1;
+    transform: scale(1) translateY(0);
   }
 }
 
 .drawer-header {
-  padding: 1.5rem 1.75rem;
+  padding: 1.25rem 1.75rem;
+  background: var(--surface-subtle);
   border-bottom: 1px solid var(--border-default);
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
+  gap: 1rem;
+}
+
+.drawer-title-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .drawer-title-group h2 {
   font-size: var(--text-xl);
   font-weight: 700;
   color: var(--text-main);
-  margin-top: 2px;
+  margin: 0;
+  line-height: 1.25;
 }
 
 .drawer-id-tag {
   display: inline-block;
+  align-self: flex-start;
   margin-top: 4px;
   font-size: var(--text-xs);
   font-weight: 700;
   color: #1d4ed8;
   background: #eff6ff;
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
+  border: 1px solid #bfdbfe;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  letter-spacing: 0.02em;
 }
 
 .drawer-close-btn {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--radius-md);
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md, 8px);
   border: 1px solid var(--border-default);
-  background: var(--surface-subtle);
+  background: var(--surface-card);
   color: var(--text-muted);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  flex-shrink: 0;
+  transition: all 0.15s ease;
 }
 
 .drawer-close-btn:hover {
-  background: var(--surface-card);
-  color: var(--text-main);
+  background: #f1f5f9;
+  color: #0f172a;
+  border-color: #cbd5e1;
 }
 
 .drawer-content {
   flex: 1;
   overflow-y: auto;
-  padding: 1.75rem;
+  padding: 1.5rem 1.75rem;
   display: flex;
   flex-direction: column;
-  gap: var(--space-6);
+  gap: 1.25rem;
+}
+
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
 }
 
 .drawer-section h3 {
@@ -352,39 +384,47 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: var(--text-muted);
-  padding-bottom: 8px;
-  border-bottom: 1px solid var(--border-default);
-  margin-bottom: var(--space-3);
+  color: #475569;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  margin: 0;
 }
 
 .drawer-dl {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.drawer-dl.drawer-dl-single {
   grid-template-columns: 1fr;
-  gap: 10px;
 }
 
 .drawer-dl > div {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  flex-direction: column;
+  gap: 2px;
   font-size: var(--text-sm);
 }
 
 .drawer-dl dt {
-  color: var(--text-muted);
-  font-size: var(--text-xs);
+  color: #64748b;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
 }
 
 .drawer-dl dd {
   font-weight: 600;
-  color: var(--text-main);
+  color: #0f172a;
   margin: 0;
-  text-align: right;
+  font-size: 0.875rem;
+  word-break: break-word;
 }
 
 .drawer-actions {
-  margin-top: auto;
-  padding-top: var(--space-4);
+  margin-top: 0.5rem;
+  padding-top: 0.25rem;
 }
 

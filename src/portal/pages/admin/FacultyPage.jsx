@@ -340,23 +340,27 @@ export default function FacultyPage({
         </table>
       </div>
 
-      {/* Slide-out Faculty Detail Drawer */}
+      {/* Centered Faculty Detail Modal */}
       {selectedFaculty && (
         <div className="student-detail-drawer-scrim" onClick={() => setSelectedFaculty(null)}>
           <aside
             className="student-detail-drawer"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="faculty-modal-title"
           >
             <div className="drawer-header">
               <div className="drawer-title-group">
                 <span className="kicker">Faculty Assignment Profile</span>
-                <h2>{selectedFaculty.facultyName}</h2>
+                <h2 id="faculty-modal-title">{selectedFaculty.facultyName}</h2>
                 <span className="drawer-id-tag">EMP ID: {selectedFaculty.employeeId}</span>
               </div>
               <button
                 type="button"
                 className="drawer-close-btn"
                 onClick={() => setSelectedFaculty(null)}
+                aria-label="Close dialog"
               >
                 <X size={18} />
               </button>
@@ -396,7 +400,7 @@ export default function FacultyPage({
                 <dl className="drawer-dl">
                   <div>
                     <dt>Designation</dt>
-                    <dd>{selectedFaculty.designation || "Associate Professor"}</dd>
+                    <dd>{selectedFaculty.designation || "Faculty Member"}</dd>
                   </div>
                   <div>
                     <dt>Department</dt>

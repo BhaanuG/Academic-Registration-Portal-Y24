@@ -318,23 +318,27 @@ export default function BucketsPage({
         </table>
       </div>
 
-      {/* Slide-out Bucket Detail Drawer */}
+      {/* Centered Bucket Detail Modal */}
       {selectedBucket && (
         <div className="student-detail-drawer-scrim" onClick={() => setSelectedBucket(null)}>
           <aside
             className="student-detail-drawer"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bucket-modal-title"
           >
             <div className="drawer-header">
               <div className="drawer-title-group">
                 <span className="kicker">Bucket Detail Profile</span>
-                <h2>{selectedBucket.title}</h2>
+                <h2 id="bucket-modal-title">{selectedBucket.title}</h2>
                 <span className="drawer-id-tag">Bucket Code: {selectedBucket.code}</span>
               </div>
               <button
                 type="button"
                 className="drawer-close-btn"
                 onClick={() => setSelectedBucket(null)}
+                aria-label="Close dialog"
               >
                 <X size={18} />
               </button>

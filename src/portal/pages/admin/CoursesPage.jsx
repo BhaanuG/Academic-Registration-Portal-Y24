@@ -356,23 +356,27 @@ export default function CoursesPage({
         </table>
       </div>
 
-      {/* Slide-out Course Detail Drawer */}
+      {/* Centered Course Detail Modal */}
       {selectedCourse && (
         <div className="student-detail-drawer-scrim" onClick={() => setSelectedCourse(null)}>
           <aside
             className="student-detail-drawer"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="course-modal-title"
           >
             <div className="drawer-header">
               <div className="drawer-title-group">
                 <span className="kicker">Course Specification</span>
-                <h2>{selectedCourse.name}</h2>
+                <h2 id="course-modal-title">{selectedCourse.name}</h2>
                 <span className="drawer-id-tag">{selectedCourse.courseCode}</span>
               </div>
               <button
                 type="button"
                 className="drawer-close-btn"
                 onClick={() => setSelectedCourse(null)}
+                aria-label="Close dialog"
               >
                 <X size={18} />
               </button>

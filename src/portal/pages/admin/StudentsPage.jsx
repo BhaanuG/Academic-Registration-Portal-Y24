@@ -318,101 +318,133 @@ export default function StudentsPage({
         </table>
       </div>
 
-      {/* Slide-out Student Detail Drawer */}
+      {/* Centered Student Detail Modal */}
       {selectedStudent && (
         <div className="student-detail-drawer-scrim" onClick={() => setSelectedStudent(null)}>
           <aside
             className="student-detail-drawer"
             onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-modal-title"
           >
             <div className="drawer-header">
               <div className="drawer-title-group">
                 <span className="kicker">Student Detail Profile</span>
-                <h2>{selectedStudent.name}</h2>
+                <h2 id="student-modal-title">{selectedStudent.name}</h2>
                 <span className="drawer-id-tag">ID: {selectedStudent.username}</span>
               </div>
               <button
                 type="button"
                 className="drawer-close-btn"
                 onClick={() => setSelectedStudent(null)}
+                aria-label="Close dialog"
               >
                 <X size={18} />
               </button>
             </div>
 
             <div className="drawer-content">
-              {/* Section: Academic Identity */}
+              {/* Section: Academic Registration */}
               <div className="drawer-section">
-                <h3>Academic Registration</h3>
+                <h3>Academic Details</h3>
                 <dl className="drawer-dl">
                   <div>
                     <dt>Assigned Cluster</dt>
                     <dd>{selectedStudent.cluster || "Cluster 2"}</dd>
                   </div>
                   <div>
+                    <dt>Department</dt>
+                    <dd>{selectedStudent.department || "Computer Science & Engineering"}</dd>
+                  </div>
+                  <div>
+                    <dt>Programme</dt>
+                    <dd>{selectedStudent.programme || "B.Tech"}</dd>
+                  </div>
+                  <div>
                     <dt>Residency Status</dt>
-                    <dd>{selectedStudent.residencyStatus || "Hosteler"}</dd>
+                    <dd>{selectedStudent.residencyStatus || "Day Scholar"}</dd>
                   </div>
-                  <div>
-                    <dt>Date of Birth</dt>
-                    <dd>{selectedStudent.dateOfBirth || "2005-04-18"}</dd>
-                  </div>
-                  <div>
-                    <dt>Gender</dt>
-                    <dd>{selectedStudent.gender || "Male"}</dd>
-                  </div>
+                  {selectedStudent.dateOfBirth && (
+                    <div>
+                      <dt>Date of Birth</dt>
+                      <dd>{selectedStudent.dateOfBirth}</dd>
+                    </div>
+                  )}
+                  {selectedStudent.gender && (
+                    <div>
+                      <dt>Gender</dt>
+                      <dd>{selectedStudent.gender}</dd>
+                    </div>
+                  )}
                 </dl>
               </div>
 
-              {/* Section: Contact & Identity */}
+              {/* Section: Contact & Communication */}
               <div className="drawer-section">
-                <h3>Contact &amp; Identification</h3>
+                <h3>Contact Information</h3>
                 <dl className="drawer-dl">
                   <div>
                     <dt>Institutional Email</dt>
                     <dd>{selectedStudent.universityEmail || `${selectedStudent.username}@kluniversity.in`}</dd>
                   </div>
-                  <div>
-                    <dt>Personal Email</dt>
-                    <dd>{selectedStudent.personalEmail || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Mobile Number</dt>
-                    <dd>{selectedStudent.mobileNumber || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Aadhaar Number</dt>
-                    <dd>{selectedStudent.aadhaarNumber || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>APAAR Number</dt>
-                    <dd>{selectedStudent.aapaarNumber || "—"}</dd>
-                  </div>
+                  {selectedStudent.personalEmail && (
+                    <div>
+                      <dt>Personal Email</dt>
+                      <dd>{selectedStudent.personalEmail}</dd>
+                    </div>
+                  )}
+                  {selectedStudent.mobileNumber && (
+                    <div>
+                      <dt>Mobile Number</dt>
+                      <dd>{selectedStudent.mobileNumber}</dd>
+                    </div>
+                  )}
+                  {selectedStudent.parentName && (
+                    <div>
+                      <dt>Parent / Guardian</dt>
+                      <dd>{selectedStudent.parentName}</dd>
+                    </div>
+                  )}
+                  {selectedStudent.parentPhoneNumber && (
+                    <div>
+                      <dt>Parent Contact</dt>
+                      <dd>{selectedStudent.parentPhoneNumber}</dd>
+                    </div>
+                  )}
                 </dl>
               </div>
 
-              {/* Section: Parent & Counselor */}
-              <div className="drawer-section">
-                <h3>Counselor &amp; Guardian</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Faculty Counselor</dt>
-                    <dd>{selectedStudent.counselor?.name || "Dr. S. Srinivasa Rao"}</dd>
-                  </div>
-                  <div>
-                    <dt>Counselor ID</dt>
-                    <dd>{selectedStudent.counselor?.employeeId || "KLEF0864"}</dd>
-                  </div>
-                  <div>
-                    <dt>Parent Name</dt>
-                    <dd>{selectedStudent.parentName || "—"}</dd>
-                  </div>
-                  <div>
-                    <dt>Parent Phone</dt>
-                    <dd>{selectedStudent.parentPhoneNumber || "—"}</dd>
-                  </div>
-                </dl>
-              </div>
+              {/* Section: Counselor Information if assigned */}
+              {selectedStudent.counselor?.name && (
+                <div className="drawer-section">
+                  <h3>Counselor Details</h3>
+                  <dl className="drawer-dl">
+                    <div>
+                      <dt>Faculty Counselor</dt>
+                      <dd>{selectedStudent.counselor.name}</dd>
+                    </div>
+                    {selectedStudent.counselor.employeeId && (
+                      <div>
+                        <dt>Counselor ID</dt>
+                        <dd>{selectedStudent.counselor.employeeId}</dd>
+                      </div>
+                    )}
+                    {selectedStudent.counselor.designation && (
+                      <div>
+                        <dt>Designation</dt>
+                        <dd>{selectedStudent.counselor.designation}</dd>
+                      </div>
+                    )}
+                    {selectedStudent.counselor.mobileNumber && (
+                      <div>
+                        <dt>Contact Number</dt>
+                        <dd>{selectedStudent.counselor.mobileNumber}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+              )}
 
               <div className="drawer-actions">
                 <button
