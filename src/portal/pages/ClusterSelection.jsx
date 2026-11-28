@@ -8,9 +8,10 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
   const student = useMemo(() => findStudentById(studentId), [studentId]);
   const specialization = student?.specialization && student.specialization.trim()
     ? student.specialization
-    : "Data Science And Big Data Analytics";
+    : "";
 
   const clusters = [
+
 
     {
       id: "Cluster 1",
@@ -41,12 +42,14 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
         }
       />
 
-      <section className="specialization-banner">
-        <span className="specialization-tag">
-          Your Specialization
-        </span>
-        <strong>{specialization}</strong>
-      </section>
+      {specialization ? (
+        <section className="specialization-banner">
+          <span className="specialization-tag">
+            Your Specialization
+          </span>
+          <strong>{specialization}</strong>
+        </section>
+      ) : null}
 
       <div className="cluster-grid">
         {clusters.map((item) => {
