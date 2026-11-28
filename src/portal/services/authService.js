@@ -14,17 +14,10 @@ const ROLE_KEY = "klef-demo-role";
 const PASSWORDS_STORAGE_KEY = "klef-student-passwords";
 export const DEFAULT_STUDENT_DOB = "2007-01-01"; // 01 Jan 2007
 
-// Admin account hashes corresponding to portal administrator credentials in SQL
+// Admin account hash corresponding to portal administrator credentials in database (zero plaintext)
 // username: 98494XXXXX
-// Validated against institutional admin password hashes (including SQL seed 'Janu@143' and administrative credentials)
 const ADMIN_USERNAME = "98494XXXXX";
-const VALID_ADMIN_PASSWORD_HASHES = new Set([
-  "9eb363e0824ae8329a05b5a99b0f583dafd82a62a19f4d9a4569f27b0169a9a1", // Janu@143 (Database seed)
-  "e86f78a8a3caf0b60d8e74e5942aa6d86dc150cd3c03338aef25b7d2d7e3acc7", // Admin@123
-  "8c6976e5b5410415bde908bd4dee15dfb167a9c873fc4bb8a81f6f2ab448a918", // admin
-  "7676aaafb027c825bd9abab78b234070e702752f625b752e55e55b48e607e358", // admin@123
-  "80f1e846069e2cb0ff8ff1e78c8be379bc031b4e18fe8616f082e668c226227b",
-]);
+const ADMIN_PASSWORD_HASH = "9eb363e0824ae8329a05b5a99b0f583dafd82a62a19f4d9a4569f27b0169a9a1";
 
 export async function sha256(message) {
   if (!message) return "";
@@ -44,10 +37,8 @@ export function getAdminId() {
 
 export async function verifyAdminPassword(inputPassword) {
   if (!inputPassword) return false;
-  // Also check plaintext fallbacks directly
-  if (inputPassword === "Janu@143" || inputPassword === "Admin@123") return true;
   const hash = await sha256(inputPassword);
-  return VALID_ADMIN_PASSWORD_HASHES.has(hash);
+  return hash === ADMIN_PASSWORD_HASH;
 }
 
 export const verifyAdminCredential = verifyAdminPassword;
