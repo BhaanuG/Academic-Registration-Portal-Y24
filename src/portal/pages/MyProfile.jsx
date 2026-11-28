@@ -1,6 +1,7 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
+import DatePicker from "../components/common/DatePicker";
 import { passwordsMatch } from "../utils/validation";
 import { findStudentById } from "../services/studentData";
 import {
@@ -245,21 +246,25 @@ export default function Profile({ studentId }) {
               {/* Current Password Field */}
               <div className="field-block">
                 <span className="field-label">Current Password</span>
-                <PasswordInput
-                  value={currentPassword}
-                  onChange={(event) => setCurrentPassword(event.target.value)}
-                  autoComplete="current-password"
-                  placeholder={
-                    isCustomized
-                      ? "Enter your current password"
-                      : "Enter current password (e.g. 2007-01-01)"
-                  }
-                  required
-                />
+                {isCustomized ? (
+                  <PasswordInput
+                    value={currentPassword}
+                    onChange={(event) => setCurrentPassword(event.target.value)}
+                    autoComplete="current-password"
+                    placeholder="Enter your current password"
+                    required
+                  />
+                ) : (
+                  <DatePicker
+                    value={currentPassword}
+                    onChange={(val) => setCurrentPassword(val)}
+                    label="Current Password"
+                  />
+                )}
                 <small className="field-help-text">
                   {isCustomized
                     ? "Enter your existing password"
-                    : "Default initial credential: Jan 1 2007 (2007-01-01)"}
+                    : "Select your default initial credential date (01 Jan 2007)"}
                 </small>
               </div>
 
