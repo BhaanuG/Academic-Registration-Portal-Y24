@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, BriefcaseBusiness, Code2, ExternalLink, Github, Linkedin, Mail, Sparkles, Trophy } from "lucide-react";
+import { ArrowDown, ArrowLeft, BriefcaseBusiness, Code, Code2, ExternalLink, Github, Linkedin, Mail, Sparkles, Trophy } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import Brand from "../components/common/Brand";
 import PortalFooter from "../components/layout/PortalFooter";
@@ -10,6 +10,7 @@ const links = [
   ["Email", "mailto:Bhaanugali@gmail.com", Mail],
   ["LinkedIn", "https://www.linkedin.com/in/bhaanu-gali/", Linkedin],
   ["GitHub", "https://github.com/BhaanuG", Github],
+  ["LeetCode", "https://leetcode.com/u/GBhaanu/", Code],
   ["HackerRank", "https://www.hackerrank.com/profile/G_Bhaanu", Code2],
   ["CodeChef", "https://www.codechef.com/users/g_bhaanu_01", Trophy],
   ["Portfolio", "https://gbhaanu.netlify.app/", BriefcaseBusiness],
@@ -20,6 +21,11 @@ export default function Developer() {
   const { studentId } = useAuth();
   const returnTo = location.state?.from || (studentId ? getLastRoute() : "/") || "/";
   const [isScrolled, setIsScrolled] = useState(false);
+
+  // Ensure whenever the user/student navigates to this page it opens from the top
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, []);
 
   useEffect(() => {
     const handleScroll = () => {

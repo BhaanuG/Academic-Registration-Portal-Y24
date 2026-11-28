@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Navigate, Route, Routes, useNavigate, useParams } from "react-router";
+import { Navigate, Route, Routes, useNavigate, useParams, useLocation } from "react-router";
 import PortalShell from "../components/layout/PortalShell";
 import { useAuth } from "../hooks/useAuth";
 import { useSubjects } from "../hooks/useSubjects";
@@ -109,16 +109,29 @@ function PortalRoute() {
   );
 }
 
+function ScrollToTop() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
+  return null;
+}
+
 export function PortalRoutes() {
   return (
-    <Routes>
-      <Route path="/" element={<Login />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai" element={<Developer />} />
-      <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
-      <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Login />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai" element={<Developer />} />
+        <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
+        <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
