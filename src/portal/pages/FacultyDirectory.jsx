@@ -2,7 +2,7 @@ import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import { useFaculty } from "../hooks/useFaculty";
 import { buckets, componentNames, faculty, sectionFor } from "../services/academicData";
-import { Search, UserRound, ArrowUpDown, Filter, BookOpen, Layers, X, Download, FileText, Info } from "lucide-react";
+import { Search, UserRound, ArrowUpDown, Filter, BookOpen, Layers, X, Download, FileText, Users } from "lucide-react";
 import OverlayPortal from "../components/common/OverlayPortal";
 
 export default function FacultyDirectory({ studentId, cluster }) {
@@ -398,73 +398,136 @@ export default function FacultyDirectory({ studentId, cluster }) {
           <div className="modal-backdrop-centered" onClick={() => !isExporting && setShowDownloadModal(false)}>
             <div
               className="admin-confirm-dialog"
-              style={{ maxWidth: "560px", width: "95%" }}
+              style={{
+                maxWidth: "600px",
+                width: "92%",
+                borderRadius: "24px",
+                padding: "2rem 2.25rem",
+                boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
+                background: "#ffffff",
+                border: "none",
+              }}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
             >
-              <div className="admin-confirm-header">
-                <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
-                  <FileText size={24} className="text-blue-600" />
-                </div>
-                <div>
-                  <h2>Faculty Allocation Directory</h2>
-                  <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
-                </div>
-              </div>
-
-              <div className="admin-confirm-body">
-                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
-                  <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+              {/* Header */}
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3.5">
+                  <div
+                    style={{
+                      width: "44px",
+                      height: "44px",
+                      borderRadius: "14px",
+                      background: "#fef3c7",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      flexShrink: 0,
+                    }}
+                  >
+                    <FileText size={22} className="text-amber-700" />
+                  </div>
                   <div>
-                    <strong>Exclusive Student Allocation Notice:</strong>
-                    <p className="mt-1 text-slate-700">
-                      This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
+                    <h2 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.25 }}>
+                      Faculty Directory Export
+                    </h2>
+                    <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "2px 0 0 0" }}>
+                      Choose your preferred export scope
                     </p>
                   </div>
                 </div>
-
-                <div className="admin-confirm-summary-box">
-                  <div className="admin-confirm-row">
-                    <span>Student ID:</span>
-                    <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
-                  </div>
-                  <div className="admin-confirm-row">
-                    <span>Section Range:</span>
-                    <span className="font-medium text-slate-700">
-                      {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
-                    </span>
-                  </div>
-                </div>
+                <button
+                  type="button"
+                  style={{
+                    background: "transparent",
+                    border: "none",
+                    color: "#94a3b8",
+                    cursor: "pointer",
+                    padding: "4px",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderRadius: "8px",
+                  }}
+                  onClick={() => setShowDownloadModal(false)}
+                  aria-label="Close dialog"
+                >
+                  <X size={20} />
+                </button>
               </div>
 
-              <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              {/* Notice Box */}
+              <div
+                style={{
+                  background: "#fffbeb",
+                  border: "1px solid #fef3c7",
+                  borderRadius: "14px",
+                  padding: "0.875rem 1.125rem",
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.5,
+                  color: "#92400e",
+                  marginBottom: "1.25rem",
+                }}
+              >
+                <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "98494XXXXX"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
+              </div>
+
+              {/* Description text */}
+              <p style={{ fontSize: "0.8125rem", color: "#64748b", marginBottom: "1.25rem", lineHeight: 1.45 }}>
+                You can download your personalized cohort directory or export the entire university catalog across all clusters:
+              </p>
+
+              {/* Stacked Action Buttons */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 <button
                   type="button"
-                  className="secondary-btn"
-                  onClick={() => setShowDownloadModal(false)}
-                  disabled={isExporting}
-                >
-                  Close
-                </button>
-                <button
-                  type="button"
-                  className="primary-btn"
-                  style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    padding: "0.875rem 1.25rem",
+                    borderRadius: "14px",
+                    background: "#d97706",
+                    color: "#ffffff",
+                    fontWeight: 600,
+                    fontSize: "0.875rem",
+                    border: "none",
+                    cursor: "pointer",
+                    boxShadow: "0 4px 14px rgba(217, 119, 6, 0.3)",
+                    transition: "all 0.15s ease",
+                  }}
                   onClick={handleDownloadMyFacultyDirectory}
                   disabled={isExporting}
                 >
-                  <Download size={15} />
+                  <Download size={16} />
                   <span>{isExporting ? "Generating PDF…" : "Download My Faculty Directory"}</span>
                 </button>
+
                 <button
                   type="button"
-                  className="primary-btn"
-                  style={{ background: "#0f172a", borderColor: "#020617" }}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    gap: "8px",
+                    padding: "0.875rem 1.25rem",
+                    borderRadius: "14px",
+                    background: "#f8fafc",
+                    color: "#334155",
+                    fontWeight: 600,
+                    fontSize: "0.875rem",
+                    border: "1px solid #e2e8f0",
+                    cursor: "pointer",
+                    transition: "all 0.15s ease",
+                  }}
                   onClick={handleDownloadEntireFacultyDirectory}
                   disabled={isExporting}
                 >
-                  <Download size={15} />
+                  <Users size={16} />
                   <span>{isExporting ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
                 </button>
               </div>
