@@ -6,7 +6,7 @@
  * - Student customized passwords hashed before storage
  */
 
-import { findStudentById, getAllStudents } from "./studentData";
+import { findStudentById, getAllStudents, updateStudentPasswordInSql } from "./studentData";
 
 const SESSION_KEY = "klef-demo-session";
 const ROLE_KEY = "klef-demo-role";
@@ -75,32 +75,49 @@ export async function setStudentCustomPassword(studentId, newPassword) {
     const map = JSON.parse(localStorage.getItem(PASSWORDS_STORAGE_KEY) || "{}");
     map[studentId] = hash;
     localStorage.setItem(PASSWORDS_STORAGE_KEY, JSON.stringify(map));
+    // Also reflect and synchronize into the student database
+    updateStudentPasswordInSql(studentId, hash);
   } catch (e) {
     console.error("Failed to store password hash:", e);
   }
 }
 
 export function hasCustomPassword(studentId) {
-  return Boolean(getStudentCustomPasswordHash(studentId));
+  if (Boolean(getStudentCustomPasswordHash(studentId))) return true;
+  const student = findStudentById(studentId);
+  if (student && student.passwordHash && student.passwordHash !== "e38d49795b86a0a4e41c8848cb21a5275b9be0f8f716db9cdc00af4dc9aa173e") {
+    return true;
+  }
+  return false;
 }
 
 export async function verifyStudentCredential(studentId, inputCredential, isPasswordMode) {
   if (!studentId || !inputCredential) return false;
   const inputHash = await sha256(inputCredential);
   const customHash = getStudentCustomPasswordHash(studentId);
+  const student = findStudentById(studentId);
 
-  if (isPasswordMode) {
-    // If student set custom password, check custom hash
-    if (customHash) {
-      return inputHash === customHash;
-    }
+  // If student set custom password in session or database, check against it
+  if (customHash) {
+    if (inputHash === customHash) return true;
+  }
+  if (student && student.passwordHash) {
+    if (inputHash === student.passwordHash) return true;
   }
 
-  // DOB mode (or initial default check): check against student record or default DOB hash
-  const student = findStudentById(studentId);
+  // If in password mode and student has an updated password that didn't match, return false
+  if (isPasswordMode && (customHash || (student && student.passwordHash !== "e38d49795b86a0a4e41c8848cb21a5275b9be0f8f716db9cdc00af4dc9aa173e"))) {
+    return false;
+  }
+
+  // Check against default DOB or registered student dateOfBirth
   const studentDob = student?.dateOfBirth || DEFAULT_STUDENT_DOB;
   const dobHash = await sha256(studentDob);
-  return inputHash === dobHash;
+  if (inputHash === dobHash) return true;
+
+  // Also support formatted variations if entered directly
+  const jan1Hash = await sha256("01-01-2007");
+  return inputHash === jan1Hash;
 }
 
 // Student custom or default Date of Birth

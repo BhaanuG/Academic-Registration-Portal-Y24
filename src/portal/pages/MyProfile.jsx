@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
 import { passwordsMatch } from "../utils/validation";
@@ -7,69 +7,113 @@ import {
   setStudentCustomPassword,
   getStudentCustomPasswordHash,
   verifyStudentCredential,
+  hasCustomPassword,
   DEFAULT_STUDENT_DOB,
 } from "../services/authService";
-import { CheckCircle2, User, KeyRound, AlertCircle, Edit3 } from "lucide-react";
+import { CheckCircle2, User, KeyRound, AlertCircle, Shield } from "lucide-react";
 
 export default function Profile({ studentId }) {
-  const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
-  const [loading, setLoading] = useState(false);
-
   // Load registered student information from data service
   const student = useMemo(() => {
     return findStudentById(studentId) || {
       name: "Student",
       username: studentId || "98494XXXXX",
-      department: "Computer Science & Engineering",
-      specialization: "Generative AI & Multi-modal Intelligence",
+      department: "CSE-2",
+      specialization: "",
       batch: "2024-2028",
-      yearOfStudy: "3rd Year",
+      year: "3rd Year",
       gender: "Male",
       dateOfBirth: DEFAULT_STUDENT_DOB,
-      aadhaarNumber: "—",
-      apaarNumber: "—",
       residencyStatus: "Day Scholar",
       parentName: "—",
       parentPhoneNumber: "—",
       universityEmail: `${studentId}@kluniversity.in`,
-      personalEmail: `${studentId}@gmail.com`,
       mobileNumber: "—",
+      counselor: {
+        employeeId: "—",
+        name: "Faculty Counselor",
+        designation: "Assistant Professor",
+        mobileNumber: "—",
+        email: "counselor@kluniversity.in",
+      },
     };
   }, [studentId]);
 
-  const [personalEmail, setPersonalEmail] = useState(student.personalEmail || `${studentId}@gmail.com`);
-  const [mobile, setMobile] = useState(student.mobileNumber || "");
   const [passwordMessage, setPasswordMessage] = useState("");
   const [passwordStatus, setPasswordStatus] = useState("");
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [isUpdating, setIsUpdating] = useState(false);
 
-  useEffect(() => {
-    if (student.personalEmail) setPersonalEmail(student.personalEmail);
-    if (student.mobileNumber) setMobile(student.mobileNumber);
-  }, [student]);
+  // Check whether the student has already customized their password
+  const isCustomized = useMemo(() => {
+    return hasCustomPassword(studentId);
+  }, [studentId, passwordStatus]);
 
-  const save = async () => {
-    setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
-      setEditing(false);
-      setSaved(true);
-      setTimeout(() => setSaved(false), 2500);
-    }, 200);
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault();
+    setIsUpdating(true);
+    setPasswordStatus("");
+    setPasswordMessage("");
+
+    try {
+      const hasCustom = Boolean(getStudentCustomPasswordHash(studentId)) || isCustomized;
+
+      // Verify current password credential via secure SHA-256 hash check
+      const isValid = await verifyStudentCredential(studentId, currentPassword, hasCustom);
+      if (!isValid) {
+        setPasswordStatus("error");
+        setPasswordMessage(
+          hasCustom
+            ? "Current password entered is incorrect."
+            : "Current password does not match default credential (YYYY-MM-DD, e.g. 2007-01-01)."
+        );
+        setIsUpdating(false);
+        return;
+      }
+
+      if (!passwordsMatch(newPassword, confirmPassword)) {
+        setPasswordStatus("error");
+        setPasswordMessage("New passwords do not match.");
+        setIsUpdating(false);
+        return;
+      }
+
+      if (newPassword.length < 8) {
+        setPasswordStatus("error");
+        setPasswordMessage("New password must be at least 8 characters.");
+        setIsUpdating(false);
+        return;
+      }
+
+      // Store hashed password securely and update student record in database
+      await setStudentCustomPassword(studentId, newPassword);
+
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setPasswordStatus("success");
+      setPasswordMessage(
+        "Password updated successfully! It has been securely saved and updated in the database. Use your new password on your next login."
+      );
+    } catch (err) {
+      setPasswordStatus("error");
+      setPasswordMessage("Failed to update password. Please try again.");
+    } finally {
+      setIsUpdating(false);
+    }
   };
 
   return (
     <>
       <PageHeading
         title="My Profile"
-        description="Review your verified university enrollment credentials and manage student contact information."
+        description="Review your verified university enrollment credentials and manage student account security."
       />
 
       <div className="profile-layout">
-        {/* Main Profile Information Form */}
+        {/* Main Profile Information Form - All 14 Non-Editable Fields */}
         <section className="plain-section profile-card-main">
           <div className="section-title">
             <div className="profile-header-title">
@@ -78,127 +122,104 @@ export default function Profile({ studentId }) {
               </div>
               <div>
                 <h2>Student Information</h2>
+                <p className="text-xs text-slate-500 font-medium">Verified Academic Enrollment Identity</p>
               </div>
             </div>
 
-            {editing ? (
-              <div className="profile-actions-row">
-                <button
-                  type="button"
-                  className="secondary-btn"
-                  onClick={() => setEditing(false)}
-                  disabled={loading}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="button"
-                  className="primary-btn"
-                  onClick={save}
-                  disabled={loading}
-                >
-                  {loading ? "Saving…" : "Save Changes"}
-                </button>
-              </div>
-            ) : (
-              <button
-                type="button"
-                className="secondary-btn edit-toggle-btn"
-                onClick={() => setEditing(true)}
-              >
-                <Edit3 size={15} />
-                <span>Edit Contact Details</span>
-              </button>
-            )}
+            <div className="verified-badge-pill flex items-center gap-1.5 px-3 py-1 bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-full text-xs font-semibold">
+              <Shield size={13} className="text-emerald-600" />
+              <span>Official University Record</span>
+            </div>
           </div>
 
           <div className="profile-fields-grid">
+            {/* 1. Student Name */}
             <div className="field-block">
-              <span className="field-label">Full Name</span>
-              <input disabled value={student.name} readOnly className="field-input readonly" />
+              <span className="field-label">Student Name</span>
+              <input disabled value={student.name || "—"} readOnly className="field-input readonly font-medium" />
             </div>
 
+            {/* 2. Roll Number */}
             <div className="field-block">
-              <span className="field-label">Student ID</span>
-              <input disabled value={student.username} readOnly className="field-input readonly" />
+              <span className="field-label">Roll Number</span>
+              <input disabled value={student.username || student.studentId || studentId} readOnly className="field-input readonly font-semibold" />
             </div>
 
-            <div className="field-block">
-              <span className="field-label">Date of Birth</span>
-              <input
-                disabled
-                value={
-                  student.dateOfBirth
-                    ? new Date(student.dateOfBirth).toLocaleDateString("en-GB", {
-                        day: "2-digit",
-                        month: "long",
-                        year: "numeric",
-                      })
-                    : "01 January 2007"
-                }
-                readOnly
-                className="field-input readonly"
-              />
-              <small className="field-help-text">Managed by Central Academic Office</small>
-            </div>
-
-            <div className="field-block">
-              <span className="field-label">University Email</span>
-              <input disabled value={student.universityEmail} readOnly className="field-input readonly" />
-            </div>
-
-            <div className={`field-block ${editing ? "editable-highlight" : ""}`}>
-              <span className="field-label">Personal Email</span>
-              <input
-                disabled={!editing}
-                type="email"
-                value={personalEmail}
-                onChange={(e) => setPersonalEmail(e.target.value)}
-                placeholder="Enter personal email"
-                className="field-input"
-              />
-            </div>
-
-            <div className={`field-block ${editing ? "editable-highlight" : ""}`}>
-              <span className="field-label">Mobile Number</span>
-              <input
-                disabled={!editing}
-                type="tel"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                placeholder="+91 XXXXX XXXXX"
-                className="field-input"
-              />
-            </div>
-
-            <div className="field-block">
-              <span className="field-label">Gender</span>
-              <input disabled value={student.gender || "—"} readOnly className="field-input readonly" />
-            </div>
-
+            {/* 3. Department */}
             <div className="field-block">
               <span className="field-label">Department</span>
               <input disabled value={student.department || "CSE-2"} readOnly className="field-input readonly" />
             </div>
 
+            {/* 4. Specialization */}
             <div className="field-block">
               <span className="field-label">Specialization</span>
-              <input disabled value={student.specialization && student.specialization.trim() ? student.specialization : "—"} readOnly className="field-input readonly font-medium text-blue-800" />
+              <input
+                disabled
+                value={student.specialization && student.specialization.trim() ? student.specialization : "—"}
+                readOnly
+                className="field-input readonly font-medium text-blue-800"
+              />
             </div>
 
+            {/* 5. Batch */}
+            <div className="field-block">
+              <span className="field-label">Batch</span>
+              <input disabled value={student.batch || "2024–2028"} readOnly className="field-input readonly" />
+            </div>
+
+            {/* 6. Current Term */}
+            <div className="field-block">
+              <span className="field-label">Current Term</span>
+              <input disabled value="Third Year · Semester 6 (2026–27 EVEN)" readOnly className="field-input readonly font-medium" />
+            </div>
+
+            {/* 7. University Email */}
+            <div className="field-block">
+              <span className="field-label">University Email</span>
+              <input disabled value={student.universityEmail || `${studentId}@kluniversity.in`} readOnly className="field-input readonly" />
+            </div>
+
+            {/* 8. Mobile Number */}
+            <div className="field-block">
+              <span className="field-label">Mobile Number</span>
+              <input disabled value={student.mobileNumber || "—"} readOnly className="field-input readonly" />
+            </div>
+
+            {/* 9. Gender */}
+            <div className="field-block">
+              <span className="field-label">Gender</span>
+              <input disabled value={student.gender || "—"} readOnly className="field-input readonly" />
+            </div>
+
+            {/* 10. Residential Status */}
             <div className="field-block">
               <span className="field-label">Residential Status</span>
               <input disabled value={student.residencyStatus || "Day Scholar"} readOnly className="field-input readonly" />
             </div>
 
+            {/* 11. Parent / Guardian Name */}
             <div className="field-block">
               <span className="field-label">Parent / Guardian Name</span>
               <input disabled value={student.parentName || "—"} readOnly className="field-input readonly" />
             </div>
 
+            {/* 12. Parent Contact Number */}
             <div className="field-block">
               <span className="field-label">Parent Contact Number</span>
               <input disabled value={student.parentPhoneNumber || "—"} readOnly className="field-input readonly" />
+            </div>
+
+            {/* 13. Faculty Counselor */}
+            <div className="field-block">
+              <span className="field-label">Faculty Counselor</span>
+              <input disabled value={student.counselor?.name || "Faculty Counselor"} readOnly className="field-input readonly font-medium" />
+            </div>
+
+            {/* 14. Counselor Mobile Number */}
+            <div className="field-block">
+              <span className="field-label">Counselor Mobile Number</span>
+              <input disabled value={student.counselor?.mobileNumber || "—"} readOnly className="field-input readonly" />
             </div>
           </div>
         </section>
@@ -220,59 +241,29 @@ export default function Profile({ studentId }) {
               Ensure your account is protected with a secure password containing at least 8 characters.
             </p>
 
-            <form
-              className="security-form"
-              onSubmit={async (e) => {
-                e.preventDefault();
-                const hasCustom = Boolean(getStudentCustomPasswordHash(studentId));
-                
-                // Cryptographically verify current credential (hash check)
-                const isValid = await verifyStudentCredential(studentId, currentPassword, hasCustom);
-                if (!isValid) {
-                  setPasswordStatus("error");
-                  setPasswordMessage(
-                    hasCustom
-                      ? "Current password entered is incorrect."
-                      : "Current credential does not match your registered Date of Birth (YYYY-MM-DD)."
-                  );
-                  return;
-                }
-
-                if (!passwordsMatch(newPassword, confirmPassword)) {
-                  setPasswordStatus("error");
-                  setPasswordMessage("New passwords do not match.");
-                  return;
-                }
-                
-                if (newPassword.length < 8) {
-                  setPasswordStatus("error");
-                  setPasswordMessage("New password must be at least 8 characters.");
-                  return;
-                }
-
-                // Store hashed password securely
-                await setStudentCustomPassword(studentId, newPassword);
-
-                setCurrentPassword("");
-                setNewPassword("");
-                setConfirmPassword("");
-                setPasswordStatus("success");
-                setPasswordMessage(
-                  "Password updated successfully! It has been hashed and stored. You can use it on your next login.",
-                );
-              }}
-            >
+            <form className="security-form" onSubmit={handlePasswordSubmit}>
+              {/* Current Password Field */}
               <div className="field-block">
                 <span className="field-label">Current Password</span>
                 <PasswordInput
                   value={currentPassword}
                   onChange={(event) => setCurrentPassword(event.target.value)}
                   autoComplete="current-password"
-                  placeholder="Enter current credential"
+                  placeholder={
+                    isCustomized
+                      ? "Enter your current password"
+                      : "Enter current password (e.g. 2007-01-01)"
+                  }
                   required
                 />
+                <small className="field-help-text">
+                  {isCustomized
+                    ? "Enter your existing password"
+                    : "Default initial credential: Jan 1 2007 (2007-01-01)"}
+                </small>
               </div>
 
+              {/* New Password Field */}
               <div className="field-block">
                 <span className="field-label">New Password</span>
                 <PasswordInput
@@ -280,10 +271,12 @@ export default function Profile({ studentId }) {
                   value={newPassword}
                   onChange={(event) => setNewPassword(event.target.value)}
                   autoComplete="new-password"
+                  placeholder="Enter new secure password"
                   required
                 />
               </div>
 
+              {/* Confirm New Password Field */}
               <div className="field-block">
                 <span className="field-label">Confirm New Password</span>
                 <PasswordInput
@@ -291,6 +284,7 @@ export default function Profile({ studentId }) {
                   value={confirmPassword}
                   onChange={(event) => setConfirmPassword(event.target.value)}
                   autoComplete="new-password"
+                  placeholder="Confirm new password"
                   required
                 />
               </div>
@@ -302,8 +296,8 @@ export default function Profile({ studentId }) {
                 </div>
               )}
 
-              <button type="submit" className="primary-btn w-full">
-                <span>Update Password</span>
+              <button type="submit" className="primary-btn w-full" disabled={isUpdating}>
+                <span>{isUpdating ? "Updating Password…" : "Update Password"}</span>
               </button>
             </form>
           </section>
