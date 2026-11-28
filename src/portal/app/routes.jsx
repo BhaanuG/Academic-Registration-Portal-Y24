@@ -76,7 +76,7 @@ function PortalRoute() {
           cluster={cluster || "Cluster 2"}
         />
       );
-    if (page === "directory") return <FacultyDirectory cluster={cluster || "Cluster 2"} />;
+    if (page === "directory") return <FacultyDirectory studentId={studentId} cluster={cluster || "Cluster 2"} />;
     if (page === "my-preference")
       return (
         <MyPreferences

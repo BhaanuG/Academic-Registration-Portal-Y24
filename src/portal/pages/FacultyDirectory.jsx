@@ -1,15 +1,16 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import { useFaculty } from "../hooks/useFaculty";
-import { buckets, componentNames, sectionFor } from "../services/academicData";
-import { Search, UserRound, ArrowUpDown, Filter, BookOpen, Layers, X, Download } from "lucide-react";
+import { buckets, componentNames, faculty, sectionFor } from "../services/academicData";
+import { Search, UserRound, ArrowUpDown, Filter, BookOpen, Layers, X, Download, FileText, Info } from "lucide-react";
 
-export default function FacultyDirectory({ cluster }) {
+export default function FacultyDirectory({ studentId, cluster }) {
   const [query, setQuery] = useState("");
   const [courseCode, setCourseCode] = useState("All courses");
   const [component, setComponent] = useState("All components");
   const [facultyOrder, setFacultyOrder] = useState("asc");
   const [isExporting, setIsExporting] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
 
   const facultyList = useFaculty(facultyOrder);
   const courses = useMemo(() => {
@@ -44,8 +45,8 @@ export default function FacultyDirectory({ cluster }) {
 
   const hasActiveFilters = query.trim() !== "" || courseCode !== "All courses" || component !== "All components";
 
-  // Export full faculty data to PDF
-  const handleDownloadPdf = async () => {
+  // Export exclusive student faculty directory
+  const handleDownloadMyFacultyDirectory = async () => {
     if (isExporting) return;
     setIsExporting(true);
     try {
@@ -59,6 +60,8 @@ export default function FacultyDirectory({ cluster }) {
         format: "a4",
       });
 
+      const currentCluster = cluster || "Cluster 2";
+
       // Header Banner
       doc.setFillColor(36, 52, 77); // KLEF Navy
       doc.rect(0, 0, 210, 24, "F");
@@ -71,7 +74,7 @@ export default function FacultyDirectory({ cluster }) {
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9);
       doc.setTextColor(190, 205, 225);
-      doc.text("Academic Semester 5 · Faculty Allocation Directory", 14, 18);
+      doc.text(`Student Faculty Directory · Exclusively for ${studentId || "Student"} (${currentCluster})`, 14, 18);
 
       // Meta Info
       doc.setFontSize(8);
@@ -81,22 +84,28 @@ export default function FacultyDirectory({ cluster }) {
         month: "short",
         day: "numeric",
       });
-      doc.text(`Generated on: ${today}  |  Assigned Cohort: ${cluster || "Cluster 2"}  |  Total Allocations: ${directoryRows.length}`, 14, 31);
 
-      // Build table rows
-      const tableRows = directoryRows.map(({ person, subjectName, subject, teachingComponent }) => [
-        person.id,
-        person.name,
-        sectionFor(subject?.code || subjectName, person.id, teachingComponent, cluster || "Cluster 2"),
-        `${teachingComponent} (${componentNames[teachingComponent] || teachingComponent})`,
-        subject?.code || "TBA",
-        subjectName,
-      ]);
+      const allCourses = buckets.flatMap((b) => b.subjects);
+      const rows = faculty.flatMap((person) =>
+        person.subjects.flatMap((subName) => {
+          const matchedSub = allCourses.find((c) => c.name === subName);
+          return person.components.map((comp) => [
+            person.id,
+            person.name,
+            sectionFor(matchedSub?.code || subName, person.id, comp, currentCluster),
+            `${comp} (${componentNames[comp] || comp})`,
+            matchedSub?.code || "TBA",
+            subName,
+          ]);
+        })
+      );
+
+      doc.text(`Generated on: ${today}  |  Student ID: ${studentId || "Student"}  |  Cohort: ${currentCluster}  |  Allocations: ${rows.length}`, 14, 31);
 
       autoTable(doc, {
         startY: 35,
         head: [["EMP ID", "Faculty Member", "Section", "Component", "Course Code", "Course Name"]],
-        body: tableRows,
+        body: rows,
         theme: "striped",
         headStyles: {
           fillColor: [36, 52, 77],
@@ -123,21 +132,100 @@ export default function FacultyDirectory({ cluster }) {
         },
         margin: { left: 14, right: 14, bottom: 16 },
         didDrawPage: (data) => {
-          // Footer Page Number
           const pageCount = doc.internal.getNumberOfPages();
           doc.setFontSize(7.5);
           doc.setTextColor(148, 163, 184);
           doc.text(
-            `Page ${data.pageNumber} of ${pageCount}  ·  KLEF Academic Registration Portal`,
+            `Page ${data.pageNumber} of ${pageCount}  ·  Exclusively for ${studentId || "Student"} (${currentCluster})  ·  KLEF`,
             14,
             doc.internal.pageSize.height - 8
           );
         },
       });
 
-      doc.save(`KLEF-Faculty-Directory-${cluster ? cluster.replace(/\s+/g, "_") : "Cohort"}.pdf`);
+      doc.save(`KLEF-Faculty-Directory-${currentCluster.replace(/\s+/g, "_")}.pdf`);
+      setShowDownloadModal(false);
     } catch (err) {
       console.error("PDF generation error:", err);
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Export combined entire faculty directory (Cluster 1 + Cluster 2)
+  const handleDownloadEntireFacultyDirectory = async () => {
+    if (isExporting) return;
+    setIsExporting(true);
+    try {
+      const { jsPDF } = await import("jspdf");
+      const autoTableModule = await import("jspdf-autotable");
+      const autoTable = autoTableModule.default || autoTableModule;
+
+      const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const today = new Date().toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+
+      // Header Banner
+      doc.setFillColor(36, 52, 77); // KLEF Navy
+      doc.rect(0, 0, 210, 24, "F");
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(14);
+      doc.setTextColor(255, 255, 255);
+      doc.text("Koneru Lakshmaiah Education Foundation", 14, 11);
+
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(9);
+      doc.setTextColor(190, 205, 225);
+      doc.text("Entire Institutional Faculty Directory · Combined Cluster 1 & Cluster 2", 14, 18);
+
+      const allCourses = buckets.flatMap((b) => b.subjects);
+      const rows = [];
+
+      ["Cluster 1", "Cluster 2"].forEach((clst) => {
+        faculty.forEach((person) => {
+          person.subjects.forEach((subName) => {
+            const matchedSub = allCourses.find((c) => c.name === subName);
+            person.components.forEach((comp) => {
+              rows.push([
+                person.id,
+                person.name,
+                clst,
+                sectionFor(matchedSub?.code || subName, person.id, comp, clst),
+                `${comp} (${componentNames[comp] || comp})`,
+                matchedSub?.code || "TBA",
+                subName,
+              ]);
+            });
+          });
+        });
+      });
+
+      doc.setFontSize(8);
+      doc.setTextColor(100, 116, 139);
+      doc.text(`Generated on: ${today}  |  Combined Institutional Allocation  |  Total Records: ${rows.length}`, 14, 31);
+
+      autoTable(doc, {
+        startY: 35,
+        head: [["EMP ID", "Faculty Member", "Cluster", "Section", "Comp", "Course Code", "Course Name"]],
+        body: rows,
+        theme: "striped",
+        headStyles: { fillColor: [36, 52, 77], textColor: [255, 255, 255], fontSize: 8, fontStyle: "bold", halign: "left" },
+        bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59], rowPageBreak: "avoid" },
+        alternateRowStyles: { fillColor: [248, 250, 252] },
+        columnStyles: { 0: { cellWidth: 20 }, 1: { cellWidth: 40, fontStyle: "bold" }, 2: { cellWidth: 20 }, 3: { cellWidth: 18 }, 4: { cellWidth: 20 }, 5: { cellWidth: 24 }, 6: { cellWidth: 40 } },
+        margin: { left: 14, right: 14, bottom: 16 },
+        didDrawPage: (data) => {
+          const pageCount = doc.internal.getNumberOfPages();
+          doc.setFontSize(7.5);
+          doc.setTextColor(148, 163, 184);
+          doc.text(`Page ${data.pageNumber} of ${pageCount}  ·  KLEF Combined Faculty Directory (Clusters 1 & 2)`, 14, doc.internal.pageSize.height - 8);
+        },
+      });
+
+      doc.save("KLEF-Faculty-Directory.pdf");
+      setShowDownloadModal(false);
+    } catch (err) {
+      console.error("PDF generation failed:", err);
     } finally {
       setIsExporting(false);
     }
@@ -153,10 +241,10 @@ export default function FacultyDirectory({ cluster }) {
             <button
               type="button"
               className="faculty-download-icon-btn"
-              onClick={handleDownloadPdf}
+              onClick={() => setShowDownloadModal(true)}
               disabled={isExporting}
-              title="Download entire faculty list in PDF format"
-              aria-label="Download faculty list PDF"
+              title="Download Faculty Directory PDF"
+              aria-label="Download Faculty Directory PDF"
             >
               <Download size={18} />
             </button>
@@ -302,6 +390,85 @@ export default function FacultyDirectory({ cluster }) {
           </tbody>
         </table>
       </div>
+
+      {/* Faculty Directory Download Options Modal */}
+      {showDownloadModal && (
+        <div className="modal-backdrop-centered" onClick={() => !isExporting && setShowDownloadModal(false)}>
+          <div
+            className="admin-confirm-dialog"
+            style={{ maxWidth: "560px", width: "95%" }}
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+          >
+            <div className="admin-confirm-header">
+              <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
+                <FileText size={24} className="text-blue-600" />
+              </div>
+              <div>
+                <h2>Faculty Allocation Directory</h2>
+                <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
+              </div>
+            </div>
+
+            <div className="admin-confirm-body">
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
+                <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+                <div>
+                  <strong>Exclusive Student Allocation Notice:</strong>
+                  <p className="mt-1 text-slate-700">
+                    This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
+                  </p>
+                </div>
+              </div>
+
+              <div className="admin-confirm-summary-box">
+                <div className="admin-confirm-row">
+                  <span>Student ID:</span>
+                  <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+                </div>
+                <div className="admin-confirm-row">
+                  <span>Section Range:</span>
+                  <span className="font-medium text-slate-700">
+                    {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                className="secondary-btn"
+                onClick={() => setShowDownloadModal(false)}
+                disabled={isExporting}
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                className="primary-btn"
+                style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
+                onClick={handleDownloadMyFacultyDirectory}
+                disabled={isExporting}
+              >
+                <Download size={15} />
+                <span>{isExporting ? "Generating PDF…" : "Download My Faculty Directory"}</span>
+              </button>
+              <button
+                type="button"
+                className="primary-btn"
+                style={{ background: "#0f172a", borderColor: "#020617" }}
+                onClick={handleDownloadEntireFacultyDirectory}
+                disabled={isExporting}
+              >
+                <Download size={15} />
+                <span>{isExporting ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
