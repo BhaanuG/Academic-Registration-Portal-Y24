@@ -12,8 +12,10 @@ import {
   Layers,
   ChevronRight,
   Filter,
+  User,
 } from "lucide-react";
 import { componentNames } from "../../services/academicData";
+import OverlayPortal from "../../components/common/OverlayPortal";
 
 export default function FacultyPage({
   records,
@@ -342,93 +344,79 @@ export default function FacultyPage({
 
       {/* Centered Faculty Detail Modal */}
       {selectedFaculty && (
-        <div className="student-detail-drawer-scrim" onClick={() => setSelectedFaculty(null)}>
-          <aside
-            className="student-detail-drawer"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="faculty-modal-title"
-          >
-            <div className="drawer-header">
-              <div className="drawer-title-group">
-                <span className="kicker">Faculty Assignment Profile</span>
-                <h2 id="faculty-modal-title">{selectedFaculty.facultyName}</h2>
-                <span className="drawer-id-tag">EMP ID: {selectedFaculty.employeeId}</span>
-              </div>
-              <button
-                type="button"
-                className="drawer-close-btn"
-                onClick={() => setSelectedFaculty(null)}
-                aria-label="Close dialog"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="drawer-content">
-              {/* Section: Academic Assignment */}
-              <div className="drawer-section">
-                <h3>Course &amp; Section Assignment</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Course Code</dt>
-                    <dd>{selectedFaculty.courseCode}</dd>
+        <OverlayPortal>
+          <div className="student-detail-drawer-scrim" onClick={() => setSelectedFaculty(null)}>
+            <aside
+              className="student-detail-drawer"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="faculty-modal-title"
+            >
+              <div className="drawer-header">
+                <div className="drawer-title-group">
+                  <div className="modal-icon-badge">
+                    <User size={24} />
                   </div>
-                  <div>
-                    <dt>Course Title</dt>
-                    <dd>{selectedFaculty.courseName}</dd>
-                  </div>
-                  <div>
-                    <dt>Assigned Section</dt>
-                    <dd>Section {selectedFaculty.section}</dd>
-                  </div>
-                  <div>
-                    <dt>Teaching Components</dt>
-                    <dd>
-                      {(Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
-                        .map((c) => `${componentNames[c] || c} (${c})`)
-                        .join(", ")}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
-
-              {/* Section: Professional Details */}
-              <div className="drawer-section">
-                <h3>Departmental Information</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Designation</dt>
-                    <dd>{selectedFaculty.designation || "Faculty Member"}</dd>
-                  </div>
-                  <div>
-                    <dt>Department</dt>
-                    <dd>{selectedFaculty.department || "Computer Science & Engineering"}</dd>
-                  </div>
-                  <div>
-                    <dt>Institutional Contact</dt>
-                    <dd>{`${selectedFaculty.employeeId.toLowerCase()}@kluniversity.in`}</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div className="drawer-actions">
+                  <span className="kicker">Faculty Profile</span>
+                  <h2 id="faculty-modal-title">{selectedFaculty.facultyName}</h2>
+                  <span className="drawer-id-tag">{selectedFaculty.employeeId}</span>
+                </div>
                 <button
                   type="button"
-                  className="primary-btn w-full"
-                  onClick={() => {
-                    onEdit(selectedFaculty);
-                    setSelectedFaculty(null);
-                  }}
+                  className="drawer-close-btn"
+                  onClick={() => setSelectedFaculty(null)}
+                  aria-label="Close dialog"
                 >
-                  <Pencil size={15} />
-                  <span>Edit Faculty Assignment</span>
+                  <X size={18} />
                 </button>
               </div>
-            </div>
-          </aside>
-        </div>
+
+              <div className="drawer-content">
+                {/* Section: Allocation Information */}
+                <div className="drawer-section">
+                  <h3>Allocation Information</h3>
+                  <dl className="drawer-dl">
+                    <div>
+                      <dt>Assigned Course</dt>
+                      <dd>{selectedFaculty.courseCode ? `${selectedFaculty.courseCode} - ${selectedFaculty.courseName}` : selectedFaculty.courseName}</dd>
+                    </div>
+                    <div>
+                      <dt>Class Section</dt>
+                      <dd>Section {selectedFaculty.section?.toString().startsWith("S-") || selectedFaculty.section?.toString().startsWith("S") ? selectedFaculty.section : `S-${selectedFaculty.section}`}</dd>
+                    </div>
+                    <div>
+                      <dt>Components</dt>
+                      <dd>
+                        {(Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
+                          .filter(Boolean)
+                          .join(", ") || "L"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Department</dt>
+                      <dd>{selectedFaculty.department || "Computer Science & Engineering"}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div className="drawer-actions">
+                  <button
+                    type="button"
+                    className="primary-btn w-full flex items-center justify-center gap-2"
+                    onClick={() => {
+                      onEdit(selectedFaculty);
+                      setSelectedFaculty(null);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    <span>Edit Faculty Allocation</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </OverlayPortal>
       )}
     </section>
   );

@@ -12,6 +12,7 @@ import {
   Award,
   ChevronRight,
 } from "lucide-react";
+import OverlayPortal from "../../components/common/OverlayPortal";
 
 export default function CoursesPage({
   records,
@@ -358,113 +359,118 @@ export default function CoursesPage({
 
       {/* Centered Course Detail Modal */}
       {selectedCourse && (
-        <div className="student-detail-drawer-scrim" onClick={() => setSelectedCourse(null)}>
-          <aside
-            className="student-detail-drawer"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="course-modal-title"
-          >
-            <div className="drawer-header">
-              <div className="drawer-title-group">
-                <span className="kicker">Course Specification</span>
-                <h2 id="course-modal-title">{selectedCourse.name}</h2>
-                <span className="drawer-id-tag">{selectedCourse.courseCode}</span>
-              </div>
-              <button
-                type="button"
-                className="drawer-close-btn"
-                onClick={() => setSelectedCourse(null)}
-                aria-label="Close dialog"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="drawer-content">
-              {/* Section: Course Information */}
-              <div className="drawer-section">
-                <h3>Course Details</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Course Code</dt>
-                    <dd>{selectedCourse.courseCode}</dd>
+        <OverlayPortal>
+          <div className="student-detail-drawer-scrim" onClick={() => setSelectedCourse(null)}>
+            <aside
+              className="student-detail-drawer"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="course-modal-title"
+            >
+              <div className="drawer-header">
+                <div className="drawer-title-group">
+                  <div className="modal-icon-badge">
+                    <BookOpen size={24} />
                   </div>
-                  <div>
-                    <dt>Total Credits</dt>
-                    <dd>{selectedCourse.credits} Credits</dd>
-                  </div>
-                  <div>
-                    <dt>Assigned Bucket</dt>
-                    <dd>
-                      Bucket {typeof selectedCourse.bucket === "object" ? selectedCourse.bucket?.code : selectedCourse.bucket}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Hour Distribution</dt>
-                    <dd>
-                      {selectedCourse.lectureHours || 0}L – {selectedCourse.tutorialHours || 0}T – {selectedCourse.practicalHours || 0}P – {selectedCourse.skillHours || 0}S
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Teaching Components</dt>
-                    <dd>
-                      {(Array.isArray(selectedCourse.components) ? selectedCourse.components : [selectedCourse.components])
-                        .filter(Boolean)
-                        .join(", ") || "Lecture (L)"}
-                    </dd>
-                  </div>
-                  {selectedCourse.prerequisite && (
-                    <div>
-                      <dt>Prerequisites</dt>
-                      <dd>{selectedCourse.prerequisite}</dd>
-                    </div>
-                  )}
-                </dl>
-              </div>
-
-              {/* Section: Academic Context & Description */}
-              <div className="drawer-section">
-                <h3>Curriculum Overview</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Department</dt>
-                    <dd>Computer Science &amp; Engineering</dd>
-                  </div>
-                  <div>
-                    <dt>Programme Level</dt>
-                    <dd>Undergraduate (B.Tech)</dd>
-                  </div>
-                  <div>
-                    <dt>Semester</dt>
-                    <dd>Semester 5 (Odd 2026–27)</dd>
-                  </div>
-                </dl>
-                {selectedCourse.description && (
-                  <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-md">
-                    <span className="text-xs font-bold text-slate-500 uppercase block mb-1">Course Description</span>
-                    <p className="text-xs text-slate-700 leading-relaxed m-0">{selectedCourse.description}</p>
-                  </div>
-                )}
-              </div>
-
-              <div className="drawer-actions">
+                  <span className="kicker">Course Specification</span>
+                  <h2 id="course-modal-title">{selectedCourse.name}</h2>
+                  <span className="drawer-id-tag">{selectedCourse.courseCode}</span>
+                </div>
                 <button
                   type="button"
-                  className="primary-btn w-full"
-                  onClick={() => {
-                    onEdit(selectedCourse);
-                    setSelectedCourse(null);
-                  }}
+                  className="drawer-close-btn"
+                  onClick={() => setSelectedCourse(null)}
+                  aria-label="Close dialog"
                 >
-                  <Pencil size={15} />
-                  <span>Edit Course Specification</span>
+                  <X size={18} />
                 </button>
               </div>
-            </div>
-          </aside>
-        </div>
+
+              <div className="drawer-content">
+                {/* Section: Course Information */}
+                <div className="drawer-section">
+                  <h3>Course Details</h3>
+                  <dl className="drawer-dl">
+                    <div>
+                      <dt>Course Code</dt>
+                      <dd>{selectedCourse.courseCode}</dd>
+                    </div>
+                    <div>
+                      <dt>Total Credits</dt>
+                      <dd>{selectedCourse.credits} Credits</dd>
+                    </div>
+                    <div>
+                      <dt>Assigned Bucket</dt>
+                      <dd>
+                        Bucket {typeof selectedCourse.bucket === "object" ? selectedCourse.bucket?.code : selectedCourse.bucket}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Hour Distribution</dt>
+                      <dd>
+                        {selectedCourse.lectureHours || 0}L – {selectedCourse.tutorialHours || 0}T – {selectedCourse.practicalHours || 0}P – {selectedCourse.skillHours || 0}S
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Teaching Components</dt>
+                      <dd>
+                        {(Array.isArray(selectedCourse.components) ? selectedCourse.components : [selectedCourse.components])
+                          .filter(Boolean)
+                          .join(", ") || "Lecture (L)"}
+                      </dd>
+                    </div>
+                    {selectedCourse.prerequisite && (
+                      <div>
+                        <dt>Prerequisites</dt>
+                        <dd>{selectedCourse.prerequisite}</dd>
+                      </div>
+                    )}
+                  </dl>
+                </div>
+
+                {/* Section: Academic Context & Description */}
+                <div className="drawer-section">
+                  <h3>Curriculum Overview</h3>
+                  <dl className="drawer-dl">
+                    <div>
+                      <dt>Department</dt>
+                      <dd>Computer Science &amp; Engineering</dd>
+                    </div>
+                    <div>
+                      <dt>Programme Level</dt>
+                      <dd>Undergraduate (B.Tech)</dd>
+                    </div>
+                    <div>
+                      <dt>Semester</dt>
+                      <dd>Semester 5 (Odd 2026–27)</dd>
+                    </div>
+                  </dl>
+                  {selectedCourse.description && (
+                    <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-md">
+                      <span className="text-xs font-bold text-slate-500 uppercase block mb-1">Course Description</span>
+                      <p className="text-xs text-slate-700 leading-relaxed m-0">{selectedCourse.description}</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="drawer-actions">
+                  <button
+                    type="button"
+                    className="primary-btn w-full flex items-center justify-center gap-2"
+                    onClick={() => {
+                      onEdit(selectedCourse);
+                      setSelectedCourse(null);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    <span>Edit Course Specification</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </OverlayPortal>
       )}
     </section>
   );

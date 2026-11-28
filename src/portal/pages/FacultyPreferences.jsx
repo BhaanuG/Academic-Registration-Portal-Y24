@@ -4,6 +4,7 @@ import PageHeading from "../components/common/PageHeading";
 import PreferenceSelect from "../components/academic/PreferenceSelect";
 import { buckets, componentNames, faculty, getSubSectionFaculty, sectionBase, sectionFor } from "../services/academicData";
 import { RotateCcw, AlertTriangle, CheckCircle2, X, Download, FileText, Info } from "lucide-react";
+import OverlayPortal from "../components/common/OverlayPortal";
 
 export default function Preferences({ studentId, selections, prefs, setPrefs, cluster }) {
   const entries = buckets.map((bucket) => ({
@@ -585,193 +586,199 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
 
       {/* Confirmation Modal for Resetting Single Subject Preferences */}
       {showResetCurrentModal && subject && (
-        <div className="modal-backdrop-centered" onClick={() => setShowResetCurrentModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap">
-                <AlertTriangle size={24} className="text-amber-600" />
-              </div>
-              <div>
-                <h2>Reset {activeEntry.bucket.id}</h2>
-                <p>Clear faculty rankings for {subject.name}?</p>
-              </div>
-            </div>
-
-            <div className="admin-confirm-body">
-              <p className="text-sm text-slate-600">
-                This will clear all 1st, 2nd, and 3rd lecture faculty rankings and associated Tutorial, Practical, and Skill sub-section preferences for {subject.name} ({subject.code}). Other bucket preferences remain untouched.
-              </p>
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Bucket &amp; Subject:</span>
-                  <strong>{activeEntry.bucket.id} · {subject.code}</strong>
+        <OverlayPortal>
+          <div className="modal-backdrop-centered" onClick={() => setShowResetCurrentModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap">
+                  <AlertTriangle size={24} className="text-amber-600" />
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Action:</span>
-                  <span className="text-amber-700 font-semibold">Clear Single Subject Preferences</span>
+                <div>
+                  <h2>Reset {activeEntry.bucket.id}</h2>
+                  <p>Clear faculty rankings for {subject.name}?</p>
                 </div>
               </div>
-            </div>
 
-            <div className="admin-confirm-actions">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowResetCurrentModal(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="primary-btn danger-override"
-                onClick={handleResetCurrentSubjectPreferences}
-              >
-                <RotateCcw size={15} />
-                <span>Confirm Reset</span>
-              </button>
+              <div className="admin-confirm-body">
+                <p className="text-sm text-slate-600">
+                  This will clear all 1st, 2nd, and 3rd lecture faculty rankings and associated Tutorial, Practical, and Skill sub-section preferences for {subject.name} ({subject.code}). Other bucket preferences remain untouched.
+                </p>
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Bucket &amp; Subject:</span>
+                    <strong>{activeEntry.bucket.id} · {subject.code}</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Action:</span>
+                    <span className="text-amber-700 font-semibold">Clear Single Subject Preferences</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowResetCurrentModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn danger-override"
+                  onClick={handleResetCurrentSubjectPreferences}
+                >
+                  <RotateCcw size={15} />
+                  <span>Confirm Reset</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
 
       {/* Confirmation Modal for Resetting All Faculty Preferences */}
       {showResetAllModal && (
-        <div className="modal-backdrop-centered" onClick={() => setShowResetAllModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap">
-                <AlertTriangle size={24} className="text-rose-600" />
-              </div>
-              <div>
-                <h2>Reset All Faculty Preferences</h2>
-                <p>Are you sure you want to clear all faculty rankings across all subjects?</p>
-              </div>
-            </div>
-
-            <div className="admin-confirm-body">
-              <p className="text-sm text-slate-600">
-                This will clear all 1st, 2nd, and 3rd lecture choices and sub-section preferences across all your enrolled courses.
-              </p>
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Target:</span>
-                  <strong>All 7 Course Buckets</strong>
+        <OverlayPortal>
+          <div className="modal-backdrop-centered" onClick={() => setShowResetAllModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap">
+                  <AlertTriangle size={24} className="text-rose-600" />
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Action:</span>
-                  <span className="text-rose-700 font-semibold">Clear All Preferences</span>
+                <div>
+                  <h2>Reset All Faculty Preferences</h2>
+                  <p>Are you sure you want to clear all faculty rankings across all subjects?</p>
                 </div>
               </div>
-            </div>
 
-            <div className="admin-confirm-actions">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowResetAllModal(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="primary-btn danger-override"
-                onClick={handleResetAllFacultyPreferences}
-              >
-                <RotateCcw size={15} />
-                <span>Confirm Reset All</span>
-              </button>
+              <div className="admin-confirm-body">
+                <p className="text-sm text-slate-600">
+                  This will clear all 1st, 2nd, and 3rd lecture choices and sub-section preferences across all your enrolled courses.
+                </p>
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Target:</span>
+                    <strong>All 7 Course Buckets</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Action:</span>
+                    <span className="text-rose-700 font-semibold">Clear All Preferences</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowResetAllModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn danger-override"
+                  onClick={handleResetAllFacultyPreferences}
+                >
+                  <RotateCcw size={15} />
+                  <span>Confirm Reset All</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
 
       {/* Faculty Directory Download Options Modal */}
       {showDownloadModal && (
-        <div className="modal-backdrop-centered" onClick={() => !isDownloading && setShowDownloadModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            style={{ maxWidth: "560px", width: "95%" }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
-                <FileText size={24} className="text-blue-600" />
-              </div>
-              <div>
-                <h2>Faculty Allocation Directory</h2>
-                <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
-              </div>
-            </div>
-
-            <div className="admin-confirm-body">
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
-                <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+        <OverlayPortal>
+          <div className="modal-backdrop-centered" onClick={() => !isDownloading && setShowDownloadModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              style={{ maxWidth: "560px", width: "95%" }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
+                  <FileText size={24} className="text-blue-600" />
+                </div>
                 <div>
-                  <strong>Exclusive Student Allocation Notice:</strong>
-                  <p className="mt-1 text-slate-700">
-                    This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
-                  </p>
+                  <h2>Faculty Allocation Directory</h2>
+                  <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
                 </div>
               </div>
 
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Student ID:</span>
-                  <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+              <div className="admin-confirm-body">
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
+                  <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Exclusive Student Allocation Notice:</strong>
+                    <p className="mt-1 text-slate-700">
+                      This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
+                    </p>
+                  </div>
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Section Range:</span>
-                  <span className="font-medium text-slate-700">
-                    {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
-                  </span>
+
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Student ID:</span>
+                    <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Section Range:</span>
+                    <span className="font-medium text-slate-700">
+                      {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowDownloadModal(false)}
-                disabled={isDownloading}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
-                onClick={handleDownloadMyFacultyDirectory}
-                disabled={isDownloading}
-              >
-                <Download size={15} />
-                <span>{isDownloading ? "Generating PDF…" : "Download My Faculty Directory"}</span>
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                style={{ background: "#0f172a", borderColor: "#020617" }}
-                onClick={handleDownloadEntireFacultyDirectory}
-                disabled={isDownloading}
-              >
-                <Download size={15} />
-                <span>{isDownloading ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
-              </button>
+              <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowDownloadModal(false)}
+                  disabled={isDownloading}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
+                  onClick={handleDownloadMyFacultyDirectory}
+                  disabled={isDownloading}
+                >
+                  <Download size={15} />
+                  <span>{isDownloading ? "Generating PDF…" : "Download My Faculty Directory"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ background: "#0f172a", borderColor: "#020617" }}
+                  onClick={handleDownloadEntireFacultyDirectory}
+                  disabled={isDownloading}
+                >
+                  <Download size={15} />
+                  <span>{isDownloading ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
     </>
   );

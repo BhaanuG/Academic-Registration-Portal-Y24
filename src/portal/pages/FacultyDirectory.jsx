@@ -3,6 +3,7 @@ import PageHeading from "../components/common/PageHeading";
 import { useFaculty } from "../hooks/useFaculty";
 import { buckets, componentNames, faculty, sectionFor } from "../services/academicData";
 import { Search, UserRound, ArrowUpDown, Filter, BookOpen, Layers, X, Download, FileText, Info } from "lucide-react";
+import OverlayPortal from "../components/common/OverlayPortal";
 
 export default function FacultyDirectory({ studentId, cluster }) {
   const [query, setQuery] = useState("");
@@ -393,81 +394,83 @@ export default function FacultyDirectory({ studentId, cluster }) {
 
       {/* Faculty Directory Download Options Modal */}
       {showDownloadModal && (
-        <div className="modal-backdrop-centered" onClick={() => !isExporting && setShowDownloadModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            style={{ maxWidth: "560px", width: "95%" }}
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
-                <FileText size={24} className="text-blue-600" />
-              </div>
-              <div>
-                <h2>Faculty Allocation Directory</h2>
-                <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
-              </div>
-            </div>
-
-            <div className="admin-confirm-body">
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
-                <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+        <OverlayPortal>
+          <div className="modal-backdrop-centered" onClick={() => !isExporting && setShowDownloadModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              style={{ maxWidth: "560px", width: "95%" }}
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap" style={{ background: "#eff6ff", borderColor: "#bfdbfe" }}>
+                  <FileText size={24} className="text-blue-600" />
+                </div>
                 <div>
-                  <strong>Exclusive Student Allocation Notice:</strong>
-                  <p className="mt-1 text-slate-700">
-                    This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
-                  </p>
+                  <h2>Faculty Allocation Directory</h2>
+                  <p>Official Institutional Faculty &amp; Section Allocation Catalog</p>
                 </div>
               </div>
 
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Student ID:</span>
-                  <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+              <div className="admin-confirm-body">
+                <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs leading-relaxed flex items-start gap-2.5 mb-4">
+                  <Info size={18} className="text-amber-700 flex-shrink-0 mt-0.5" />
+                  <div>
+                    <strong>Exclusive Student Allocation Notice:</strong>
+                    <p className="mt-1 text-slate-700">
+                      This faculty directory is tailored exclusively for <strong>{studentId || "you"}</strong> based on your cohort records and selected cluster (<strong>{cluster || "Cluster 2"}</strong>). It reflects the exact section mappings and faculty rosters dedicated to your academic cohort.
+                    </p>
+                  </div>
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Section Range:</span>
-                  <span className="font-medium text-slate-700">
-                    {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
-                  </span>
+
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Student ID:</span>
+                    <strong className="font-mono text-slate-900">{studentId || "Student"}</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Section Range:</span>
+                    <span className="font-medium text-slate-700">
+                      {cluster === "Cluster 1" ? "S1 — S50 (Primary Cohort)" : "S51 — S100 (Cohort 2)"}
+                    </span>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowDownloadModal(false)}
-                disabled={isExporting}
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
-                onClick={handleDownloadMyFacultyDirectory}
-                disabled={isExporting}
-              >
-                <Download size={15} />
-                <span>{isExporting ? "Generating PDF…" : "Download My Faculty Directory"}</span>
-              </button>
-              <button
-                type="button"
-                className="primary-btn"
-                style={{ background: "#0f172a", borderColor: "#020617" }}
-                onClick={handleDownloadEntireFacultyDirectory}
-                disabled={isExporting}
-              >
-                <Download size={15} />
-                <span>{isExporting ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
-              </button>
+              <div className="admin-confirm-actions flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowDownloadModal(false)}
+                  disabled={isExporting}
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ background: "#2563eb", borderColor: "#1d4ed8" }}
+                  onClick={handleDownloadMyFacultyDirectory}
+                  disabled={isExporting}
+                >
+                  <Download size={15} />
+                  <span>{isExporting ? "Generating PDF…" : "Download My Faculty Directory"}</span>
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn"
+                  style={{ background: "#0f172a", borderColor: "#020617" }}
+                  onClick={handleDownloadEntireFacultyDirectory}
+                  disabled={isExporting}
+                >
+                  <Download size={15} />
+                  <span>{isExporting ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
     </div>
   );

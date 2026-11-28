@@ -12,6 +12,7 @@ import {
   AlertTriangle,
   X,
 } from "lucide-react";
+import OverlayPortal from "../components/common/OverlayPortal";
 
 export default function Subjects({ selections, setSelections, goTo }) {
   const [active, setActive] = useState("C0");
@@ -368,58 +369,60 @@ export default function Subjects({ selections, setSelections, goTo }) {
 
       {/* Confirmation Modal for Resetting Course Selections */}
       {showResetModal && (
-        <div className="modal-backdrop-centered" onClick={() => setShowResetModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap">
-                <AlertTriangle size={24} className="text-amber-600" />
-              </div>
-              <div>
-                <h2>Reset Course Selections</h2>
-                <p>Are you sure you want to reset all selected subjects?</p>
-              </div>
-            </div>
-
-            <div className="admin-confirm-body">
-              <p className="text-sm text-slate-600">
-                This will clear your course selections across all 7 academic buckets (SDC, PCC-1, PCC-2, PCC-3, PE-1, PE-2, OE-1).
-              </p>
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Scope:</span>
-                  <strong>All 7 Course Buckets (25 Credits)</strong>
+        <OverlayPortal>
+          <div className="modal-backdrop-centered" onClick={() => setShowResetModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap">
+                  <AlertTriangle size={24} className="text-amber-600" />
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Action:</span>
-                  <span className="text-amber-700 font-semibold">Clear All Selections</span>
+                <div>
+                  <h2>Reset Course Selections</h2>
+                  <p>Are you sure you want to reset all selected subjects?</p>
                 </div>
               </div>
-            </div>
 
-            <div className="admin-confirm-actions">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowResetModal(false)}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="primary-btn danger-override"
-                onClick={handleResetCourseSelections}
-              >
-                <RotateCcw size={15} />
-                <span>Confirm Reset</span>
-              </button>
+              <div className="admin-confirm-body">
+                <p className="text-sm text-slate-600">
+                  This will clear your course selections across all 7 academic buckets (SDC, PCC-1, PCC-2, PCC-3, PE-1, PE-2, OE-1).
+                </p>
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Scope:</span>
+                    <strong>All 7 Course Buckets (25 Credits)</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Action:</span>
+                    <span className="text-amber-700 font-semibold">Clear All Selections</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowResetModal(false)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn danger-override"
+                  onClick={handleResetCourseSelections}
+                >
+                  <RotateCcw size={15} />
+                  <span>Confirm Reset</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
     </div>
   );

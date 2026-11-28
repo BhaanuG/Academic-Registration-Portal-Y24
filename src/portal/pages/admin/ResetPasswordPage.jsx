@@ -11,6 +11,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import DatePicker from "../../components/common/DatePicker";
+import OverlayPortal from "../../components/common/OverlayPortal";
 import { readLocalRecord, writeLocalRecord } from "../../services/api";
 import { findStudentById, updateStudentRecord, updateStudentPasswordInSql } from "../../services/studentData";
 import { sha256 } from "../../services/authService";
@@ -267,64 +268,66 @@ export default function AdminResetPasswordPage() {
 
       {/* Confirmation Modal */}
       {showConfirmModal && matchedAccount && (
-        <div className="student-detail-drawer-scrim" onClick={() => setShowConfirmModal(false)}>
-          <div
-            className="admin-confirm-dialog"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-          >
-            <div className="admin-confirm-header">
-              <div className="admin-confirm-icon-wrap">
-                <AlertTriangle size={24} className="text-amber-600" />
+        <OverlayPortal>
+          <div className="student-detail-drawer-scrim" onClick={() => setShowConfirmModal(false)}>
+            <div
+              className="admin-confirm-dialog"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+            >
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon-wrap">
+                  <AlertTriangle size={24} className="text-amber-600" />
+                </div>
+                <div>
+                  <h2>Confirm Credential Reset</h2>
+                  <p>This administrative action will immediately alter authentication credentials.</p>
+                </div>
               </div>
-              <div>
-                <h2>Confirm Credential Reset</h2>
-                <p>This administrative action will immediately alter authentication credentials.</p>
-              </div>
-            </div>
 
-            <div className="admin-confirm-body">
-              <div className="admin-confirm-summary-box">
-                <div className="admin-confirm-row">
-                  <span>Target Student:</span>
-                  <strong>{matchedAccount.name}</strong>
+              <div className="admin-confirm-body">
+                <div className="admin-confirm-summary-box">
+                  <div className="admin-confirm-row">
+                    <span>Target Student:</span>
+                    <strong>{matchedAccount.name}</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>Student ID:</span>
+                    <strong>{matchedAccount.identifier}</strong>
+                  </div>
+                  <div className="admin-confirm-row">
+                    <span>New Credential:</span>
+                    <strong className="font-mono text-amber-800">{dobPassword}</strong>
+                  </div>
                 </div>
-                <div className="admin-confirm-row">
-                  <span>Student ID:</span>
-                  <strong>{matchedAccount.identifier}</strong>
-                </div>
-                <div className="admin-confirm-row">
-                  <span>New Credential:</span>
-                  <strong className="font-mono text-amber-800">{dobPassword}</strong>
-                </div>
+                <p className="admin-confirm-disclaimer">
+                  The student will authenticate using this Date of Birth on their next login.
+                </p>
               </div>
-              <p className="admin-confirm-disclaimer">
-                The student will authenticate using this Date of Birth on their next login.
-              </p>
-            </div>
 
-            <div className="admin-confirm-actions">
-              <button
-                type="button"
-                className="secondary-btn"
-                onClick={() => setShowConfirmModal(false)}
-                disabled={isSubmitting}
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                className="primary-btn danger-override"
-                onClick={handleExecuteReset}
-                disabled={isSubmitting}
-              >
-                <KeyRound size={16} />
-                <span>Confirm &amp; Overwrite Password</span>
-              </button>
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowConfirmModal(false)}
+                  disabled={isSubmitting}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className="primary-btn danger-override"
+                  onClick={handleExecuteReset}
+                  disabled={isSubmitting}
+                >
+                  <KeyRound size={16} />
+                  <span>Confirm &amp; Overwrite Password</span>
+                </button>
+              </div>
             </div>
           </div>
-        </div>
+        </OverlayPortal>
       )}
     </section>
   );

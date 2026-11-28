@@ -15,6 +15,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import { buckets as defaultBuckets } from "../../services/academicData";
+import OverlayPortal from "../../components/common/OverlayPortal";
 
 export default function BucketsPage({
   records,
@@ -320,95 +321,100 @@ export default function BucketsPage({
 
       {/* Centered Bucket Detail Modal */}
       {selectedBucket && (
-        <div className="student-detail-drawer-scrim" onClick={() => setSelectedBucket(null)}>
-          <aside
-            className="student-detail-drawer"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="bucket-modal-title"
-          >
-            <div className="drawer-header">
-              <div className="drawer-title-group">
-                <span className="kicker">Bucket Detail Profile</span>
-                <h2 id="bucket-modal-title">{selectedBucket.title}</h2>
-                <span className="drawer-id-tag">Bucket Code: {selectedBucket.code}</span>
-              </div>
-              <button
-                type="button"
-                className="drawer-close-btn"
-                onClick={() => setSelectedBucket(null)}
-                aria-label="Close dialog"
-              >
-                <X size={18} />
-              </button>
-            </div>
-
-            <div className="drawer-content">
-              {/* Section: Bucket Settings */}
-              <div className="drawer-section">
-                <h3>Category Settings</h3>
-                <dl className="drawer-dl">
-                  <div>
-                    <dt>Category Tag</dt>
-                    <dd>{selectedBucket.shortName}</dd>
+        <OverlayPortal>
+          <div className="student-detail-drawer-scrim" onClick={() => setSelectedBucket(null)}>
+            <aside
+              className="student-detail-drawer"
+              onClick={(e) => e.stopPropagation()}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="bucket-modal-title"
+            >
+              <div className="drawer-header">
+                <div className="drawer-title-group">
+                  <div className="modal-icon-badge">
+                    <Boxes size={24} />
                   </div>
-                  <div>
-                    <dt>Sequencing Order</dt>
-                    <dd>Position #{selectedBucket.sortOrder}</dd>
-                  </div>
-                  <div>
-                    <dt>Student Visibility</dt>
-                    <dd>{selectedBucket.active !== false ? "Active & Visible" : "Hidden"}</dd>
-                  </div>
-                  <div>
-                    <dt>Semester Context</dt>
-                    <dd>Semester 5 (Odd 2026–27)</dd>
-                  </div>
-                </dl>
-              </div>
-
-              {/* Section: Associated Courses */}
-              <div className="drawer-section">
-                <h3>Associated Curriculum Courses</h3>
-                <div className="drawer-course-list">
-                  {(bucketCoursesMap[selectedBucket.code] || []).map((course) => (
-                    <div key={course.code} className="drawer-course-card">
-                      <div className="drawer-course-top">
-                        <span className="subject-code-tag">{course.code}</span>
-                        <span className="drawer-course-credits">{course.credits} Credits</span>
-                      </div>
-                      <strong>{course.name}</strong>
-                      <small className="text-slate-500">
-                        Components: {course.components?.join(", ")} · L-T-P-S: {course.ltps?.join("–")}
-                      </small>
-                      {course.description && (
-                        <p className="text-xs text-slate-600 mt-1 line-clamp-2">{course.description}</p>
-                      )}
-                    </div>
-                  ))}
-                  {!(bucketCoursesMap[selectedBucket.code] || []).length && (
-                    <p className="text-xs text-slate-500 italic">No courses currently mapped to this bucket.</p>
-                  )}
+                  <span className="kicker">Bucket Detail Profile</span>
+                  <h2 id="bucket-modal-title">{selectedBucket.title}</h2>
+                  <span className="drawer-id-tag">Bucket Code: {selectedBucket.code}</span>
                 </div>
-              </div>
-
-              <div className="drawer-actions">
                 <button
                   type="button"
-                  className="primary-btn w-full"
-                  onClick={() => {
-                    onEdit(selectedBucket);
-                    setSelectedBucket(null);
-                  }}
+                  className="drawer-close-btn"
+                  onClick={() => setSelectedBucket(null)}
+                  aria-label="Close dialog"
                 >
-                  <Pencil size={15} />
-                  <span>Edit Bucket Information</span>
+                  <X size={18} />
                 </button>
               </div>
-            </div>
-          </aside>
-        </div>
+
+              <div className="drawer-content">
+                {/* Section: Bucket Settings */}
+                <div className="drawer-section">
+                  <h3>Category Settings</h3>
+                  <dl className="drawer-dl">
+                    <div>
+                      <dt>Category Tag</dt>
+                      <dd>{selectedBucket.shortName}</dd>
+                    </div>
+                    <div>
+                      <dt>Sequencing Order</dt>
+                      <dd>Position #{selectedBucket.sortOrder}</dd>
+                    </div>
+                    <div>
+                      <dt>Student Visibility</dt>
+                      <dd>{selectedBucket.active !== false ? "Active & Visible" : "Hidden"}</dd>
+                    </div>
+                    <div>
+                      <dt>Semester Context</dt>
+                      <dd>Semester 5 (Odd 2026–27)</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                {/* Section: Associated Courses */}
+                <div className="drawer-section">
+                  <h3>Associated Curriculum Courses</h3>
+                  <div className="drawer-course-list">
+                    {(bucketCoursesMap[selectedBucket.code] || []).map((course) => (
+                      <div key={course.code} className="drawer-course-card">
+                        <div className="drawer-course-top">
+                          <span className="subject-code-tag">{course.code}</span>
+                          <span className="drawer-course-credits">{course.credits} Credits</span>
+                        </div>
+                        <strong>{course.name}</strong>
+                        <small className="text-slate-500">
+                          Components: {course.components?.join(", ")} · L-T-P-S: {course.ltps?.join("–")}
+                        </small>
+                        {course.description && (
+                          <p className="text-xs text-slate-600 mt-1 line-clamp-2">{course.description}</p>
+                        )}
+                      </div>
+                    ))}
+                    {!(bucketCoursesMap[selectedBucket.code] || []).length && (
+                      <p className="text-xs text-slate-500 italic">No courses currently mapped to this bucket.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="drawer-actions">
+                  <button
+                    type="button"
+                    className="primary-btn w-full flex items-center justify-center gap-2"
+                    onClick={() => {
+                      onEdit(selectedBucket);
+                      setSelectedBucket(null);
+                    }}
+                  >
+                    <Pencil size={15} />
+                    <span>Edit Bucket Information</span>
+                  </button>
+                </div>
+              </div>
+            </aside>
+          </div>
+        </OverlayPortal>
       )}
     </section>
   );

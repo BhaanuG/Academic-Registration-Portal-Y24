@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { Save, X } from "lucide-react";
+import OverlayPortal from "../../components/common/OverlayPortal";
 
 export default function RecordModal({
   editing,
@@ -23,12 +24,13 @@ export default function RecordModal({
   }, [onClose]);
 
   return (
-    <div
-      className="admin-modal-backdrop"
-      role="presentation"
-      onMouseDown={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <section className="admin-modal" role="dialog" aria-modal="true">
+    <OverlayPortal>
+      <div
+        className="admin-modal-backdrop"
+        role="presentation"
+        onMouseDown={(e) => e.target === e.currentTarget && onClose()}
+      >
+        <section className="admin-modal" role="dialog" aria-modal="true">
         <header>
           <div>
             <span className="kicker">
@@ -135,5 +137,6 @@ export default function RecordModal({
         </form>
       </section>
     </div>
-  );
+  </OverlayPortal>
+);
 }
