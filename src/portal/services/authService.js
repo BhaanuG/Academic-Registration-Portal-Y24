@@ -7,6 +7,7 @@
  */
 
 import { findStudentById, getAllStudents, updateStudentPasswordInSql } from "./studentData";
+import { readLocalRecord, writeLocalRecord, deleteLocalRecord } from "./api";
 
 const SESSION_KEY = "klef-demo-session";
 const ROLE_KEY = "klef-demo-role";
@@ -44,24 +45,24 @@ export const verifyAdminCredential = verifyAdminPassword;
 
 
 export function getAuthenticatedStudent() {
-  return sessionStorage.getItem(SESSION_KEY);
+  return readLocalRecord(SESSION_KEY, null);
 }
 
 export function createSession(identifier, role = "student") {
-  sessionStorage.setItem(SESSION_KEY, identifier);
-  sessionStorage.setItem(ROLE_KEY, role);
+  writeLocalRecord(SESSION_KEY, identifier);
+  writeLocalRecord(ROLE_KEY, role);
 }
 
 export function clearSession() {
-  sessionStorage.removeItem(SESSION_KEY);
-  sessionStorage.removeItem(ROLE_KEY);
+  deleteLocalRecord(SESSION_KEY);
+  deleteLocalRecord(ROLE_KEY);
 }
 
-// Student custom password mapping (stored only as SHA-256 hashes)
+// Student custom password mapping (stored only as SHA-256 hashes in live memory)
 export function getStudentCustomPasswordHash(studentId) {
   if (!studentId) return null;
   try {
-    const map = JSON.parse(localStorage.getItem(PASSWORDS_STORAGE_KEY) || "{}");
+    const map = readLocalRecord(PASSWORDS_STORAGE_KEY, {});
     return map[studentId] || null;
   } catch {
     return null;
@@ -72,9 +73,9 @@ export async function setStudentCustomPassword(studentId, newPassword) {
   if (!studentId || !newPassword) return;
   try {
     const hash = await sha256(newPassword);
-    const map = JSON.parse(localStorage.getItem(PASSWORDS_STORAGE_KEY) || "{}");
+    const map = readLocalRecord(PASSWORDS_STORAGE_KEY, {});
     map[studentId] = hash;
-    localStorage.setItem(PASSWORDS_STORAGE_KEY, JSON.stringify(map));
+    writeLocalRecord(PASSWORDS_STORAGE_KEY, map);
     // Also reflect and synchronize into the student database
     updateStudentPasswordInSql(studentId, hash);
   } catch (e) {
@@ -127,27 +128,27 @@ export function getStudentDateOfBirth(studentId) {
   if (student && student.dateOfBirth) return student.dateOfBirth;
 
   try {
-    const localStudents = JSON.parse(localStorage.getItem("klef-admin-students") || "[]");
+    const localStudents = readLocalRecord("klef-admin-students", []);
     const found = localStudents.find((s) => s.username === studentId || s.id === studentId);
     if (found && found.dateOfBirth) return found.dateOfBirth;
   } catch {}
 
-  return sessionStorage.getItem(`klef-demo-dob-${studentId}`) || DEFAULT_STUDENT_DOB;
+  return readLocalRecord(`klef-demo-dob-${studentId}`, DEFAULT_STUDENT_DOB);
 }
 
 export function rememberDateOfBirth(studentId, dateOfBirth) {
-  sessionStorage.setItem(`klef-demo-dob-${studentId}`, dateOfBirth || DEFAULT_STUDENT_DOB);
+  writeLocalRecord(`klef-demo-dob-${studentId}`, dateOfBirth || DEFAULT_STUDENT_DOB);
 }
 
 export function getRememberedDateOfBirth(studentId) {
-  return sessionStorage.getItem(`klef-demo-dob-${studentId}`) || DEFAULT_STUDENT_DOB;
+  return readLocalRecord(`klef-demo-dob-${studentId}`, DEFAULT_STUDENT_DOB);
 }
 
 export async function requestPasswordReset(studentId) {
   try {
-    const map = JSON.parse(localStorage.getItem(PASSWORDS_STORAGE_KEY) || "{}");
+    const map = readLocalRecord(PASSWORDS_STORAGE_KEY, {});
     delete map[studentId];
-    localStorage.setItem(PASSWORDS_STORAGE_KEY, JSON.stringify(map));
+    writeLocalRecord(PASSWORDS_STORAGE_KEY, map);
   } catch {}
 
   return {

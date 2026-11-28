@@ -11,6 +11,7 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import DatePicker from "../../components/common/DatePicker";
+import { readLocalRecord, writeLocalRecord } from "../../services/api";
 
 export default function AdminResetPasswordPage() {
   const [identifier, setIdentifier] = useState("");
@@ -40,8 +41,8 @@ export default function AdminResetPasswordPage() {
     setIsSearching(true);
     setNotFound(false);
 
-    // Look up student from localStorage first, then remote
-    const localStudents = JSON.parse(localStorage.getItem("klef-admin-students") || "[]");
+    // Look up student from live store first, then remote
+    const localStudents = readLocalRecord("klef-admin-students", []);
     let found = localStudents.find(
       (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
     );
@@ -61,8 +62,8 @@ export default function AdminResetPasswordPage() {
       setDobPassword(found.dateOfBirth || "2007-01-01");
       setIsSearching(false);
     } else {
-      // Check local storage records or default student record
-      const localStudents = JSON.parse(localStorage.getItem("klef-admin-students") || "[]");
+      // Check live store records or default student record
+      const localStudents = readLocalRecord("klef-admin-students", []);
       const remoteStudent = localStudents.find(
         (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
       );
@@ -112,12 +113,12 @@ export default function AdminResetPasswordPage() {
     const targetId = matchedAccount.identifier;
 
     try {
-      // Update student record's DOB in local admin list
-      const localData = JSON.parse(localStorage.getItem("klef-admin-students") || "[]");
+      // Update student record's DOB in live admin list
+      const localData = readLocalRecord("klef-admin-students", []);
       const updated = localData.map((s) =>
         s.username === targetId ? { ...s, dateOfBirth: dobPassword } : s
       );
-      localStorage.setItem("klef-admin-students", JSON.stringify(updated));
+      writeLocalRecord("klef-admin-students", updated);
 
       setMessage({
         type: "success",

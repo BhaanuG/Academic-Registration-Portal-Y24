@@ -6,6 +6,7 @@ import {
   X,
   Save,
 } from "lucide-react";
+import { readLocalRecord, writeLocalRecord } from "../../services/api";
 
 export default function AdminProfilePage({ admin }) {
   // Initial administrator details from props or defaults
@@ -26,14 +27,11 @@ export default function AdminProfilePage({ admin }) {
     auditId: "ADM-SEC-8897",
   });
 
-  // Load custom saved administrator contact details from localStorage if present
+  // Load custom saved administrator contact details from live store if present
   useEffect(() => {
-    const saved = localStorage.getItem("klef-admin-profile");
+    const saved = readLocalRecord("klef-admin-profile", null);
     if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        setProfile((prev) => ({ ...prev, ...parsed }));
-      } catch {}
+      setProfile((prev) => ({ ...prev, ...saved }));
     }
   }, []);
 
@@ -74,8 +72,8 @@ export default function AdminProfilePage({ admin }) {
       campus: editForm.campus.trim() || profile.campus,
     };
 
-    // Save to local storage for persistence across reloads
-    localStorage.setItem("klef-admin-profile", JSON.stringify(updated));
+    // Save to in-memory database store
+    writeLocalRecord("klef-admin-profile", updated);
     setProfile(updated);
 
     setTimeout(() => {

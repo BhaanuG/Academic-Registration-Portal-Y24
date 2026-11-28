@@ -1,15 +1,17 @@
+import { readLocalRecord, writeLocalRecord } from "./api";
+
 export function getStudentCluster(studentId) {
-  return localStorage.getItem(`klef-cluster-${studentId}`) || "";
+  return readLocalRecord(`klef-cluster-${studentId}`, "");
 }
 
 export function saveStudentCluster(studentId, cluster) {
-  localStorage.setItem(`klef-cluster-${studentId}`, cluster);
+  writeLocalRecord(`klef-cluster-${studentId}`, cluster);
 }
 
 export function saveLastRoute(pathname) {
-  localStorage.setItem("klef-last-route", pathname);
+  writeLocalRecord("klef-last-route", pathname);
 }
 
 export function getLastRoute() {
-  return localStorage.getItem("klef-last-route");
+  return readLocalRecord("klef-last-route", null);
 }

@@ -24,6 +24,7 @@ import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
 import { getAllStudents } from "../services/studentData";
+import { readLocalRecord, writeLocalRecord, clearInMemoryStore } from "../services/api";
 import {
   adminNavigation,
   resources,
@@ -60,7 +61,7 @@ export default function Admin() {
 
   useEffect(() => {
     // Development-only demonstration administrator verification
-    const role = sessionStorage.getItem("klef-demo-role");
+    const role = readLocalRecord("klef-demo-role", "admin");
     const demoAdmin = {
       id: "admin-gbs",
       name: "G. Bhaanu Sai",
@@ -77,7 +78,7 @@ export default function Admin() {
     setLoadingRecords(true);
     try {
       const localKey = `klef-admin-${resource}`;
-      const localData = JSON.parse(localStorage.getItem(localKey) || "null");
+      const localData = readLocalRecord(localKey, null);
       if (localData) {
         setRecords(localData);
       } else {
@@ -130,7 +131,7 @@ export default function Admin() {
             })),
           );
         }
-        localStorage.setItem(localKey, JSON.stringify(initial));
+        writeLocalRecord(localKey, initial);
         setRecords(initial);
       }
     } finally {
@@ -140,7 +141,7 @@ export default function Admin() {
 
   const loadBuckets = async () => {
     try {
-      const localBuckets = JSON.parse(localStorage.getItem("klef-admin-buckets") || "null");
+      const localBuckets = readLocalRecord("klef-admin-buckets", null);
       if (localBuckets) {
         setBuckets(localBuckets);
       } else {
@@ -163,7 +164,7 @@ export default function Admin() {
   const loadSummary = async () => {
     try {
       const getFallback = (key, defaultArr) => {
-        const local = JSON.parse(localStorage.getItem(`klef-admin-${key}`) || "null");
+        const local = readLocalRecord(`klef-admin-${key}`, null);
         return local || defaultArr;
       };
 
@@ -246,7 +247,7 @@ export default function Admin() {
   const save = async () => {
     const formData = normalizeForm(form, fields[active]);
     const localKey = `klef-admin-${resource}`;
-    let currentList = JSON.parse(localStorage.getItem(localKey) || "null") || records;
+    let currentList = readLocalRecord(localKey, null) || records;
 
     if (editing === "new") {
       const newRec = { id: `local-${Date.now()}`, ...formData, updatedAt: new Date().toISOString() };
@@ -256,7 +257,7 @@ export default function Admin() {
       currentList = currentList.map((r) => (r.id === editing.id ? updatedRec : r));
     }
 
-    localStorage.setItem(localKey, JSON.stringify(currentList));
+    writeLocalRecord(localKey, currentList);
     setRecords(currentList);
     setEditing(null);
     setStatus("Demonstration record saved locally.");
@@ -266,7 +267,7 @@ export default function Admin() {
     if (!window.confirm("Are you sure you want to delete this record?")) return;
     const localKey = `klef-admin-${resource}`;
     const updatedList = records.filter((r) => r.id !== record.id);
-    localStorage.setItem(localKey, JSON.stringify(updatedList));
+    writeLocalRecord(localKey, updatedList);
     setRecords(updatedList);
     setStatus("Demonstration record deleted.");
   };
@@ -277,7 +278,7 @@ export default function Admin() {
   };
 
   const logout = async () => {
-    sessionStorage.clear();
+    clearInMemoryStore();
     navigate("/");
   };
 
