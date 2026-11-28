@@ -42,14 +42,12 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
         }
       />
 
-      {specialization ? (
-        <section className="specialization-banner">
-          <span className="specialization-tag">
-            Your Specialization
-          </span>
-          <strong>{specialization}</strong>
-        </section>
-      ) : null}
+      <section className="specialization-banner">
+        <span className="specialization-tag">
+          Your Specialization
+        </span>
+        <strong>{specialization || "—"}</strong>
+      </section>
 
       <div className="cluster-grid">
         {clusters.map((item) => {
