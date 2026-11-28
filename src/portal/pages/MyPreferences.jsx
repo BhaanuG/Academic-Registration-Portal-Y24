@@ -128,7 +128,7 @@ export default function MyPreference({ selections, prefs, cluster }) {
     <>
       <PageHeading
         title="My Preference"
-        description="A consolidated, automatically saved view of your lecture preferences and corresponding sub-section rankings (A, B, C) for every selected course."
+        description="A consolidated, automatically saved view of your faculty preferences across all delivery components for each selected course."
         aside={
           <button
             className="summary-download-btn"
