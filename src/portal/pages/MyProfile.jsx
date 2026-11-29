@@ -16,26 +16,28 @@ import { CheckCircle2, User, KeyRound, AlertCircle, Shield } from "lucide-react"
 export default function Profile({ studentId }) {
   // Load registered student information from data service
   const student = useMemo(() => {
-    return findStudentById(studentId) || {
+    const record = findStudentById(studentId);
+    if (record) return record;
+    return {
       name: "Student",
-      username: studentId || "98494XXXXX",
+      username: studentId || "",
       department: "CSE-2",
       specialization: "",
       batch: "2024-2028",
       year: "3rd Year",
-      gender: "Male",
+      gender: "—",
       dateOfBirth: DEFAULT_STUDENT_DOB,
-      residencyStatus: "Day Scholar",
+      residencyStatus: "—",
       parentName: "—",
       parentPhoneNumber: "—",
-      universityEmail: `${studentId}@kluniversity.in`,
+      universityEmail: studentId ? `${studentId}@kluniversity.in` : "—",
       mobileNumber: "—",
       counselor: {
         employeeId: "—",
-        name: "Faculty Counselor",
-        designation: "Assistant Professor",
+        name: "—",
+        designation: "—",
         mobileNumber: "—",
-        email: "counselor@kluniversity.in",
+        email: "—",
       },
     };
   }, [studentId]);

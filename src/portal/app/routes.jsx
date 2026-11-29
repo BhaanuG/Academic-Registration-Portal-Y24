@@ -29,14 +29,14 @@ function PortalRoute() {
   const currentStudentName = toTitleCase(studentRecord?.name || studentName || "Student");
   const { selections, setSelections } = useSubjects(studentId);
   const [preferences, setPreferences] = useState(() => loadPreferences(studentId));
-  const [cluster, setCluster] = useState(() => getStudentCluster(studentId));
+  const [cluster, setCluster] = useState(() => getStudentCluster(studentId) || studentRecord?.cluster || "Cluster 2");
   const [dataVersion, setDataVersion] = useState(0);
 
   // Pure frontend state synchronization using development data
   useEffect(() => {
     setPreferences(loadPreferences(studentId));
-    setCluster(getStudentCluster(studentId));
-  }, [studentId]);
+    setCluster(getStudentCluster(studentId) || studentRecord?.cluster || "Cluster 2");
+  }, [studentId, studentRecord]);
 
   useEffect(() => {
     savePreferences(studentId, preferences);

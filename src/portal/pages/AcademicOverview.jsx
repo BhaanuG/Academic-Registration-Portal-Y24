@@ -9,27 +9,29 @@ import { getSelectionStorageKey, initialSelections } from "../services/subjectSe
 export default function Overview({ studentId, goTo }) {
   // Retrieve student record dynamically from database dataset
   const student = useMemo(() => {
-    return findStudentById(studentId) || {
+    const record = findStudentById(studentId);
+    if (record) return record;
+    return {
       name: "Student",
       username: studentId || "98494XXXXX",
       universityEmail: `${studentId}@kluniversity.in`,
-      department: "CSE - Computer Science & Engineering",
-      specialization: "Generative AI & Multi-Modal Intelligence",
-      program: "Bachelor of Technology (B.Tech)",
-      yearOfStudy: "Third Year",
-      cluster: "Cluster-1",
+      department: "CSE-2",
+      specialization: "",
+      program: "B.Tech",
+      yearOfStudy: "3rd Year",
+      cluster: "Cluster 2",
       counselor: {
-        name: "Dr. S. Srinivasa Rao",
-        employeeId: "KLEF0864",
-        designation: "Faculty Counselor",
-        mobileNumber: "+91 998XX XX644",
-        email: "counselor@kluniversity.in",
+        name: "—",
+        employeeId: "—",
+        designation: "—",
+        mobileNumber: "—",
+        email: "—",
       },
     };
   }, [studentId]);
 
   // Read actual student cluster state
-  const cluster = useMemo(() => getStudentCluster(studentId) || student.cluster || "Cluster-1", [studentId, student]);
+  const cluster = useMemo(() => getStudentCluster(studentId) || student.cluster || "Cluster 2", [studentId, student]);
   const selections = useMemo(() => {
     return readLocalRecord(getSelectionStorageKey(studentId), initialSelections);
   }, [studentId]);
