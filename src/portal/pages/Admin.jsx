@@ -350,9 +350,8 @@ export default function Admin() {
               </div>
             </div>
 
-            <button type="button" className="signout-button" onClick={logout} title="Sign out of admin console">
-              <LogOut size={15} />
-              <span>Sign out</span>
+            <button type="button" className="signout-button" onClick={logout} title="Sign out" aria-label="Sign out">
+              <LogOut size={16} />
             </button>
           </div>
         </div>

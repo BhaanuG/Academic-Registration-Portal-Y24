@@ -67,9 +67,8 @@ export default function PortalShell({ page, setPage, onLogout, studentId, childr
               </div>
             </div>
 
-            <button type="button" className="signout-button" onClick={onLogout} title="Sign out of student portal">
-              <LogOut size={15} />
-              <span>Sign out</span>
+            <button type="button" className="signout-button" onClick={onLogout} title="Sign out" aria-label="Sign out">
+              <LogOut size={16} />
             </button>
           </div>
         </div>
