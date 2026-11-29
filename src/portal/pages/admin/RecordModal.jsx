@@ -126,46 +126,12 @@ export default function RecordModal({
           )}
 
           <footer>
-            <button
-              type="button"
-              className="secondary-btn"
-              onClick={onClose}
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "6px",
-                padding: "9px 18px",
-                borderRadius: "8px",
-                background: "#ffffff",
-                border: "1px solid #cbd5e1",
-                color: "#334155",
-                fontSize: "13.5px",
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
+            <button type="button" className="secondary-btn" onClick={onClose}>
               Cancel
             </button>
-            <button
-              className="primary-btn"
-              type="submit"
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "8px",
-                padding: "9px 20px",
-                borderRadius: "8px",
-                background: "#2563eb",
-                border: "1px solid #1d4ed8",
-                color: "#ffffff",
-                fontSize: "13.5px",
-                fontWeight: 600,
-                cursor: "pointer",
-                boxShadow: "0 2px 6px rgba(37, 99, 235, 0.35)",
-              }}
-            >
-              <Save size={16} color="#ffffff" />
-              <span style={{ color: "#ffffff", fontWeight: 600 }}>Save Record</span>
+            <button className="primary-btn" type="submit">
+              <Save size={16} />
+              <span>Save Record</span>
             </button>
           </footer>
         </form>
