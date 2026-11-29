@@ -90,40 +90,39 @@
 /* Specialization Banner */
 .specialization-banner {
   flex: 0 0 auto !important;
-  padding: clamp(7px, 1vh, 10px) 16px !important;
+  padding: clamp(8px, 1.2vh, 12px) 20px !important;
   display: flex !important;
+  flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 10px !important;
-  border: 1px solid #dbeafe !important;
-  border-radius: 8px !important;
+  text-align: center !important;
+  gap: 3px !important;
+  border: 1px solid #bfdbfe !important;
+  border-radius: 10px !important;
   background: #ffffff !important;
-  box-shadow: 0 1px 3px rgba(37, 99, 235, 0.04) !important;
+  box-shadow: 0 1px 4px rgba(37, 99, 235, 0.05) !important;
   width: 100% !important;
   box-sizing: border-box !important;
 }
 
 .specialization-tag {
-  display: inline-flex !important;
-  align-items: center !important;
   color: #0284c7 !important;
-  font-size: 11.5px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.04em !important;
-  text-transform: uppercase !important;
-  background: #f0f9ff !important;
-  border: 1px solid #bae6fd !important;
-  padding: 2px 8px !important;
-  border-radius: 4px !important;
-  flex-shrink: 0 !important;
+  letter-spacing: 0.01em !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  line-height: 1.2 !important;
 }
 
-.specialization-banner strong {
-  font-size: 13.5px !important;
-  font-weight: 700 !important;
+.specialization-value {
+  font-size: clamp(15px, 2vh, 18px) !important;
+  font-weight: 800 !important;
   color: #0f172a !important;
-  letter-spacing: -0.01em !important;
-  line-height: 1.35 !important;
+  letter-spacing: -0.015em !important;
+  line-height: 1.25 !important;
 }
 
 /* Cluster Grid & Cards */

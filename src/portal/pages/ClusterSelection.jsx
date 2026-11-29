@@ -59,7 +59,7 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
         <span className="specialization-tag">
           Your Specialization
         </span>
-        <strong>{specialization || "—"}</strong>
+        <strong className="specialization-value">{specialization || "—"}</strong>
       </section>
 
       <div className="cluster-grid">
