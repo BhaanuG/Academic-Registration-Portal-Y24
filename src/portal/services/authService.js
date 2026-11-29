@@ -19,12 +19,110 @@ export const DEFAULT_STUDENT_DOB = "2007-01-01"; // 01 Jan 2007
 const ADMIN_USERNAME = "98494XXXXX";
 const ADMIN_PASSWORD_HASH = "9eb363e0824ae8329a05b5a99b0f583dafd82a62a19f4d9a4569f27b0169a9a1";
 
+// Pure JS SHA-256 fallback when crypto.subtle is unavailable (e.g. HTTP non-localhost network access)
+function sha256Fallback(ascii) {
+  function rightRotate(value, amount) {
+    return (value >>> amount) | (value << (32 - amount));
+  }
+
+  const mathPow = Math.pow;
+  const maxWord = mathPow(2, 32);
+  let lengthProperty = "length";
+  let i, j;
+  let result = "";
+
+  const words = [];
+  const asciiBitLength = ascii[lengthProperty] * 8;
+
+  let hash = [];
+  const k = [];
+  let primeCounter = 0;
+
+  const isComposite = {};
+  for (let candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) {
+        isComposite[i] = candidate;
+      }
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+
+  ascii += "\x80";
+  while ((ascii[lengthProperty] % 64) - 56) ascii += "\x00";
+  for (i = 0; i < ascii[lengthProperty]; i++) {
+    j = ascii.charCodeAt(i);
+    if (j >> 8) return "";
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words[lengthProperty]] = (asciiBitLength / maxWord) | 0;
+  words[words[lengthProperty]] = asciiBitLength;
+
+  for (j = 0; j < words[lengthProperty]; ) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash;
+    hash = hash.slice(0, 8);
+
+    for (i = 0; i < 64; i++) {
+      const i2 = i + j;
+      const w15 = w[i - 15],
+        w2 = w[i - 2];
+
+      const s0 = rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3);
+      const s1 = rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10);
+      w[i] =
+        i < 16
+          ? w[i]
+          : (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+
+      const s1_maj = rightRotate(hash[0], 2) ^ rightRotate(hash[0], 13) ^ rightRotate(hash[0], 22);
+      const maj = (hash[0] & hash[1]) ^ (hash[0] & hash[2]) ^ (hash[1] & hash[2]);
+      const ch = (hash[4] & hash[5]) ^ (~hash[4] & hash[6]);
+      const s1_ch = rightRotate(hash[4], 6) ^ rightRotate(hash[4], 11) ^ rightRotate(hash[4], 25);
+
+      const temp1 = (hash[7] + s1_ch + ch + k[i] + w[i]) | 0;
+      const temp2 = (s1_maj + maj) | 0;
+
+      hash = [(temp1 + temp2) | 0].concat(hash);
+      hash[4] = (hash[4] + temp1) | 0;
+    }
+
+    for (i = 0; i < 8; i++) {
+      hash[i] = (hash[i] + oldHash[i]) | 0;
+    }
+  }
+
+  for (i = 0; i < 8; i++) {
+    for (i2 = 3; i2 >= 0; i2--) {
+      const byte = (hash[i] >> (i2 * 8)) & 255;
+      result += (byte < 16 ? "0" : "") + byte.toString(16);
+    }
+  }
+  return result;
+}
+
 export async function sha256(message) {
   if (!message) return "";
-  const msgUint8 = new TextEncoder().encode(message);
-  const hashBuffer = await crypto.subtle.digest("SHA-256", msgUint8);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+  try {
+    const cryptoObj =
+      typeof window !== "undefined"
+        ? window.crypto || window.msCrypto
+        : typeof globalThis !== "undefined"
+        ? globalThis.crypto
+        : null;
+
+    if (cryptoObj?.subtle?.digest) {
+      const msgUint8 = new TextEncoder().encode(message);
+      const hashBuffer = await cryptoObj.subtle.digest("SHA-256", msgUint8);
+      const hashArray = Array.from(new Uint8Array(hashBuffer));
+      return hashArray.map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) {
+    // Fall back to pure JS hash if subtle crypto fails
+  }
+
+  return sha256Fallback(message);
 }
 
 export function isAdministratorId(identifier) {
