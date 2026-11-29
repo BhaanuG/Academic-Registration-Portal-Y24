@@ -33,6 +33,7 @@ export default function StudentsPage({
   const [sortOrder, setSortOrder] = useState("asc");
   const [clusterFilter, setClusterFilter] = useState("all");
   const [residencyFilter, setResidencyFilter] = useState("all");
+  const [specializationFilter, setSpecializationFilter] = useState("all");
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   useEffect(() => {
@@ -56,7 +57,9 @@ export default function StudentsPage({
         (s) =>
           s.name?.toLowerCase().includes(q) ||
           s.username?.toLowerCase().includes(q) ||
+          s.specialization?.toLowerCase().includes(q) ||
           s.universityEmail?.toLowerCase().includes(q) ||
+          s.personalEmail?.toLowerCase().includes(q) ||
           s.counselor?.name?.toLowerCase().includes(q) ||
           s.counselor?.employeeId?.toLowerCase().includes(q)
       );
@@ -68,6 +71,10 @@ export default function StudentsPage({
 
     if (residencyFilter !== "all") {
       result = result.filter((s) => s.residencyStatus === residencyFilter);
+    }
+
+    if (specializationFilter !== "all") {
+      result = result.filter((s) => s.specialization === specializationFilter);
     }
 
     result.sort((a, b) => {
@@ -83,7 +90,15 @@ export default function StudentsPage({
     });
 
     return result;
-  }, [records, searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter]);
+  }, [records, searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter, specializationFilter]);
+
+  const uniqueSpecializations = useMemo(() => {
+    const set = new Set();
+    records.forEach((r) => {
+      if (r.specialization && r.specialization.trim()) set.add(r.specialization.trim());
+    });
+    return Array.from(set).sort();
+  }, [records]);
 
   const toggleSort = (field) => {
     if (sortBy === field) {
@@ -98,9 +113,10 @@ export default function StudentsPage({
     setSearchQuery("");
     setClusterFilter("all");
     setResidencyFilter("all");
+    setSpecializationFilter("all");
   };
 
-  const hasActiveFilters = searchQuery.trim() !== "" || clusterFilter !== "all" || residencyFilter !== "all";
+  const hasActiveFilters = searchQuery.trim() !== "" || clusterFilter !== "all" || residencyFilter !== "all" || specializationFilter !== "all";
 
   return (
     <section className="admin-records-container">
@@ -165,6 +181,22 @@ export default function StudentsPage({
           </select>
         </div>
 
+        <div className="admin-select-filter">
+          <select
+            value={specializationFilter}
+            onChange={(e) => setSpecializationFilter(e.target.value)}
+            className="admin-filter-select"
+            title="Filter by Academic Specialization"
+          >
+            <option value="all">All Specializations ({uniqueSpecializations.length})</option>
+            {uniqueSpecializations.map((spec) => (
+              <option key={spec} value={spec}>
+                {spec}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="admin-filter-meta">
           {hasActiveFilters && (
             <button type="button" className="admin-clear-filter-btn" onClick={clearFilters}>
@@ -195,27 +227,37 @@ export default function StudentsPage({
               <th
                 onClick={() => toggleSort("name")}
                 className="sortable-th"
-                style={{ width: "28%" }}
+                style={{ width: "24%" }}
               >
                 <div className="th-content">
                   <span>Student Name &amp; ID</span>
                   <ArrowUpDown size={13} className={sortBy === "name" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th style={{ width: "13%" }}>Residency</th>
-              <th style={{ width: "13%" }}>Cluster</th>
-              <th style={{ width: "26%" }}>Faculty Counselor</th>
+              <th
+                onClick={() => toggleSort("specialization")}
+                className="sortable-th"
+                style={{ width: "20%" }}
+              >
+                <div className="th-content">
+                  <span>Specialization</span>
+                  <ArrowUpDown size={13} className={sortBy === "specialization" ? "text-blue-600" : "text-slate-400"} />
+                </div>
+              </th>
+              <th style={{ width: "10%" }}>Residency</th>
+              <th style={{ width: "10%" }}>Cluster</th>
+              <th style={{ width: "18%" }}>Faculty Counselor</th>
               <th
                 onClick={() => toggleSort("updatedAt")}
                 className="sortable-th"
-                style={{ width: "10%" }}
+                style={{ width: "9%" }}
               >
                 <div className="th-content">
                   <span>Updated</span>
                   <ArrowUpDown size={13} className={sortBy === "updatedAt" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th style={{ width: "10%", textAlign: "right" }}>Actions</th>
+              <th style={{ width: "9%", textAlign: "right" }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -239,6 +281,15 @@ export default function StudentsPage({
                       </span>
                     </div>
                   </div>
+                </td>
+                <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
+                  {record.specialization ? (
+                    <span className="badge-specialization" title={record.specialization}>
+                      {record.specialization}
+                    </span>
+                  ) : (
+                    <span className="text-slate-400 text-xs">—</span>
+                  )}
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
                   <span className="badge-residency">{record.residencyStatus || "Hosteler"}</span>
@@ -302,7 +353,7 @@ export default function StudentsPage({
 
             {loading && (
               <tr>
-                <td colSpan="6" className="admin-table-empty">
+                <td colSpan="7" className="admin-table-empty">
                   Loading student records…
                 </td>
               </tr>
@@ -310,7 +361,7 @@ export default function StudentsPage({
 
             {!loading && !filteredAndSorted.length && (
               <tr>
-                <td colSpan="6" className="admin-table-empty">
+                <td colSpan="7" className="admin-table-empty">
                   No student records found matching the active search or filter criteria.
                 </td>
               </tr>
@@ -397,6 +448,12 @@ export default function StudentsPage({
                       <dt>Institutional Email</dt>
                       <dd>{selectedStudent.universityEmail || `${selectedStudent.username}@kluniversity.in`}</dd>
                     </div>
+                    {selectedStudent.personalEmail && (
+                      <div>
+                        <dt>Personal Email</dt>
+                        <dd>{selectedStudent.personalEmail}</dd>
+                      </div>
+                    )}
                     {selectedStudent.mobileNumber && (
                       <div>
                         <dt>Mobile Number</dt>
