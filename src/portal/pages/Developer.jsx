@@ -74,7 +74,7 @@ export default function Developer() {
               </div>
               <div>
                 <dt>Registration Number</dt>
-                <dd>98494XXXXX</dd>
+                <dd>2400030952</dd>
               </div>
               <div>
                 <dt>Email</dt>
