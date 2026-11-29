@@ -13,7 +13,7 @@ export default function Overview({ studentId, goTo }) {
     if (record) return record;
     return {
       name: "Student",
-      username: studentId || "98494XXXXX",
+      username: studentId || "2400030009",
       universityEmail: `${studentId}@kluniversity.in`,
       department: "CSE-2",
       specialization: "",

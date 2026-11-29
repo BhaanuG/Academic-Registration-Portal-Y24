@@ -471,7 +471,7 @@ export default function FacultyDirectory({ studentId, cluster }) {
                   marginBottom: "1rem",
                 }}
               >
-                <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "98494XXXXX"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
+                <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "2400030009"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
               </div>
 
               {/* Description text */}

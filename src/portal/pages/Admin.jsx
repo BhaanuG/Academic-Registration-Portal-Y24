@@ -69,7 +69,7 @@ export default function Admin() {
       email: "Bhaanugali@gmail.com",
       role: "admin",
       department: "Central Administration",
-      phone: "+91 98494XXXXX",
+      phone: "+91 88973 37687",
     };
     setAdmin(demoAdmin);
   }, [navigate]);
