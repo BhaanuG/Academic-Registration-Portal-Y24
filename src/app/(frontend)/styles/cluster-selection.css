@@ -3,28 +3,23 @@
    ========================================================================== */
 
 .page-shell-cluster {
-  height: 100vh !important;
-  max-height: 100vh !important;
+  min-height: 100vh;
   display: flex !important;
   flex-direction: column !important;
-  overflow: hidden !important;
 }
 
 .page-shell-cluster .content {
   flex: 1 1 0% !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: clamp(10px, 1.6vh, 16px) clamp(20px, 2.8vw, 36px) !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
+  padding: clamp(10px, 1.8vh, 18px) clamp(20px, 3vw, 40px) !important;
+  box-sizing: border-box !important;
 }
 
 .page-shell-cluster .content > .page-transition {
   flex: 1 1 0% !important;
   display: flex !important;
   flex-direction: column !important;
-  min-height: 0 !important;
-  overflow: hidden !important;
 }
 
 .cluster-selection-workspace {
@@ -34,11 +29,9 @@
   flex: 1 1 0% !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: clamp(8px, 1.2vh, 12px) !important;
-  min-height: 0 !important;
+  justify-content: flex-start !important;
+  gap: clamp(10px, 1.4vh, 14px) !important;
   box-sizing: border-box;
-  overflow: hidden !important;
 }
 
 .cluster-selection-workspace .page-heading {
@@ -127,36 +120,33 @@
 
 /* Cluster Grid & Cards */
 .cluster-grid {
-  flex: 1 1 0% !important;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: clamp(10px, 1.5vw, 16px);
+  gap: clamp(12px, 1.8vw, 18px);
   width: 100%;
   align-items: stretch !important;
-  min-height: 0 !important;
 }
 
 .cluster-card {
-  padding: clamp(10px, 1.4vh, 15px) clamp(12px, 1.6vw, 18px);
+  padding: clamp(14px, 1.8vh, 18px) clamp(16px, 2vw, 20px);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
+  gap: 12px;
   border: 1.5px solid #ebdcc5;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #ffffff;
   color: #1c1917;
   position: relative;
   transition: all 0.15s ease;
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.04);
   box-sizing: border-box;
-  height: 100% !important;
-  min-height: 0 !important;
 }
 
 .cluster-card.selected {
   border: 2px solid #d97706;
   background: #ffffff;
-  box-shadow: 0 3px 12px rgba(217, 119, 6, 0.1);
+  box-shadow: 0 3px 14px rgba(217, 119, 6, 0.12);
 }
 
 .cluster-card.unselected {
@@ -172,7 +162,7 @@
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  margin-bottom: clamp(6px, 1vh, 10px);
+  margin-bottom: 2px;
 }
 
 .cluster-badge {
@@ -221,9 +211,8 @@
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: clamp(6px, 1vh, 10px);
-  min-height: 0;
+  justify-content: flex-start;
+  gap: 12px;
 }
 
 .cluster-title-row {
@@ -234,7 +223,7 @@
 }
 
 .cluster-card-name {
-  font-size: clamp(15px, 1.8vh, 17px);
+  font-size: clamp(16px, 1.8vh, 18px);
   font-weight: 700;
   color: #1c1917;
   margin: 0;
@@ -282,34 +271,36 @@
   background: #f8fafc;
   border: 1px solid #edf2f7;
   border-radius: 8px;
-  padding: clamp(6px, 0.9vh, 9px) clamp(8px, 1vw, 11px);
-  min-height: 0;
+  padding: 10px 12px;
+  box-sizing: border-box;
 }
 
 .cluster-tracks-label {
-  font-size: 10px;
+  font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
   color: #64748b;
-  margin-bottom: clamp(4px, 0.7vh, 6px);
+  margin-bottom: 8px;
 }
 
 .cluster-tracks-list {
   display: flex;
   flex-wrap: wrap;
-  gap: clamp(4px, 0.6vw, 6px);
+  gap: 6px;
+  align-items: center;
 }
 
 .cluster-spec-chip {
-  font-size: 10.5px;
-  padding: 2px 7px;
+  font-size: 11px;
+  padding: 3px 8px;
   border-radius: 5px;
   line-height: 1.35;
   background: #ffffff;
   color: #475569;
   border: 1px solid #e2e8f0;
   transition: all 0.15s ease;
+  box-sizing: border-box;
 }
 
 .cluster-spec-chip.chip-active {

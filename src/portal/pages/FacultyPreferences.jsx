@@ -281,8 +281,8 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
             const statusClass = !item
               ? "pending"
               : completed
-              ? "completed"
-              : "in-progress";
+                ? "completed"
+                : "in-progress";
 
             return (
               <button
@@ -356,8 +356,8 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                         {cluster === "Cluster 1" || cluster === "C 1" || cluster === "C1"
                           ? "C 1"
                           : cluster === "Cluster 2" || cluster === "C 2" || cluster === "C2"
-                          ? "C 2"
-                          : cluster?.replace(/Cluster\s*/i, "C ") || "C 2"}
+                            ? "C 2"
+                            : cluster?.replace(/Cluster\s*/i, "C ") || "C 2"}
                       </strong>
                     </div>
                     {subject?.ltps && (
@@ -496,14 +496,14 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                                     {rankLabels.map((rankLabel, subRank) => {
                                       const currentSubVal =
                                         prefs[
-                                          `${subject.code}-${component}-L${lectureRank + 1}-R${subRank + 1}`
+                                        `${subject.code}-${component}-L${lectureRank + 1}-R${subRank + 1}`
                                         ] || "";
                                       const otherSubVals = [0, 1, 2]
                                         .filter((i) => i !== subRank)
                                         .map(
                                           (i) =>
                                             prefs[
-                                              `${subject.code}-${component}-L${lectureRank + 1}-R${i + 1}`
+                                            `${subject.code}-${component}-L${lectureRank + 1}-R${i + 1}`
                                             ],
                                         )
                                         .filter(Boolean);
