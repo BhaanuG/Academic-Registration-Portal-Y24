@@ -18,7 +18,6 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
       id: "Cluster 1",
       name: "Cluster 1",
       range: "S1 — S50",
-      description: "Section range 1 through 50 allocated for AI, Data Science & UX specializations.",
       specializations: [
         "AI & Autonomous Systems",
         "AI for Computational Intelligence",
@@ -33,7 +32,6 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
       id: "Cluster 2",
       name: "Cluster 2",
       range: "S51 — S100",
-      description: "Section range 51 through 100 allocated for Cloud & Generative AI specializations.",
       specializations: [
         "Cloud & Edge Computing",
         "Cloud Infrastructure Design & Engineering",
@@ -96,16 +94,15 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
                     <em>{item.range}</em>
                   </div>
                 </div>
-                <p className="cluster-desc">{item.description}</p>
-                <div className="mt-3 pt-3 border-t border-slate-100">
-                  <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1.5">
+                <div className="mt-2 pt-2 border-t border-slate-100">
+                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">
                     Covered Tracks ({item.specializations.length})
                   </span>
                   <div className="flex flex-wrap gap-1">
                     {item.specializations.map((spec) => (
                       <span
                         key={spec}
-                        className={`text-[10px] px-2 py-0.5 rounded ${
+                        className={`text-[9.5px] px-1.5 py-0.5 rounded leading-tight ${
                           specialization.toUpperCase() === spec.toUpperCase()
                             ? "bg-amber-100 text-amber-900 font-bold border border-amber-300"
                             : "bg-slate-100 text-slate-600"

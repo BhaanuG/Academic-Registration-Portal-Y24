@@ -36,13 +36,13 @@
 
 .cluster-selection-workspace .page-heading {
   flex: 0 0 auto !important;
-  margin-bottom: 12px !important;
-  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+  padding-bottom: 6px !important;
   border-bottom: 1px solid #ebdcc5 !important;
 }
 
 .cluster-selection-workspace .page-heading h1 {
-  font-size: 22px !important;
+  font-size: 20px !important;
   font-weight: 700 !important;
   margin: 0 0 2px !important;
   color: #1c1917 !important;
@@ -50,14 +50,14 @@
 }
 
 .cluster-selection-workspace .page-heading .heading-description {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   color: #78716c !important;
-  line-height: 1.35 !important;
+  line-height: 1.3 !important;
 }
 
 .cluster-selection-workspace .status-stamp {
-  min-width: 200px !important;
-  padding: 8px 14px !important;
+  min-width: 170px !important;
+  padding: 6px 12px !important;
   border-left: 3px solid #d97706 !important;
   border-radius: 4px !important;
   background: #ffffff !important;
@@ -65,30 +65,30 @@
 }
 
 .cluster-selection-workspace .status-stamp span {
-  font-size: 10px !important;
+  font-size: 9.5px !important;
   letter-spacing: 0.05em !important;
   font-weight: 700 !important;
   color: #78716c !important;
 }
 
 .cluster-selection-workspace .status-stamp strong {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   color: #92400e !important;
-  margin-top: 2px !important;
+  margin-top: 1px !important;
 }
 
 /* Specialization Banner - Matching exact reference design */
 .specialization-banner {
   flex: 0 0 auto !important;
-  margin-top: 4px;
-  padding: 12px 20px !important;
+  margin-top: 2px;
+  padding: 8px 16px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 4px !important;
+  gap: 2px !important;
   border: 1px solid #dbeafe !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
   background: #ffffff !important;
   box-shadow: 0 1px 3px rgba(37, 99, 235, 0.04) !important;
   width: 100% !important;
@@ -99,7 +99,7 @@
 .specialization-tag {
   display: inline-block !important;
   color: #0284c7 !important;
-  font-size: 12.5px !important;
+  font-size: 11.5px !important;
   font-weight: 600 !important;
   letter-spacing: 0.01em !important;
   background: transparent !important;
@@ -109,33 +109,31 @@
 }
 
 .specialization-banner strong {
-  font-size: 16px !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
   color: #0f172a !important;
   letter-spacing: -0.01em !important;
 }
 
-
-
 /* Cluster Grid & Selection Cards (Expanded to fill available height like overview cards) */
 .cluster-grid {
   flex: 1 1 0% !important;
-  margin-top: 14px;
+  margin-top: 10px;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 20px;
+  gap: 16px;
   width: 100%;
   align-items: stretch !important;
   min-height: 0 !important;
 }
 
 .cluster-card {
-  padding: 22px 26px;
+  padding: 14px 18px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   border: 1.5px solid #ebdcc5;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #ffffff;
   color: #1c1917;
   position: relative;
@@ -185,8 +183,8 @@
 
 /* Functional Single Selection Indicator */
 .cluster-radio-indicator {
-  width: 22px;
-  height: 22px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   border: 2px solid #d6d3d1;
   background: #ffffff;
@@ -206,11 +204,11 @@
 
 .cluster-body {
   flex: 1 1 auto;
-  margin-top: 14px;
+  margin-top: 8px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .cluster-title-row {
@@ -221,7 +219,7 @@
 }
 
 .cluster-title-row strong {
-  font-size: 18px;
+  font-size: 16px;
   font-weight: 700;
   color: #1c1917;
 }
@@ -233,7 +231,7 @@
 }
 
 .cluster-range-pill span {
-  font-size: 11px;
+  font-size: 10px;
   color: #78716c;
   text-transform: uppercase;
   font-weight: 600;
@@ -242,39 +240,39 @@
 
 .cluster-range-pill em {
   font-style: normal;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   color: #92400e;
   background: #fefce8;
   border: 1px solid #fde68a;
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 4px;
   font-family: var(--font-mono);
 }
 
 .cluster-desc {
-  font-size: 13px;
+  font-size: 12px;
   color: #57534e;
-  line-height: 1.45;
-  margin-top: 4px;
+  line-height: 1.4;
+  margin-top: 2px;
 }
 
 /* Notice Banner */
 .cluster-notice {
   flex: 0 0 auto !important;
-  margin-top: 12px;
-  padding: 10px 18px;
+  margin-top: 8px;
+  padding: 8px 16px;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
   text-align: center !important;
-  gap: 10px;
+  gap: 8px;
   border: 1px solid #fde68a;
-  border-radius: 10px;
+  border-radius: 8px;
   background: #fffdf5;
   color: #78716c;
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 11.5px;
+  line-height: 1.35;
   width: 100%;
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.02);
   box-sizing: border-box;
@@ -284,7 +282,6 @@
   text-align: center !important;
 }
 
-
 .notice-icon-wrap {
   flex-shrink: 0;
   color: #d97706;
@@ -293,7 +290,7 @@
 /* Action Buttons */
 .cluster-actions {
   flex: 0 0 auto !important;
-  margin-top: 12px;
+  margin-top: 8px;
   display: flex;
   justify-content: center;
   align-items: center;
