@@ -29,11 +29,10 @@ export default function StudentsPage({
   status,
 }) {
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState("name");
+  const [sortBy, setSortBy] = useState("username");
   const [sortOrder, setSortOrder] = useState("asc");
   const [clusterFilter, setClusterFilter] = useState("all");
   const [residencyFilter, setResidencyFilter] = useState("all");
-  const [specializationFilter, setSpecializationFilter] = useState("all");
   const [selectedStudent, setSelectedStudent] = useState(null);
 
   useEffect(() => {
@@ -72,13 +71,18 @@ export default function StudentsPage({
       result = result.filter((s) => s.residencyStatus === residencyFilter);
     }
 
-    if (specializationFilter !== "all") {
-      result = result.filter((s) => s.specialization === specializationFilter);
-    }
-
     result.sort((a, b) => {
-      let valA = a[sortBy] || "";
-      let valB = b[sortBy] || "";
+      let valA = a[sortBy] ?? "";
+      let valB = b[sortBy] ?? "";
+
+      // Natural/numerical sorting for student roll numbers / usernames
+      if (sortBy === "username" || sortBy === "studentId") {
+        const numA = Number(valA);
+        const numB = Number(valB);
+        if (!isNaN(numA) && !isNaN(numB)) {
+          return sortOrder === "asc" ? numA - numB : numB - numA;
+        }
+      }
 
       if (typeof valA === "string") valA = valA.toLowerCase();
       if (typeof valB === "string") valB = valB.toLowerCase();
@@ -89,15 +93,7 @@ export default function StudentsPage({
     });
 
     return result;
-  }, [records, searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter, specializationFilter]);
-
-  const uniqueSpecializations = useMemo(() => {
-    const set = new Set();
-    records.forEach((r) => {
-      if (r.specialization && r.specialization.trim()) set.add(r.specialization.trim());
-    });
-    return Array.from(set).sort();
-  }, [records]);
+  }, [records, searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter]);
 
   const toggleSort = (field) => {
     if (sortBy === field) {
@@ -112,10 +108,9 @@ export default function StudentsPage({
     setSearchQuery("");
     setClusterFilter("all");
     setResidencyFilter("all");
-    setSpecializationFilter("all");
   };
 
-  const hasActiveFilters = searchQuery.trim() !== "" || clusterFilter !== "all" || residencyFilter !== "all" || specializationFilter !== "all";
+  const hasActiveFilters = searchQuery.trim() !== "" || clusterFilter !== "all" || residencyFilter !== "all";
 
   return (
     <section className="admin-records-container">
@@ -180,22 +175,6 @@ export default function StudentsPage({
           </select>
         </div>
 
-        <div className="admin-select-filter">
-          <select
-            value={specializationFilter}
-            onChange={(e) => setSpecializationFilter(e.target.value)}
-            className="admin-filter-select"
-            title="Filter by Academic Specialization"
-          >
-            <option value="all">All Specializations ({uniqueSpecializations.length})</option>
-            {uniqueSpecializations.map((spec) => (
-              <option key={spec} value={spec}>
-                {spec}
-              </option>
-            ))}
-          </select>
-        </div>
-
         <div className="admin-filter-meta">
           {hasActiveFilters && (
             <button type="button" className="admin-clear-filter-btn" onClick={clearFilters}>
@@ -224,39 +203,19 @@ export default function StudentsPage({
           <thead>
             <tr>
               <th
-                onClick={() => toggleSort("name")}
+                onClick={() => toggleSort("username")}
                 className="sortable-th"
-                style={{ width: "24%" }}
+                style={{ width: "36%" }}
               >
                 <div className="th-content">
-                  <span>Student Name &amp; ID</span>
-                  <ArrowUpDown size={13} className={sortBy === "name" ? "text-blue-600" : "text-slate-400"} />
+                  <span>Student Name &amp; Roll Number</span>
+                  <ArrowUpDown size={13} className={sortBy === "username" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th
-                onClick={() => toggleSort("specialization")}
-                className="sortable-th"
-                style={{ width: "20%" }}
-              >
-                <div className="th-content">
-                  <span>Specialization</span>
-                  <ArrowUpDown size={13} className={sortBy === "specialization" ? "text-blue-600" : "text-slate-400"} />
-                </div>
-              </th>
-              <th style={{ width: "10%" }}>Residency</th>
-              <th style={{ width: "10%" }}>Cluster</th>
-              <th style={{ width: "18%" }}>Faculty Counselor</th>
-              <th
-                onClick={() => toggleSort("updatedAt")}
-                className="sortable-th"
-                style={{ width: "9%" }}
-              >
-                <div className="th-content">
-                  <span>Updated</span>
-                  <ArrowUpDown size={13} className={sortBy === "updatedAt" ? "text-blue-600" : "text-slate-400"} />
-                </div>
-              </th>
-              <th style={{ width: "9%", textAlign: "right" }}>Actions</th>
+              <th style={{ width: "16%" }}>Residency</th>
+              <th style={{ width: "16%" }}>Cluster</th>
+              <th style={{ width: "22%" }}>Faculty Counselor</th>
+              <th style={{ width: "10%", textAlign: "right" }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -282,15 +241,6 @@ export default function StudentsPage({
                   </div>
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
-                  {record.specialization ? (
-                    <span className="badge-specialization" title={record.specialization}>
-                      {record.specialization}
-                    </span>
-                  ) : (
-                    <span className="text-slate-400 text-xs">—</span>
-                  )}
-                </td>
-                <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
                   <span className="badge-residency">{record.residencyStatus || "Hosteler"}</span>
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
@@ -301,11 +251,6 @@ export default function StudentsPage({
                     <strong>{record.counselor?.name || "Dr. S. Srinivasa Rao"}</strong>
                     <small>ID: {record.counselor?.employeeId || "KLEF0864"}</small>
                   </div>
-                </td>
-                <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
-                  <span className="text-slate-500 text-xs">
-                    {record.updatedAt ? new Date(record.updatedAt).toLocaleDateString("en-GB") : "—"}
-                  </span>
                 </td>
                 <td className="text-right">
                   <div className="admin-actions-cell">
