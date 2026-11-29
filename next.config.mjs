@@ -28,12 +28,20 @@ const nextConfig = {
   typescript: {
     ignoreBuildErrors: true,
   },
-  allowedDevOrigins: makePublicPreviewOrigin ? [makePublicPreviewOrigin] : [],
+  allowedDevOrigins: [
+    ...(makePublicPreviewOrigin ? [makePublicPreviewOrigin] : []),
+    '10.142.30.231',
+    'localhost',
+  ],
   enablePrerenderSourceMaps: false,
   experimental: {
     cpus: 2,
     serverActions: {
-      allowedOrigins: makePublicPreviewOrigin ? [makePublicPreviewOrigin] : [],
+      allowedOrigins: [
+        ...(makePublicPreviewOrigin ? [makePublicPreviewOrigin] : []),
+        '10.142.30.231',
+        'localhost',
+      ],
     },
   },
   env: {
