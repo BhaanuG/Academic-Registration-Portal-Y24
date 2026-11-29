@@ -397,28 +397,29 @@ export default function FacultyDirectory({ studentId, cluster }) {
         <OverlayPortal>
           <div className="modal-backdrop-centered" onClick={() => !isExporting && setShowDownloadModal(false)}>
             <div
-              className="admin-confirm-dialog"
+              className="faculty-download-modal-dialog"
               style={{
-                maxWidth: "600px",
+                maxWidth: "680px",
                 width: "92%",
-                borderRadius: "24px",
-                padding: "2rem 2.25rem",
-                boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
+                borderRadius: "16px",
+                padding: "1.5rem 1.75rem",
+                boxShadow: "0 20px 50px -10px rgba(15, 23, 42, 0.28)",
                 background: "#ffffff",
-                border: "none",
+                border: "1px solid #e2e8f0",
+                boxSizing: "border-box",
               }}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-4 mb-4">
-                <div className="flex items-center gap-3.5">
+              <div className="flex items-start justify-between gap-4 mb-3">
+                <div className="flex items-center gap-3">
                   <div
                     style={{
-                      width: "44px",
-                      height: "44px",
-                      borderRadius: "14px",
+                      width: "40px",
+                      height: "40px",
+                      borderRadius: "10px",
                       background: "#fef3c7",
                       display: "flex",
                       alignItems: "center",
@@ -426,13 +427,13 @@ export default function FacultyDirectory({ studentId, cluster }) {
                       flexShrink: 0,
                     }}
                   >
-                    <FileText size={22} className="text-amber-700" />
+                    <FileText size={20} className="text-amber-700" />
                   </div>
                   <div>
-                    <h2 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.25 }}>
+                    <h2 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.25 }}>
                       Faculty Directory Export
                     </h2>
-                    <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "2px 0 0 0" }}>
+                    <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "2px 0 0 0" }}>
                       Choose your preferred export scope
                     </p>
                   </div>
@@ -448,12 +449,12 @@ export default function FacultyDirectory({ studentId, cluster }) {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    borderRadius: "8px",
+                    borderRadius: "6px",
                   }}
                   onClick={() => setShowDownloadModal(false)}
                   aria-label="Close dialog"
                 >
-                  <X size={20} />
+                  <X size={18} />
                 </button>
               </div>
 
@@ -462,24 +463,24 @@ export default function FacultyDirectory({ studentId, cluster }) {
                 style={{
                   background: "#fffbeb",
                   border: "1px solid #fef3c7",
-                  borderRadius: "14px",
-                  padding: "0.875rem 1.125rem",
-                  fontSize: "0.8125rem",
-                  lineHeight: 1.5,
+                  borderRadius: "10px",
+                  padding: "0.75rem 1rem",
+                  fontSize: "0.8rem",
+                  lineHeight: 1.45,
                   color: "#92400e",
-                  marginBottom: "1.25rem",
+                  marginBottom: "1rem",
                 }}
               >
                 <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "98494XXXXX"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
               </div>
 
               {/* Description text */}
-              <p style={{ fontSize: "0.8125rem", color: "#64748b", marginBottom: "1.25rem", lineHeight: 1.45 }}>
+              <p style={{ fontSize: "0.8rem", color: "#64748b", marginBottom: "1rem", lineHeight: 1.4 }}>
                 You can download your personalized cohort directory or export the entire university catalog across all clusters:
               </p>
 
-              {/* Stacked Action Buttons */}
-              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              {/* Action Buttons: Wide Horizontal/Rectangular layout */}
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "0.75rem" }}>
                 <button
                   type="button"
                   style={{
@@ -488,22 +489,22 @@ export default function FacultyDirectory({ studentId, cluster }) {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    padding: "0.875rem 1.25rem",
-                    borderRadius: "14px",
+                    padding: "0.75rem 1.25rem",
+                    borderRadius: "10px",
                     background: "#d97706",
                     color: "#ffffff",
                     fontWeight: 600,
-                    fontSize: "0.875rem",
+                    fontSize: "0.85rem",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 4px 14px rgba(217, 119, 6, 0.3)",
+                    boxShadow: "0 2px 8px rgba(217, 119, 6, 0.25)",
                     transition: "all 0.15s ease",
                   }}
                   onClick={handleDownloadMyFacultyDirectory}
                   disabled={isExporting}
                 >
                   <Download size={16} />
-                  <span>{isExporting ? "Generating PDF…" : "Download My Faculty Directory"}</span>
+                  <span>{isExporting ? "Generating PDF…" : "Download My Directory"}</span>
                 </button>
 
                 <button
@@ -514,13 +515,13 @@ export default function FacultyDirectory({ studentId, cluster }) {
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    padding: "0.875rem 1.25rem",
-                    borderRadius: "14px",
+                    padding: "0.75rem 1.25rem",
+                    borderRadius: "10px",
                     background: "#f8fafc",
                     color: "#334155",
                     fontWeight: 600,
-                    fontSize: "0.875rem",
-                    border: "1px solid #e2e8f0",
+                    fontSize: "0.85rem",
+                    border: "1px solid #cbd5e1",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                   }}
@@ -528,7 +529,7 @@ export default function FacultyDirectory({ studentId, cluster }) {
                   disabled={isExporting}
                 >
                   <Users size={16} />
-                  <span>{isExporting ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
+                  <span>{isExporting ? "Generating PDF…" : "Download Entire Directory"}</span>
                 </button>
               </div>
             </div>
