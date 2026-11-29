@@ -3,8 +3,7 @@ import PageHeading from "../components/common/PageHeading";
 import { findStudentById } from "../services/studentData";
 import { getStudentCluster } from "../services/studentService";
 import { buckets } from "../services/academicData";
-import { readLocalRecord } from "../services/api";
-import { getSelectionStorageKey, initialSelections } from "../services/subjectService";
+import { loadStudentSelections } from "../services/subjectService";
 
 export default function Overview({ studentId, goTo }) {
   // Retrieve student record dynamically from database dataset
@@ -33,7 +32,7 @@ export default function Overview({ studentId, goTo }) {
   // Read actual student cluster state
   const cluster = useMemo(() => getStudentCluster(studentId) || student.cluster || "Cluster 2", [studentId, student]);
   const selections = useMemo(() => {
-    return readLocalRecord(getSelectionStorageKey(studentId), initialSelections);
+    return loadStudentSelections(studentId) || {};
   }, [studentId]);
 
   // Compute curriculum stats

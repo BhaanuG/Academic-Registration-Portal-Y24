@@ -1,50 +1,48 @@
-import { readLocalRecord, writeLocalRecord } from "./api";
+import {
+  getStudentProgressSql,
+  saveStudentProgressSql,
+  getStudentSessionSnapshotSql,
+  saveStudentSessionSnapshotSql,
+} from "./studentProgressSqlService";
 import { findStudentById } from "./studentData";
 
 export function getStudentCluster(studentId) {
   const student = findStudentById(studentId);
   if (student?.cluster) return student.cluster;
-  return readLocalRecord(`klef-cluster-${studentId}`, "Cluster 2");
+  const progress = getStudentProgressSql(studentId);
+  return progress?.cluster || "Cluster 2";
 }
 
 export function saveStudentCluster(studentId, cluster) {
-  // If student has a fixed cluster in database, retain it
   const student = findStudentById(studentId);
   const fixedCluster = student?.cluster || cluster;
-  writeLocalRecord(`klef-cluster-${studentId}`, fixedCluster);
+  saveStudentProgressSql(studentId, { cluster: fixedCluster });
 }
 
 export function saveLastRoute(pathname, studentId) {
-  writeLocalRecord("klef-last-route", pathname);
   if (studentId) {
-    writeLocalRecord(`klef-last-route-${studentId}`, pathname);
+    saveStudentProgressSql(studentId, { last_route: pathname });
   }
 }
 
 export function getLastRoute(studentId) {
   if (studentId) {
-    const studentRoute = readLocalRecord(`klef-last-route-${studentId}`, null);
-    if (studentRoute) return studentRoute;
+    const progress = getStudentProgressSql(studentId);
+    if (progress?.last_route) return progress.last_route;
   }
-  return readLocalRecord("klef-last-route", null);
+  return null;
 }
 
 /**
- * Save live session snapshot for a student (cluster, selections, preferences, lastRoute).
- * Executes real-time every second / on every change so returning students resume right where they left off.
+ * Save live session snapshot for a student (cluster, selections, preferences, lastRoute)
+ * directly into the SQL session snapshots table (student_session_snapshots).
  */
 export function saveStudentSessionSnapshot(studentId, sessionData) {
   if (!studentId) return;
-  const key = `klef-session-snapshot-${studentId}`;
-  const existing = readLocalRecord(key, {});
-  writeLocalRecord(key, {
-    ...existing,
-    ...sessionData,
-    lastSaved: new Date().toISOString(),
-  });
+  saveStudentSessionSnapshotSql(studentId, sessionData);
 }
 
 export function getStudentSessionSnapshot(studentId) {
   if (!studentId) return null;
-  return readLocalRecord(`klef-session-snapshot-${studentId}`, null);
+  return getStudentSessionSnapshotSql(studentId);
 }

@@ -1,14 +1,16 @@
-import { readLocalRecord, writeLocalRecord } from "./api";
+import {
+  getStudentFacultyPreferencesSql,
+  saveStudentFacultyPreferencesSql,
+} from "./studentProgressSqlService";
 
 export function getPreferenceStorageKey(studentId) {
   return `klef-faculty-preferences-${studentId}`;
 }
 
 export function loadPreferences(studentId) {
-  return readLocalRecord(getPreferenceStorageKey(studentId), {});
+  return getStudentFacultyPreferencesSql(studentId);
 }
 
 export function savePreferences(studentId, preferences) {
-  // Pure client-side demonstration persistence
-  writeLocalRecord(getPreferenceStorageKey(studentId), preferences);
+  saveStudentFacultyPreferencesSql(studentId, preferences);
 }
