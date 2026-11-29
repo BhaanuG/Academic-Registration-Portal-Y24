@@ -90,7 +90,7 @@ export default function Overview({ studentId, goTo }) {
               </div>
               <div>
                 <dt>ACADEMIC SPECIALIZATION</dt>
-                <dd>{student.specialization && student.specialization.trim() ? student.specialization : "—"}</dd>
+                <dd>Value Added</dd>
               </div>
               <div>
                 <dt>COHORT CLUSTER</dt>
