@@ -9,7 +9,7 @@ import {
   exportEntireFacultyDirectoryPdf,
 } from "../services/facultyDirectoryPdfService";
 
-export default function FacultyDirectory({ studentId, cluster }) {
+export default function FacultyDirectory({ studentId, cluster, selections = {} }) {
   const [query, setQuery] = useState("");
   const [courseCode, setCourseCode] = useState("All courses");
   const [component, setComponent] = useState("All components");
@@ -18,24 +18,43 @@ export default function FacultyDirectory({ studentId, cluster }) {
   const [showDownloadModal, setShowDownloadModal] = useState(false);
 
   const facultyList = useFaculty(facultyOrder);
-  const courses = useMemo(() => {
+
+  // Determine student's enrolled courses:
+  // 1. If student has chosen selections in each bucket, use their selected courses.
+  // 2. Otherwise default to the bucket's course allocated to the student's cluster cohort.
+  const studentCourses = useMemo(() => {
     return buckets
-      .flatMap((bucket) => bucket.subjects)
+      .map((bucket) => {
+        const selectedCode = selections[bucket.id];
+        if (selectedCode) {
+          const matched = bucket.subjects.find((s) => s.code === selectedCode);
+          if (matched) return matched;
+        }
+        // Fallback to primary course in bucket
+        return bucket.subjects[0];
+      })
+      .filter(Boolean)
       .sort((a, b) => a.name.localeCompare(b.name));
-  }, []);
+  }, [selections]);
+
+  const studentCourseNames = useMemo(() => {
+    return new Set(studentCourses.map((c) => c.name));
+  }, [studentCourses]);
 
   const directoryRows = useMemo(() => {
     return facultyList
       .flatMap((person) =>
-        person.subjects.flatMap((subjectName) => {
-          const subject = courses.find((item) => item.name === subjectName);
-          return person.components.map((teachingComponent) => ({
-            person,
-            subjectName,
-            subject,
-            teachingComponent,
-          }));
-        }),
+        person.subjects
+          .filter((subjectName) => studentCourseNames.has(subjectName))
+          .flatMap((subjectName) => {
+            const subject = studentCourses.find((item) => item.name === subjectName);
+            return person.components.map((teachingComponent) => ({
+              person,
+              subjectName,
+              subject,
+              teachingComponent,
+            }));
+          }),
       )
       .filter(({ person, subjectName, subject, teachingComponent }) => {
         const text =
@@ -46,7 +65,7 @@ export default function FacultyDirectory({ studentId, cluster }) {
           (component === "All components" || teachingComponent === component)
         );
       });
-  }, [facultyList, courses, query, courseCode, component]);
+  }, [facultyList, studentCourses, studentCourseNames, query, courseCode, component]);
 
   const hasActiveFilters = query.trim() !== "" || courseCode !== "All courses" || component !== "All components";
 
@@ -60,6 +79,7 @@ export default function FacultyDirectory({ studentId, cluster }) {
         cluster,
         faculty,
         buckets,
+        selections,
         sectionFor,
         componentNames,
       });
@@ -140,8 +160,8 @@ export default function FacultyDirectory({ studentId, cluster }) {
             onChange={(e) => setCourseCode(e.target.value)}
             className="admin-filter-select"
           >
-            <option value="All courses">All Courses</option>
-            {courses.map((item) => (
+            <option value="All courses">All Enrolled Courses</option>
+            {studentCourses.map((item) => (
               <option key={item.code} value={item.code}>
                 {item.code} · {item.name}
               </option>

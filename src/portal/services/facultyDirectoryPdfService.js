@@ -26,6 +26,7 @@ export async function exportMyFacultyDirectoryPdf({
   cluster,
   faculty,
   buckets,
+  selections = {},
   sectionFor,
   componentNames,
 }) {
@@ -86,19 +87,33 @@ export async function exportMyFacultyDirectoryPdf({
     day: "numeric",
   });
 
-  const allCourses = buckets.flatMap((b) => b.subjects);
-  const rows = faculty.flatMap((person) =>
-    person.subjects.flatMap((subName) => {
-      const matchedSub = allCourses.find((c) => c.name === subName);
-      return person.components.map((comp) => [
-        person.id,
-        person.name,
-        sectionFor(matchedSub?.code || subName, person.id, comp, currentCluster),
-        `${comp} (${componentNames[comp] || comp})`,
-        matchedSub?.code || "TBA",
-        subName,
-      ]);
+  // Calculate enrolled student courses strictly based on bucket selection / assigned cluster courses
+  const studentCourses = (buckets || [])
+    .map((bucket) => {
+      const selectedCode = selections[bucket.id];
+      if (selectedCode) {
+        const matched = bucket.subjects.find((s) => s.code === selectedCode);
+        if (matched) return matched;
+      }
+      return bucket.subjects[0];
     })
+    .filter(Boolean);
+  const studentCourseNames = new Set(studentCourses.map((c) => c.name));
+
+  const rows = faculty.flatMap((person) =>
+    person.subjects
+      .filter((subName) => studentCourseNames.has(subName))
+      .flatMap((subName) => {
+        const matchedSub = studentCourses.find((c) => c.name === subName);
+        return person.components.map((comp) => [
+          person.id,
+          person.name,
+          sectionFor(matchedSub?.code || subName, person.id, comp, currentCluster),
+          `${comp} (${componentNames[comp] || comp})`,
+          matchedSub?.code || "TBA",
+          subName,
+        ]);
+      })
   );
 
   doc.setFontSize(8);

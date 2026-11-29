@@ -91,6 +91,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
         cluster,
         faculty,
         buckets,
+        selections,
         sectionFor,
         componentNames,
       });
