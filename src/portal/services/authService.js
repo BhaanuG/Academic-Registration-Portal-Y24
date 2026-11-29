@@ -93,8 +93,8 @@ function sha256Fallback(ascii) {
     }
   }
 
-  for (i = 0; i < 8; i++) {
-    for (i2 = 3; i2 >= 0; i2--) {
+  for (let i = 0; i < 8; i++) {
+    for (let i2 = 3; i2 >= 0; i2--) {
       const byte = (hash[i] >> (i2 * 8)) & 255;
       result += (byte < 16 ? "0" : "") + byte.toString(16);
     }
