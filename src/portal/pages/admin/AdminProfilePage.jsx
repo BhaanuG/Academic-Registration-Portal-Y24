@@ -14,7 +14,6 @@ export default function AdminProfilePage({ admin }) {
     name: admin?.name || "G. Bhaanu Sai",
     username: admin?.username || "98494XXXXX",
     email: "bhaanusai.g@kluniversity.in",
-    personalEmail: "bhaanusai.admin@gmail.com",
     phone: "+91 88973 37687",
     designation: "Assistant Director of Academic Registration",
     department: "Office of the Registrar / Computer Science & Engineering",
@@ -38,7 +37,6 @@ export default function AdminProfilePage({ admin }) {
   // Editing state for allowable contact fields
   const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
-    personalEmail: "",
     phone: "",
     campus: "",
   });
@@ -47,7 +45,6 @@ export default function AdminProfilePage({ admin }) {
 
   const startEdit = () => {
     setEditForm({
-      personalEmail: profile.personalEmail,
       phone: profile.phone,
       campus: profile.campus,
     });
@@ -67,7 +64,6 @@ export default function AdminProfilePage({ admin }) {
 
     const updated = {
       ...profile,
-      personalEmail: editForm.personalEmail.trim() || profile.personalEmail,
       phone: editForm.phone.trim() || profile.phone,
       campus: editForm.campus.trim() || profile.campus,
     };
@@ -167,10 +163,6 @@ export default function AdminProfilePage({ admin }) {
                 </dd>
               </div>
               <div className="admin-detail-item">
-                <dt>Personal Contact Email</dt>
-                <dd>{profile.personalEmail || "—"}</dd>
-              </div>
-              <div className="admin-detail-item">
                 <dt>Contact Mobile</dt>
                 <dd>{profile.phone || "—"}</dd>
               </div>
@@ -194,23 +186,6 @@ export default function AdminProfilePage({ admin }) {
                 </div>
 
                 <div className="admin-reset-field-group">
-                  <label htmlFor="personal-email-input" className="admin-field-label">
-                    Personal / Recovery Email
-                  </label>
-                  <input
-                    id="personal-email-input"
-                    type="email"
-                    value={editForm.personalEmail}
-                    onChange={(e) => setEditForm({ ...editForm, personalEmail: e.target.value })}
-                    className="admin-text-input"
-                    placeholder="e.g., bhaanusai.admin@gmail.com"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="admin-form-row">
-                <div className="admin-reset-field-group">
                   <label htmlFor="phone-input" className="admin-field-label">
                     Contact Mobile Number
                   </label>
@@ -224,7 +199,9 @@ export default function AdminProfilePage({ admin }) {
                     required
                   />
                 </div>
+              </div>
 
+              <div className="admin-form-row">
                 <div className="admin-reset-field-group">
                   <label htmlFor="campus-input" className="admin-field-label">
                     Campus Office Location
