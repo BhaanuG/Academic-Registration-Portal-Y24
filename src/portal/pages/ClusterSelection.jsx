@@ -68,49 +68,51 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
           return (
             <div
               key={item.id}
-              className={`cluster-card ${isAssigned ? "selected" : "opacity-60 cursor-not-allowed"}`}
-              style={!isAssigned ? { opacity: 0.65, cursor: "not-allowed", filter: "grayscale(15%)" } : {}}
+              className={`cluster-card ${isAssigned ? "selected" : "unselected"}`}
             >
               <div className="cluster-card-header">
                 {isAssigned ? (
-                  <span className="cluster-badge bg-emerald-50 text-emerald-800 border-emerald-300 inline-flex items-center gap-1 font-bold">
+                  <span className="cluster-badge cluster-badge-assigned">
                     <Lock size={12} /> Assigned Cohort
                   </span>
                 ) : (
-                  <span className="cluster-badge cluster-badge-neutral inline-flex items-center gap-1 text-slate-500">
-                    <Lock size={12} /> Other Specialization Track
+                  <span className="cluster-badge cluster-badge-neutral">
+                    <Lock size={12} /> Alternative Track
                   </span>
                 )}
                 <span className={`cluster-radio-indicator ${isAssigned ? "is-selected" : ""}`}>
-                  {isAssigned && <Check size={14} strokeWidth={3} />}
+                  {isAssigned && <Check size={13} strokeWidth={3} />}
                 </span>
               </div>
 
               <div className="cluster-body">
                 <div className="cluster-title-row">
-                  <strong>{item.name}</strong>
+                  <div>
+                    <h3 className="cluster-card-name">{item.name}</h3>
+                    <span className="cluster-card-sub">Fixed by specialization</span>
+                  </div>
                   <div className="cluster-range-pill">
                     <span>Range</span>
                     <em>{item.range}</em>
                   </div>
                 </div>
-                <div className="mt-2 pt-2 border-t border-slate-100">
-                  <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">
-                    Covered Tracks ({item.specializations.length})
-                  </span>
-                  <div className="flex flex-wrap gap-1">
-                    {item.specializations.map((spec) => (
-                      <span
-                        key={spec}
-                        className={`text-[9.5px] px-1.5 py-0.5 rounded leading-tight ${
-                          specialization.toUpperCase() === spec.toUpperCase()
-                            ? "bg-amber-100 text-amber-900 font-bold border border-amber-300"
-                            : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        {spec}
-                      </span>
-                    ))}
+
+                <div className="cluster-tracks-box">
+                  <div className="cluster-tracks-label">
+                    <span>Applicable Specializations ({item.specializations.length})</span>
+                  </div>
+                  <div className="cluster-tracks-list">
+                    {item.specializations.map((spec) => {
+                      const isMatch = specialization.toUpperCase() === spec.toUpperCase();
+                      return (
+                        <span
+                          key={spec}
+                          className={`cluster-spec-chip ${isMatch ? "chip-active" : ""}`}
+                        >
+                          {spec}
+                        </span>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
