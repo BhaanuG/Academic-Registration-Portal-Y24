@@ -708,13 +708,13 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
             <div
               className="faculty-download-modal-dialog"
               style={{
-                maxWidth: "680px",
+                maxWidth: "580px",
                 width: "92%",
-                borderRadius: "16px",
-                padding: "1.5rem 1.75rem",
-                boxShadow: "0 20px 50px -10px rgba(15, 23, 42, 0.28)",
+                borderRadius: "24px",
+                padding: "2rem 2.25rem",
+                boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
                 background: "#ffffff",
-                border: "1px solid #e2e8f0",
+                border: "none",
                 boxSizing: "border-box",
               }}
               onClick={(e) => e.stopPropagation()}
@@ -722,13 +722,13 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
               aria-modal="true"
             >
               {/* Header */}
-              <div className="flex items-start justify-between gap-4 mb-3">
-                <div className="flex items-center gap-3">
+              <div className="flex items-start justify-between gap-4 mb-4">
+                <div className="flex items-center gap-3.5">
                   <div
                     style={{
-                      width: "40px",
-                      height: "40px",
-                      borderRadius: "10px",
+                      width: "44px",
+                      height: "44px",
+                      borderRadius: "14px",
                       background: "#fef3c7",
                       display: "flex",
                       alignItems: "center",
@@ -736,13 +736,13 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                       flexShrink: 0,
                     }}
                   >
-                    <FileText size={20} className="text-amber-700" />
+                    <FileText size={22} className="text-amber-700" />
                   </div>
                   <div>
-                    <h2 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.25 }}>
+                    <h2 style={{ fontSize: "1.15rem", fontWeight: 700, color: "#0f172a", margin: 0, lineHeight: 1.25 }}>
                       Faculty Directory Export
                     </h2>
-                    <p style={{ fontSize: "0.8rem", color: "#64748b", margin: "2px 0 0 0" }}>
+                    <p style={{ fontSize: "0.8125rem", color: "#64748b", margin: "2px 0 0 0" }}>
                       Choose your preferred export scope
                     </p>
                   </div>
@@ -758,12 +758,12 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    borderRadius: "6px",
+                    borderRadius: "8px",
                   }}
                   onClick={() => setShowDownloadModal(false)}
                   aria-label="Close dialog"
                 >
-                  <X size={18} />
+                  <X size={20} />
                 </button>
               </div>
 
@@ -771,25 +771,25 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
               <div
                 style={{
                   background: "#fffbeb",
-                  border: "1px solid #fef3c7",
-                  borderRadius: "10px",
-                  padding: "0.75rem 1rem",
-                  fontSize: "0.8rem",
-                  lineHeight: 1.45,
+                  border: "1px solid #fde68a",
+                  borderRadius: "16px",
+                  padding: "1rem 1.25rem",
+                  fontSize: "0.8125rem",
+                  lineHeight: 1.55,
                   color: "#92400e",
-                  marginBottom: "1rem",
+                  marginBottom: "1.25rem",
                 }}
               >
-                <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "2400030009"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
+                <strong style={{ color: "#78350f" }}>Notice:</strong> This faculty directory is customized exclusively for your registration (<strong>{studentId || "2300030001"}</strong>). It is sorted and filtered specifically by your eligible courses and section cohort, rather than the global generic directory.
               </div>
 
               {/* Description text */}
-              <p style={{ fontSize: "0.8rem", color: "#64748b", marginBottom: "1rem", lineHeight: 1.4 }}>
+              <p style={{ fontSize: "0.8125rem", color: "#64748b", marginBottom: "1.25rem", lineHeight: 1.45 }}>
                 You can download your personalized cohort directory or export the entire university catalog across all clusters:
               </p>
 
-              {/* Action Buttons: Wide Horizontal/Rectangular layout */}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "0.75rem" }}>
+              {/* Stacked Action Buttons matching exact reference */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
                 <button
                   type="button"
                   style={{
@@ -798,22 +798,22 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    padding: "0.75rem 1.25rem",
-                    borderRadius: "10px",
+                    padding: "0.875rem 1.25rem",
+                    borderRadius: "14px",
                     background: "#d97706",
                     color: "#ffffff",
                     fontWeight: 600,
-                    fontSize: "0.85rem",
+                    fontSize: "0.875rem",
                     border: "none",
                     cursor: "pointer",
-                    boxShadow: "0 2px 8px rgba(217, 119, 6, 0.25)",
+                    boxShadow: "0 4px 14px rgba(217, 119, 6, 0.25)",
                     transition: "all 0.15s ease",
                   }}
                   onClick={handleDownloadMyFacultyDirectory}
                   disabled={isDownloading}
                 >
                   <Download size={16} />
-                  <span>{isDownloading ? "Generating PDF…" : "Download My Directory"}</span>
+                  <span>{isDownloading ? "Generating PDF…" : "Download My Faculty Directory"}</span>
                 </button>
 
                 <button
@@ -824,13 +824,13 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                     alignItems: "center",
                     justifyContent: "center",
                     gap: "8px",
-                    padding: "0.75rem 1.25rem",
-                    borderRadius: "10px",
+                    padding: "0.875rem 1.25rem",
+                    borderRadius: "14px",
                     background: "#f8fafc",
                     color: "#334155",
                     fontWeight: 600,
-                    fontSize: "0.85rem",
-                    border: "1px solid #cbd5e1",
+                    fontSize: "0.875rem",
+                    border: "1px solid #e2e8f0",
                     cursor: "pointer",
                     transition: "all 0.15s ease",
                   }}
@@ -838,7 +838,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                   disabled={isDownloading}
                 >
                   <Users size={16} />
-                  <span>{isDownloading ? "Generating PDF…" : "Download Entire Directory"}</span>
+                  <span>{isDownloading ? "Generating PDF…" : "Download Entire Faculty Directory"}</span>
                 </button>
               </div>
             </div>
