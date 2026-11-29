@@ -355,6 +355,10 @@ export default function StudentsPage({
                   <h3>Academic Details</h3>
                   <dl className="drawer-dl">
                     <div>
+                      <dt>Specialization</dt>
+                      <dd>{selectedStudent.specialization || "—"}</dd>
+                    </div>
+                    <div>
                       <dt>Assigned Cluster</dt>
                       <dd>{selectedStudent.cluster || "Cluster 2"}</dd>
                     </div>

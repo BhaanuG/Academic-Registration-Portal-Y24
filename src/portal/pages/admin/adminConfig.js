@@ -33,6 +33,7 @@ export const fields = {
     ["gender", "Gender", "select", false, false, ["Male", "Female", "Other", "Prefer not to say"]],
     ["aadhaarNumber", "Aadhaar Number", "text"],
     ["aapaarNumber", "APAAR Number", "text"],
+    ["specialization", "Specialization", "text"],
     ["residencyStatus", "Status (Hosteler / Day Scholar)", "select", false, false, ["Hosteler", "Day Scholar"]],
     ["parentName", "Parent Name", "text"],
     ["parentPhoneNumber", "Parent Phone Number", "tel"],
