@@ -196,14 +196,15 @@ export default function StudentsPage({
               <th
                 onClick={() => toggleSort("name")}
                 className="sortable-th"
-                style={{ width: "30%" }}
+                style={{ width: "28%" }}
               >
                 <div className="th-content">
                   <span>Student Name &amp; ID</span>
                   <ArrowUpDown size={13} className={sortBy === "name" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th style={{ width: "24%" }}>Residency &amp; Cluster</th>
+              <th style={{ width: "13%" }}>Residency</th>
+              <th style={{ width: "13%" }}>Cluster</th>
               <th style={{ width: "26%" }}>Faculty Counselor</th>
               <th
                 onClick={() => toggleSort("updatedAt")}
@@ -241,10 +242,10 @@ export default function StudentsPage({
                   </div>
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
-                  <div className="cluster-tag-group">
-                    <span className="badge-cluster">{record.cluster || "Cluster 2"}</span>
-                    <span className="badge-residency">{record.residencyStatus || "Hosteler"}</span>
-                  </div>
+                  <span className="badge-residency">{record.residencyStatus || "Hosteler"}</span>
+                </td>
+                <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
+                  <span className="badge-cluster">{record.cluster || "Cluster 2"}</span>
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
                   <div className="counselor-cell-info">
@@ -302,7 +303,7 @@ export default function StudentsPage({
 
             {loading && (
               <tr>
-                <td colSpan="5" className="admin-table-empty">
+                <td colSpan="6" className="admin-table-empty">
                   Loading student records…
                 </td>
               </tr>
@@ -310,7 +311,7 @@ export default function StudentsPage({
 
             {!loading && !filteredAndSorted.length && (
               <tr>
-                <td colSpan="5" className="admin-table-empty">
+                <td colSpan="6" className="admin-table-empty">
                   No student records found matching the active search or filter criteria.
                 </td>
               </tr>
