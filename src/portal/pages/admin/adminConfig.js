@@ -75,11 +75,34 @@ export const fields = {
 };
 
 export function readValue(record, path) {
+  if (!record || !path) return "";
   return path.split(".").reduce((value, key) => value?.[key], record) ?? "";
 }
 
-export function normalizeForm(source, section) {
+export function setValueByPath(target, path, val) {
+  if (!target || !path) return;
+  const parts = path.split(".");
+  let cur = target;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const p = parts[i];
+    if (!cur[p] || typeof cur[p] !== "object") {
+      cur[p] = {};
+    }
+    cur = cur[p];
+  }
+  cur[parts[parts.length - 1]] = val;
+}
+
+export function normalizeForm(source, fieldDefs) {
   const value = {};
-  for (const [key] of fields[section] || []) value[key] = readValue(source, key);
+  const defs = Array.isArray(fieldDefs) ? fieldDefs : (fields[fieldDefs] || []);
+  for (const [key] of defs) {
+    const rawVal = source[key] !== undefined ? source[key] : readValue(source, key);
+    if (key.includes(".")) {
+      setValueByPath(value, key, rawVal);
+    } else {
+      value[key] = rawVal;
+    }
+  }
   return value;
 }

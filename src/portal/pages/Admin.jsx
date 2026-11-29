@@ -213,8 +213,11 @@ export default function Admin() {
 
   const beginCreate = (targetActive = active) => {
     const initial = {};
-    (fields[targetActive] || []).forEach((field) => {
-      initial[field.name] = field.type === "number" ? 0 : field.type === "checkbox" ? true : "";
+    const fieldDefs = fields[targetActive] || [];
+    fieldDefs.forEach((field) => {
+      const key = Array.isArray(field) ? field[0] : field.name;
+      const type = Array.isArray(field) ? field[2] : field.type;
+      initial[key] = type === "number" ? 0 : type === "checkbox" ? true : "";
     });
     setForm(initial);
     setEditing("new");
@@ -228,17 +231,26 @@ export default function Admin() {
   };
 
   const beginEdit = (record) => {
+    if (!record) return;
     const initial = {};
-    (fields[active] || []).forEach((field) => {
-      const val = record[field.name];
-      if (val !== undefined) {
-        if (typeof val === "object" && val !== null) {
-          initial[field.name] = val.id || val.code || "";
+    const fieldDefs = fields[active] || [];
+    fieldDefs.forEach((field) => {
+      const key = Array.isArray(field) ? field[0] : field.name;
+      const type = Array.isArray(field) ? field[2] : field.type;
+
+      // Support direct property or dot notation (e.g., counselor.name)
+      const val = key.includes(".")
+        ? readValue(record, key)
+        : record[key];
+
+      if (val !== undefined && val !== null) {
+        if (typeof val === "object" && !Array.isArray(val)) {
+          initial[key] = val.id || val.code || val.name || "";
         } else {
-          initial[field.name] = val;
+          initial[key] = val;
         }
       } else {
-        initial[field.name] = field.type === "number" ? 0 : field.type === "checkbox" ? true : "";
+        initial[key] = type === "number" ? 0 : type === "checkbox" ? true : "";
       }
     });
     setForm(initial);
