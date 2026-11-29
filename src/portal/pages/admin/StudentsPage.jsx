@@ -57,7 +57,6 @@ export default function StudentsPage({
           s.name?.toLowerCase().includes(q) ||
           s.username?.toLowerCase().includes(q) ||
           s.universityEmail?.toLowerCase().includes(q) ||
-          s.personalEmail?.toLowerCase().includes(q) ||
           s.counselor?.name?.toLowerCase().includes(q) ||
           s.counselor?.employeeId?.toLowerCase().includes(q)
       );
@@ -398,12 +397,6 @@ export default function StudentsPage({
                       <dt>Institutional Email</dt>
                       <dd>{selectedStudent.universityEmail || `${selectedStudent.username}@kluniversity.in`}</dd>
                     </div>
-                    {selectedStudent.personalEmail && (
-                      <div>
-                        <dt>Personal Email</dt>
-                        <dd>{selectedStudent.personalEmail}</dd>
-                      </div>
-                    )}
                     {selectedStudent.mobileNumber && (
                       <div>
                         <dt>Mobile Number</dt>

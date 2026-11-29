@@ -28,7 +28,6 @@ export const fields = {
     ["username", "Student ID (10 digits)", "text", true],
     ["dateOfBirth", "Date of Birth", "date", true],
     ["universityEmail", "University Email (Auto-generated)", "email", false, true],
-    ["personalEmail", "Personal Email ID (Optional)", "email"],
     ["mobileNumber", "Mobile Number", "tel"],
     ["gender", "Gender", "select", false, false, ["Male", "Female", "Other", "Prefer not to say"]],
     ["aadhaarNumber", "Aadhaar Number", "text"],
