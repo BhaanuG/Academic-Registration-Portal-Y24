@@ -16,7 +16,7 @@ import SubjectSelection from "../pages/SubjectSelection";
 import Admin from "../pages/Admin";
 import { loadPreferences, savePreferences } from "../services/preferenceService";
 import { buckets, faculty, initialSelections } from "../services/academicData";
-import { getStudentCluster, saveLastRoute, saveStudentCluster } from "../services/studentService";
+import { getStudentCluster, saveLastRoute, saveStudentCluster, saveStudentSessionSnapshot } from "../services/studentService";
 import { findStudentById } from "../services/studentData";
 import { portalPath, segmentPages, toTitleCase } from "../utils/routes";
 
@@ -40,11 +40,41 @@ function PortalRoute() {
 
   useEffect(() => {
     savePreferences(studentId, preferences);
-  }, [preferences, studentId]);
+    if (authenticatedStudent === studentId) {
+      saveStudentSessionSnapshot(studentId, {
+        cluster,
+        selections,
+        preferences,
+        pathname: window.location.pathname,
+      });
+    }
+  }, [preferences, studentId, cluster, selections, authenticatedStudent]);
 
   useEffect(() => {
-    if (authenticatedStudent === studentId) saveLastRoute(window.location.pathname);
-  }, [authenticatedStudent, page, studentId]);
+    if (authenticatedStudent === studentId) {
+      saveLastRoute(window.location.pathname, studentId);
+      saveStudentSessionSnapshot(studentId, {
+        cluster,
+        selections,
+        preferences,
+        pathname: window.location.pathname,
+      });
+    }
+  }, [authenticatedStudent, page, studentId, cluster, selections, preferences]);
+
+  // Real-time live auto-saving loop every second
+  useEffect(() => {
+    if (authenticatedStudent !== studentId) return;
+    const interval = setInterval(() => {
+      saveStudentSessionSnapshot(studentId, {
+        cluster,
+        selections,
+        preferences,
+        pathname: window.location.pathname,
+      });
+    }, 1000);
+    return () => clearInterval(interval);
+  }, [authenticatedStudent, studentId, cluster, selections, preferences]);
 
   const setPage = (nextPage) => navigate(portalPath(studentId, currentStudentName, nextPage));
 

@@ -15,6 +15,7 @@ import {
   DEFAULT_STUDENT_DOB,
 } from "../services/authService";
 import { findStudentById } from "../services/studentData";
+import { getLastRoute } from "../services/studentService";
 import { portalPath } from "../utils/routes";
 import { isValidStudentId } from "../utils/validation";
 
@@ -86,7 +87,14 @@ export default function Login() {
     const formattedRouteName = (foundStudent.name || "Student").trim().replace(/\s+/g, "-");
     if (dateOfBirth) rememberDateOfBirth(studentId, dateOfBirth);
     signIn(studentId);
-    navigate(portalPath(studentId, formattedRouteName, "overview"));
+
+    // Resume exactly where the student left off if they have a saved session/route
+    const savedRoute = getLastRoute(studentId);
+    if (savedRoute && savedRoute.startsWith(`/KLEF/3-2/${studentId}/`)) {
+      navigate(savedRoute);
+    } else {
+      navigate(portalPath(studentId, formattedRouteName, "overview"));
+    }
   };
 
   return (
