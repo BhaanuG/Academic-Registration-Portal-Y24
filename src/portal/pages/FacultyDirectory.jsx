@@ -144,7 +144,8 @@ export default function FacultyDirectory({ studentId, cluster }) {
         },
       });
 
-      doc.save(`KLEF-Faculty-Directory-${currentCluster.replace(/\s+/g, "_")}.pdf`);
+      const clusterSlug = currentCluster.toLowerCase().includes("1") ? "Cluster-1" : "Cluster-2";
+      doc.save(`KLEF-Faculty-Directory-${clusterSlug}(3_2).pdf`);
       setShowDownloadModal(false);
     } catch (err) {
       console.error("PDF generation error:", err);
@@ -223,7 +224,7 @@ export default function FacultyDirectory({ studentId, cluster }) {
         },
       });
 
-      doc.save("KLEF-Faculty-Directory.pdf");
+      doc.save("KLEF-Faculty-Directory-Y24(3_2).pdf");
       setShowDownloadModal(false);
     } catch (err) {
       console.error("PDF generation failed:", err);
