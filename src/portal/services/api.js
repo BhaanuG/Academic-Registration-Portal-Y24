@@ -1,18 +1,47 @@
 /**
- * Persistent Client-Side Portal Store
- * Synchronizes with browser storage so that active student sessions,
- * preferences, cluster choices, and admin updates persist seamlessly across page refreshes.
+ * Live In-Memory Portal Store with Real-Time Cross-Tab BroadcastChannel Sync
+ * Zero localStorage and zero sessionStorage.
+ * All updates propagate across components and open tabs in a fraction of a second.
  */
 
 const inMemoryStore = new Map();
 const listeners = new Set();
 
-function isBrowser() {
-  return typeof window !== "undefined" && typeof window.localStorage !== "undefined";
+const channel =
+  typeof window !== "undefined" && typeof window.BroadcastChannel !== "undefined"
+    ? new window.BroadcastChannel("klef-portal-live-sync")
+    : null;
+
+if (channel) {
+  channel.onmessage = (event) => {
+    const { type, key, value } = event.data || {};
+    if (!key) return;
+    if (type === "SET") {
+      inMemoryStore.set(key, value);
+      listeners.forEach((fn) => {
+        try {
+          fn(key, value);
+        } catch {}
+      });
+    } else if (type === "DELETE") {
+      inMemoryStore.delete(key);
+      listeners.forEach((fn) => {
+        try {
+          fn(key, undefined);
+        } catch {}
+      });
+    } else if (type === "CLEAR") {
+      inMemoryStore.clear();
+      listeners.forEach((fn) => {
+        try {
+          fn(null, undefined);
+        } catch {}
+      });
+    }
+  };
 }
 
 export function readLocalRecord(key, fallback) {
-  // 1. Check in-memory store
   if (inMemoryStore.has(key)) {
     const val = inMemoryStore.get(key);
     try {
@@ -21,43 +50,25 @@ export function readLocalRecord(key, fallback) {
       return val;
     }
   }
-
-  // 2. Fall back to persistent browser storage across page refreshes
-  if (isBrowser()) {
-    try {
-      const raw = window.localStorage.getItem(key);
-      if (raw !== null) {
-        const parsed = JSON.parse(raw);
-        inMemoryStore.set(key, parsed);
-        return parsed;
-      }
-    } catch (e) {
-      // In case localStorage throws security error or corrupt JSON
-    }
-  }
-
   return fallback;
 }
 
 export function writeLocalRecord(key, value) {
+  let cloned = value;
   try {
-    const cloned = JSON.parse(JSON.stringify(value));
-    inMemoryStore.set(key, cloned);
-  } catch {
-    inMemoryStore.set(key, value);
-  }
+    cloned = JSON.parse(JSON.stringify(value));
+  } catch {}
+  inMemoryStore.set(key, cloned);
 
-  // Persist to localStorage across page refreshes
-  if (isBrowser()) {
+  if (channel) {
     try {
-      window.localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {}
+      channel.postMessage({ type: "SET", key, value: cloned });
+    } catch {}
   }
 
-  // Notify any active state listeners immediately
   listeners.forEach((fn) => {
     try {
-      fn(key, value);
+      fn(key, cloned);
     } catch {}
   });
 }
@@ -65,10 +76,10 @@ export function writeLocalRecord(key, value) {
 export function deleteLocalRecord(key) {
   inMemoryStore.delete(key);
 
-  if (isBrowser()) {
+  if (channel) {
     try {
-      window.localStorage.removeItem(key);
-    } catch (e) {}
+      channel.postMessage({ type: "DELETE", key });
+    } catch {}
   }
 
   listeners.forEach((fn) => {
@@ -85,9 +96,9 @@ export function subscribeToStore(fn) {
 
 export function clearInMemoryStore() {
   inMemoryStore.clear();
-  if (isBrowser()) {
+  if (channel) {
     try {
-      window.localStorage.clear();
-    } catch (e) {}
+      channel.postMessage({ type: "CLEAR", key: "*" });
+    } catch {}
   }
 }
