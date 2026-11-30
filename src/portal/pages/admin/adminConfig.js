@@ -66,8 +66,6 @@ export const fields = {
     ["practicalHours", "Practical Hours (P)", "number"],
     ["skillHours", "Skill Hours (S)", "number"],
     ["components", "Components", "multiselect", true, false, ["L", "T", "P", "S"]],
-    ["description", "Course Description", "textarea"],
-    ["prerequisite", "Prerequisites", "text"],
     ["active", "Active in Course Catalog", "checkbox"],
   ],
 };

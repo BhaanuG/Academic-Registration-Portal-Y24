@@ -125,7 +125,7 @@ export default function CoursesPage({
           <span className="kicker">Academic Curriculum</span>
           <h1 className="admin-page-title">Course Catalog</h1>
           <p className="admin-page-desc">
-            Organize academic curriculum offerings, teaching hour allocations (L-T-P-S), and course prerequisites.
+            Organize academic curriculum offerings and teaching hour allocations (L-T-P-S).
           </p>
         </div>
         <button type="button" className="primary-btn" onClick={onAdd}>
@@ -420,16 +420,10 @@ export default function CoursesPage({
                           .join(", ") || "Lecture (L)"}
                       </dd>
                     </div>
-                    {selectedCourse.prerequisite && (
-                      <div>
-                        <dt>Prerequisites</dt>
-                        <dd>{selectedCourse.prerequisite}</dd>
-                      </div>
-                    )}
                   </dl>
                 </div>
 
-                {/* Section: Academic Context & Description */}
+                {/* Section: Academic Context */}
                 <div className="drawer-section">
                   <h3>Curriculum Overview</h3>
                   <dl className="drawer-dl">
@@ -446,12 +440,6 @@ export default function CoursesPage({
                       <dd>Semester 5 (Odd 2026–27)</dd>
                     </div>
                   </dl>
-                  {selectedCourse.description && (
-                    <div className="mt-3 p-3 bg-slate-50 border border-slate-200 rounded-md">
-                      <span className="text-xs font-bold text-slate-500 uppercase block mb-1">Course Description</span>
-                      <p className="text-xs text-slate-700 leading-relaxed m-0">{selectedCourse.description}</p>
-                    </div>
-                  )}
                 </div>
 
                 <div className="drawer-actions">
