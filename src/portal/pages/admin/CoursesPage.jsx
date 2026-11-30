@@ -293,9 +293,6 @@ export default function CoursesPage({
                   </td>
                   <td onClick={() => setSelectedCourse(record)} className="clickable-cell">
                     <div className="cluster-tag-group">
-                      <span className="text-xs font-mono font-semibold text-slate-700">
-                        {record.lectureHours || 0}–{record.tutorialHours || 0}–{record.practicalHours || 0}–{record.skillHours || 0}
-                      </span>
                       {compList.map((c) => (
                         <span key={c} className="badge-component-tag">
                           {c}
