@@ -81,7 +81,7 @@ export default function Login() {
       const valid = await verifyStudentCredential(studentId, dateOfBirth, false);
       if (!valid) {
         return setError(
-          "The entered Date of Birth does not match university records (Default: 01 Jan 2007)."
+          "The entered Date of Birth does not match university records."
         );
       }
     }
