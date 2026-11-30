@@ -214,6 +214,13 @@ export async function verifyStudentCredential(studentId, inputCredential, isPass
   const dobHash = await sha256(studentDob);
   if (inputHash === dobHash) return true;
 
+  // Also check remembered/reset DOB in store
+  const rememberedDob = getRememberedDateOfBirth(studentId);
+  if (rememberedDob && rememberedDob !== studentDob) {
+    const rememberedHash = await sha256(rememberedDob);
+    if (inputHash === rememberedHash) return true;
+  }
+
   // Also support formatted variations if entered directly
   const jan1Hash = await sha256("01-01-2007");
   return inputHash === jan1Hash;
