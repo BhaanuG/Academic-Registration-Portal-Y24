@@ -274,7 +274,7 @@ export default function FacultyPage({
                   </td>
                   <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
                     <span className="badge-cluster bg-slate-100 text-slate-800 border border-slate-200">
-                      Section {record.section}
+                      {record.section || "—"}
                     </span>
                   </td>
                   <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
