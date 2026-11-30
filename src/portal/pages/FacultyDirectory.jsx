@@ -26,12 +26,12 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
     return buckets
       .map((bucket) => {
         const selectedCode = selections[bucket.id];
+        let matched = null;
         if (selectedCode) {
-          const matched = bucket.subjects.find((s) => s.code === selectedCode);
-          if (matched) return matched;
+          matched = bucket.subjects.find((s) => s.code === selectedCode);
         }
-        // Fallback to primary course in bucket
-        return bucket.subjects[0];
+        const subject = matched || bucket.subjects[0];
+        return subject ? { ...subject, bucketId: bucket.id } : null;
       })
       .filter(Boolean)
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -220,24 +220,30 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
         <table className="admin-data-table">
           <thead>
             <tr>
-              <th style={{ width: "14%" }}>EMP ID</th>
-              <th style={{ width: "24%" }}>Faculty Member</th>
-              <th style={{ width: "12%" }}>Section</th>
-              <th style={{ width: "14%" }}>Component</th>
-              <th style={{ width: "14%" }}>Course Code</th>
-              <th style={{ width: "22%" }}>Course Name</th>
+              <th style={{ width: "9%" }}>Bucket No.</th>
+              <th style={{ width: "13%" }}>Course Code</th>
+              <th style={{ width: "22%" }}>Name of the Course</th>
+              <th style={{ width: "12%" }}>Section Number</th>
+              <th style={{ width: "14%" }}>Delivery Component</th>
+              <th style={{ width: "10%" }}>EMP ID</th>
+              <th style={{ width: "20%" }}>Name of the Faculty</th>
             </tr>
           </thead>
           <tbody>
             {directoryRows.map(({ person, subjectName, subject, teachingComponent }) => (
               <tr key={`${person.id}-${subjectName}-${teachingComponent}`} className="admin-table-row">
                 <td>
-                  <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                    {person.id}
+                  <span className="font-mono text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                    {subject?.bucketId || "—"}
                   </span>
                 </td>
                 <td>
-                  <strong className="text-slate-900 font-semibold text-sm">{person.name}</strong>
+                  <span className="font-mono text-xs text-blue-700 font-medium">
+                    {subject?.code || "TBA"}
+                  </span>
+                </td>
+                <td>
+                  <span className="text-xs text-slate-700 font-medium">{subjectName}</span>
                 </td>
                 <td>
                   <span className="font-semibold text-slate-800 text-xs">
@@ -250,19 +256,19 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
                   </span>
                 </td>
                 <td>
-                  <span className="font-mono text-xs text-blue-700 font-medium">
-                    {subject?.code || "TBA"}
+                  <span className="font-mono text-xs font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
+                    {person.id}
                   </span>
                 </td>
                 <td>
-                  <span className="text-xs text-slate-700 font-medium">{subjectName}</span>
+                  <strong className="text-slate-900 font-semibold text-sm">{person.name}</strong>
                 </td>
               </tr>
             ))}
 
             {!directoryRows.length && (
               <tr>
-                <td colSpan={6} className="admin-table-empty">
+                <td colSpan={7} className="admin-table-empty">
                   No faculty allocations match your active search or filter criteria.
                 </td>
               </tr>
