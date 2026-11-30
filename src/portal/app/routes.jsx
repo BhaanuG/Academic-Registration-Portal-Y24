@@ -63,20 +63,6 @@ function PortalRoute() {
     }
   }, [authenticatedStudent, page, studentId, cluster, selections, preferences]);
 
-  // Real-time live auto-saving loop every second
-  useEffect(() => {
-    if (authenticatedStudent !== studentId) return;
-    const interval = setInterval(() => {
-      saveStudentSessionSnapshot(studentId, {
-        cluster,
-        selections,
-        preferences,
-        pathname: window.location.pathname,
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [authenticatedStudent, studentId, cluster, selections, preferences]);
-
   const setPage = (nextPage) => navigate(portalPath(studentId, currentStudentName, nextPage));
 
   const content = useMemo(() => {
