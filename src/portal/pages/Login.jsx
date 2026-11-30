@@ -1,5 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
+import { subscribeToStore } from "../services/api";
 import Brand from "../components/common/Brand";
 import DatePicker from "../components/common/DatePicker";
 import PasswordInput from "../components/common/PasswordInput";
@@ -28,6 +29,15 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [showPasswordSupport, setShowPasswordSupport] = useState(false);
+  const [storeVersion, setStoreVersion] = useState(0);
+
+  useEffect(() => {
+    return subscribeToStore((key) => {
+      if (key === "klef-student-passwords" || key === "klef-student-db-overrides") {
+        setStoreVersion((v) => v + 1);
+      }
+    });
+  }, []);
 
   const isFull10Digits = studentId.length === 10;
   const isAdmin =
@@ -36,7 +46,7 @@ export default function Login() {
   const studentHasCustomPassword = useMemo(() => {
     if (!isFull10Digits || isAdmin) return false;
     return hasCustomPassword(studentId);
-  }, [studentId, isFull10Digits, isAdmin]);
+  }, [studentId, isFull10Digits, isAdmin, storeVersion]);
 
   // Determine credential input mode dynamically:
   // 1. Admin ID: password field
