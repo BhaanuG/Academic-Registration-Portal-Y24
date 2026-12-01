@@ -6088,3 +6088,26 @@ select:focus {
 @import "./styles/motion-interactions.css";
 @import "./styles/developer-page.css";
 @import "./styles/platform-responsive.css";
+
+/* Global Title Case enforcement across headings, labels, and badges */
+h1,
+h2,
+h3,
+dt,
+.eyebrow,
+.kicker,
+.status-stamp span,
+.assigned-batch span,
+.credit-meter span,
+.specialization-banner span,
+.specialization-banner strong,
+.metric-title,
+.developer-badge,
+.developer-details dt,
+.tier-badge,
+.subcomponent-tag,
+.tier-table th,
+.faculty-table th,
+.admin-table-wrap th {
+  text-transform: capitalize !important;
+}
