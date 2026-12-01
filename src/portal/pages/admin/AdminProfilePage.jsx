@@ -1,20 +1,11 @@
-import { useState, useEffect } from "react";
-import {
-  User,
-  CheckCircle,
-  Pencil,
-  X,
-  Save,
-} from "lucide-react";
-import { readLocalRecord, writeLocalRecord } from "../../services/api";
+import { User, ShieldCheck, Lock } from "lucide-react";
 
 export default function AdminProfilePage({ admin }) {
-  // Initial administrator details from props or defaults
-  const [profile, setProfile] = useState({
+  const profile = {
     name: admin?.name || "G. Bhaanu Sai",
     username: admin?.username || "98494XXXXX",
-    email: "bhaanusai.g@kluniversity.in",
-    phone: "+91 88973 37687",
+    email: admin?.email || "Bhaanugali@gmail.com",
+    phone: admin?.phone || "+91 88973 37687",
     designation: "Assistant Director of Academic Registration",
     department: "Office of the Registrar / Computer Science & Engineering",
     campus: "KLEF Green Fields, Vaddeswaram",
@@ -24,214 +15,107 @@ export default function AdminProfilePage({ admin }) {
     mfaStatus: "Enabled (TOTP / SMS)",
     sessionTimeout: "4 Hours",
     auditId: "ADM-SEC-8897",
-  });
-
-  // Load custom saved administrator contact details from live store if present
-  useEffect(() => {
-    const saved = readLocalRecord("klef-admin-profile", null);
-    if (saved) {
-      setProfile((prev) => ({ ...prev, ...saved }));
-    }
-  }, []);
-
-  // Editing state for allowable contact fields
-  const [isEditing, setIsEditing] = useState(false);
-  const [editForm, setEditForm] = useState({
-    phone: "",
-    campus: "",
-  });
-  const [isSaving, setIsSaving] = useState(false);
-  const [feedback, setFeedback] = useState(null);
-
-  const startEdit = () => {
-    setEditForm({
-      phone: profile.phone,
-      campus: profile.campus,
-    });
-    setIsEditing(true);
-    setFeedback(null);
   };
 
-  const cancelEdit = () => {
-    setIsEditing(false);
-    setFeedback(null);
-  };
-
-  const handleSave = (e) => {
-    e.preventDefault();
-    setIsSaving(true);
-    setFeedback(null);
-
-    const updated = {
-      ...profile,
-      phone: editForm.phone.trim() || profile.phone,
-      campus: editForm.campus.trim() || profile.campus,
-    };
-
-    // Save to in-memory database store
-    writeLocalRecord("klef-admin-profile", updated);
-    setProfile(updated);
-
-    setTimeout(() => {
-      setIsSaving(false);
-      setIsEditing(false);
-      setFeedback({
-        type: "success",
-        text: "Administrator contact preferences updated successfully.",
-      });
-      setTimeout(() => setFeedback(null), 4000);
-    }, 400);
-  };
-
-  // Monogram initials
   const initials = profile.name
     .split(" ")
     .map((w) => w[0])
     .filter(Boolean)
-    .slice(0, 3)
-    .join("");
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 
   return (
-    <section className="admin-profile-shell">
-      {/* Header Banner */}
-      <div className="admin-records-header">
+    <div className="admin-profile-page">
+      <div className="admin-page-title">
         <div>
-          <span className="kicker">Institutional Account</span>
-          <h1 className="admin-page-title">Administrator Profile</h1>
-          <p className="admin-page-desc">
-            Manage your administrative identity credentials and contact preferences.
-          </p>
+          <p className="admin-kicker">Administrator Identity</p>
+          <h1>My Profile</h1>
+          <p>Official university administrator credentials and system access details (read-only).</p>
         </div>
-        {!isEditing && (
-          <button type="button" className="secondary-btn" onClick={startEdit}>
-            <Pencil size={15} />
-            <span>Edit Contact Info</span>
-          </button>
-        )}
-      </div>
-
-      {feedback && (
-        <div
-          className={`admin-feedback-banner ${
-            feedback.type === "success" ? "feedback-success" : "feedback-error"
-          }`}
-        >
-          <CheckCircle size={18} />
-          <div className="admin-feedback-body">
-            <strong>{feedback.text}</strong>
-          </div>
-        </div>
-      )}
-
-      {/* Main Profile Grid */}
-      <div className="admin-profile-clean-layout">
-        {/* Profile Card */}
-        <div className="admin-content-card">
-          <div className="admin-card-header">
-            <div className="admin-card-title-group">
-              <div className="admin-id-avatar-circle sm">
-                <span>{initials}</span>
-                <span className="admin-avatar-status-badge" title="Online and Authenticated" />
-              </div>
-              <div>
-                <h2 className="admin-clean-profile-name">{profile.name}</h2>
-              </div>
-            </div>
-            {isEditing && (
-              <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-1 rounded">
-                Editing Mode Active
-              </span>
-            )}
-          </div>
-
-          {!isEditing ? (
-            <div className="admin-details-grid">
-              <div className="admin-detail-item">
-                <dt>Full Name (Official)</dt>
-                <dd>{profile.name}</dd>
-              </div>
-              <div className="admin-detail-item">
-                <dt>Employee / Admin ID</dt>
-                <dd className="font-mono">{profile.username}</dd>
-              </div>
-              <div className="admin-detail-item">
-                <dt>Institutional Email</dt>
-                <dd>
-                  <a href={`mailto:${profile.email}`} className="text-blue-600 hover:underline">
-                    {profile.email}
-                  </a>
-                </dd>
-              </div>
-              <div className="admin-detail-item">
-                <dt>Contact Mobile</dt>
-                <dd>{profile.phone || "—"}</dd>
-              </div>
-              <div className="admin-detail-item">
-                <dt>Campus Location</dt>
-                <dd>{profile.campus}</dd>
-              </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSave} className="admin-edit-contact-form">
-              <div className="admin-form-row">
-                <div className="admin-reset-field-group">
-                  <label className="admin-field-label">Institutional Email (System Locked)</label>
-                  <input
-                    type="text"
-                    value={profile.email}
-                    disabled
-                    className="admin-text-input bg-slate-50 text-slate-500 cursor-not-allowed"
-                  />
-                  <span className="admin-field-helper">Managed by university IT directory services.</span>
-                </div>
-
-                <div className="admin-reset-field-group">
-                  <label htmlFor="phone-input" className="admin-field-label">
-                    Contact Mobile Number
-                  </label>
-                  <input
-                    id="phone-input"
-                    type="tel"
-                    value={editForm.phone}
-                    onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
-                    className="admin-text-input"
-                    placeholder="+91 88973 37687"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="admin-form-row">
-                <div className="admin-reset-field-group">
-                  <label htmlFor="campus-input" className="admin-field-label">
-                    Campus Office Location
-                  </label>
-                  <input
-                    id="campus-input"
-                    type="text"
-                    value={editForm.campus}
-                    onChange={(e) => setEditForm({ ...editForm, campus: e.target.value })}
-                    className="admin-text-input"
-                    placeholder="e.g., KLEF Green Fields, Vaddeswaram"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="admin-edit-actions">
-                <button type="button" className="secondary-btn" onClick={cancelEdit} disabled={isSaving}>
-                  <X size={15} />
-                  <span>Cancel</span>
-                </button>
-                <button type="submit" className="primary-btn" disabled={isSaving}>
-                  <Save size={15} />
-                  <span>{isSaving ? "Saving Changes…" : "Save Contact Details"}</span>
-                </button>
-              </div>
-            </form>
-          )}
+        <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-xs font-semibold text-slate-600">
+          <Lock size={13} />
+          <span>Read-Only Profile</span>
         </div>
       </div>
-    </section>
+
+      <div className="admin-profile-card">
+        <div className="admin-profile-monogram" aria-hidden="true">
+          {initials}
+        </div>
+        <div>
+          <div className="flex items-center gap-2 mb-1">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 border border-blue-200 px-2.5 py-0.5 text-[11px] font-bold text-blue-700">
+              <ShieldCheck size={12} /> {profile.role}
+            </span>
+          </div>
+          <h2 className="text-2xl font-bold text-slate-900">{profile.name}</h2>
+          <p>{profile.designation} · {profile.department}</p>
+
+          <dl>
+            <div>
+              <dt>Admin ID</dt>
+              <dd>{profile.username}</dd>
+            </div>
+            <div>
+              <dt>Email</dt>
+              <dd>{profile.email}</dd>
+            </div>
+            <div>
+              <dt>Contact Number</dt>
+              <dd>{profile.phone}</dd>
+            </div>
+            <div>
+              <dt>Campus</dt>
+              <dd>{profile.campus}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+            <User size={14} className="text-blue-600" />
+            <span>Access &amp; Security</span>
+          </div>
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
+              <dt className="text-slate-500">Access Level</dt>
+              <dd className="font-semibold text-slate-900 text-right">{profile.accessLevel}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
+              <dt className="text-slate-500">MFA Status</dt>
+              <dd className="font-semibold text-emerald-700">{profile.mfaStatus}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-500">Audit ID</dt>
+              <dd className="font-mono font-semibold text-slate-800">{profile.auditId}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-5">
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">
+            <ShieldCheck size={14} className="text-amber-600" />
+            <span>Session Information</span>
+          </div>
+          <dl className="space-y-2.5 text-sm">
+            <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
+              <dt className="text-slate-500">Session Status</dt>
+              <dd className="font-semibold text-emerald-700">{profile.lastLogin}</dd>
+            </div>
+            <div className="flex justify-between gap-4 border-b border-slate-100 pb-2">
+              <dt className="text-slate-500">Session Timeout</dt>
+              <dd className="font-semibold text-slate-900">{profile.sessionTimeout}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt className="text-slate-500">Department</dt>
+              <dd className="font-semibold text-slate-900 text-right">{profile.department}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
   );
 }
