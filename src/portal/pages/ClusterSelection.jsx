@@ -44,7 +44,10 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
 
   return (
     <div className="cluster-selection-workspace">
-      <PageHeading title="Cluster Allocation" />
+      <PageHeading
+        title="Cluster Allocation"
+        description="Confirm the section cluster assigned to your specialization before choosing semester subjects."
+      />
 
       <section className="specialization-banner">
         <span className="specialization-tag">
