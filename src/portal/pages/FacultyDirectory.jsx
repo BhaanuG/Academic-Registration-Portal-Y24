@@ -230,8 +230,8 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
             </tr>
           </thead>
           <tbody>
-            {directoryRows.map(({ person, subjectName, subject, teachingComponent }) => (
-              <tr key={`${person.id}-${subjectName}-${teachingComponent}`} className="admin-table-row">
+            {directoryRows.map(({ person, subjectName, subject, teachingComponent }, idx) => (
+              <tr key={`${person.id}-${subjectName}-${teachingComponent}-${idx}`} className="admin-table-row">
                 <td>
                   <span className="font-mono text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
                     {subject?.bucketId || "—"}
