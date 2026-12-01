@@ -124,7 +124,11 @@ if (typeof window !== "undefined") {
       .catch(() => {});
   };
   syncFromServer();
-  setInterval(syncFromServer, 2000);
+  setInterval(syncFromServer, 500);
+  window.addEventListener("focus", syncFromServer);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") syncFromServer();
+  });
 }
 
 export function clearInMemoryStore() {
