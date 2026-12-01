@@ -664,9 +664,9 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                   background: "#fffbeb",
                   border: "1px solid #fde68a",
                   borderRadius: "16px",
-                  padding: "1rem 1.25rem",
-                  fontSize: "0.8125rem",
-                  lineHeight: 1.55,
+                  padding: "0.875rem 1.25rem",
+                  fontSize: "0.78rem",
+                  lineHeight: 1.5,
                   color: "#92400e",
                   marginBottom: "1.25rem",
                 }}
