@@ -599,10 +599,10 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
             <div
               className="faculty-download-modal-dialog"
               style={{
-                maxWidth: "580px",
+                maxWidth: "780px",
                 width: "92%",
                 borderRadius: "24px",
-                padding: "2rem 2.25rem",
+                padding: "1.75rem 2.25rem",
                 boxShadow: "0 25px 60px -15px rgba(15, 23, 42, 0.35)",
                 background: "#ffffff",
                 border: "none",
