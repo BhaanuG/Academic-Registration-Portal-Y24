@@ -43,10 +43,32 @@ export default function Login() {
   const isAdmin =
     isAdministratorId(studentId) ||
     (studentId.length >= 5 && !findStudentById(studentId));
+  const [serverDobReset, setServerDobReset] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!isFull10Digits || isAdmin) {
+      setServerDobReset(null);
+      return;
+    }
+    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active) setServerDobReset(data?.dateOfBirth || null);
+      })
+      .catch(() => {
+        if (active) setServerDobReset(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [studentId, isFull10Digits, isAdmin]);
+
   const studentHasCustomPassword = useMemo(() => {
     if (!isFull10Digits || isAdmin) return false;
+    if (serverDobReset) return false;
     return hasCustomPassword(studentId);
-  }, [studentId, isFull10Digits, isAdmin, storeVersion]);
+  }, [studentId, isFull10Digits, isAdmin, serverDobReset, storeVersion]);
 
   // Determine credential input mode dynamically:
   // 1. Admin ID: password field
