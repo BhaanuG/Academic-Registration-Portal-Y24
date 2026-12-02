@@ -71,7 +71,7 @@ export default function ResetPassword() {
           </Link>
         </section>
       </main>
-      <PortalFooter returnTo="/reset-password" />
+      <PortalFooter returnTo="/KLEF/3-2/GBS/Auth/Reset-Password-Steps.php" />
     </div>
   );
 }
