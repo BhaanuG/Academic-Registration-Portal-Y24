@@ -2,14 +2,6 @@
    CLUSTER SELECTION SPECIFICATION STYLES (BALANCED, EVENLY SPACED SINGLE-VIEWPORT FIT)
    ========================================================================== */
 
-@media (min-width: 901px) {
-  .page-shell-cluster {
-    height: 100vh;
-    max-height: 100vh;
-    overflow: hidden;
-  }
-}
-
 .page-shell-cluster {
   min-height: 100vh;
   display: flex !important;
