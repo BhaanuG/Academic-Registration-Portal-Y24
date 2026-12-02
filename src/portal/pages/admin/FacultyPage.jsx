@@ -210,7 +210,7 @@ export default function FacultyPage({
               <th
                 onClick={() => toggleSort("facultyName")}
                 className="sortable-th"
-                style={{ width: "28%" }}
+                style={{ width: "26%" }}
               >
                 <div className="th-content">
                   <span>Faculty Name &amp; EMP ID</span>
@@ -220,14 +220,15 @@ export default function FacultyPage({
               <th
                 onClick={() => toggleSort("courseCode")}
                 className="sortable-th"
-                style={{ width: "30%" }}
+                style={{ width: "28%" }}
               >
                 <div className="th-content">
                   <span>Assigned Course &amp; Department</span>
                   <ArrowUpDown size={13} className={sortBy === "courseCode" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th style={{ width: "20%" }}>Section &amp; Components</th>
+              <th style={{ width: "10%" }}>Section</th>
+              <th style={{ width: "14%" }}>Components</th>
               <th
                 onClick={() => toggleSort("updatedAt")}
                 className="sortable-th"
@@ -272,10 +273,12 @@ export default function FacultyPage({
                     </div>
                   </td>
                   <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
+                    <span className="badge-cluster bg-slate-100 text-slate-800 border border-slate-200">
+                      Section {record.section}
+                    </span>
+                  </td>
+                  <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
                     <div className="cluster-tag-group">
-                      <span className="badge-cluster bg-slate-100 text-slate-800 border border-slate-200">
-                        Section {record.section}
-                      </span>
                       {compList.map((c) => (
                         <span key={c} className="badge-component-tag">
                           {c}
