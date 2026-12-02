@@ -85,7 +85,9 @@
 /* Specialization Banner */
 .specialization-banner {
   flex: 0 0 auto !important;
-  padding: 6px 18px !important;
+  margin-top: 0 !important;
+  padding: 12px 20px !important;
+  gap: 6px !important;
   display: flex !important;
   flex-direction: column !important;
   align-items: center !important;
