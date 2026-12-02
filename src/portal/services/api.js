@@ -103,21 +103,28 @@ export function subscribeToStore(fn) {
 }
 
 if (typeof window !== "undefined") {
-  fetch("/portal-api/auth?syncStore=1")
-    .then((res) => (res.ok ? res.json() : null))
-    .then((data) => {
-      if (data?.entries && typeof data.entries === "object") {
-        Object.entries(data.entries).forEach(([k, v]) => {
-          inMemoryStore.set(k, v);
-          listeners.forEach((fn) => {
-            try {
-              fn(k, v);
-            } catch {}
+  const syncFromServer = () => {
+    fetch("/portal-api/auth?syncStore=1")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.entries && typeof data.entries === "object") {
+          Object.entries(data.entries).forEach(([k, v]) => {
+            const prev = inMemoryStore.get(k);
+            if (JSON.stringify(prev) !== JSON.stringify(v)) {
+              inMemoryStore.set(k, v);
+              listeners.forEach((fn) => {
+                try {
+                  fn(k, v);
+                } catch {}
+              });
+            }
           });
-        });
-      }
-    })
-    .catch(() => {});
+        }
+      })
+      .catch(() => {});
+  };
+  syncFromServer();
+  setInterval(syncFromServer, 2000);
 }
 
 export function clearInMemoryStore() {
