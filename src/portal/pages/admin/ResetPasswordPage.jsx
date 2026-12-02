@@ -103,6 +103,8 @@ export default function AdminResetPasswordPage() {
       const dobHash = await sha256(dobPassword);
       updateStudentRecord(targetId, { dateOfBirth: dobPassword, passwordHash: dobHash });
       updateStudentPasswordInSql(targetId, dobHash);
+      writeLocalRecord(`klef-student-custom-pw-${targetId}`, null);
+      writeLocalRecord(`klef-demo-dob-${targetId}`, dobPassword);
 
       setMessage({
         type: "success",
