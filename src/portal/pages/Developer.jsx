@@ -19,7 +19,7 @@ const links = [
 export default function Developer() {
   const location = useLocation();
   const { studentId } = useAuth();
-  const returnTo = location.state?.from || (studentId ? getLastRoute() : "/") || "/";
+  const returnTo = location.state?.from || (studentId ? getLastRoute() : "/KLEF/3-2/GBS.php") || "/KLEF/3-2/GBS.php";
   const [isScrolled, setIsScrolled] = useState(false);
 
   // Ensure whenever the user/student navigates to this page it opens from the top

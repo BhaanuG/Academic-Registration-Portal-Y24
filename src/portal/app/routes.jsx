@@ -130,7 +130,7 @@ function PortalRoute() {
     return <MyProfile studentId={studentId} />;
   }, [cluster, dataVersion, page, preferences, selections, studentId]);
 
-  if (authenticatedStudent !== studentId) return <Navigate to="/" replace />;
+  if (authenticatedStudent !== studentId) return <Navigate to="/KLEF/3-2/GBS.php" replace />;
 
   return (
     <>
@@ -140,7 +140,7 @@ function PortalRoute() {
         studentId={studentId}
         onLogout={() => {
           signOut();
-          navigate("/");
+          navigate("/KLEF/3-2/GBS.php");
         }}
       >
         {content}
@@ -170,13 +170,12 @@ export function PortalRoutes() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/KLEF/3-2/GBS.php" element={<Login />} />
+        <Route path="/KLEF/3-2/GBS/Auth/Reset-Password-Steps.php" element={<ResetPassword />} />
         <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai" element={<Developer />} />
         <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
         <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<Navigate to="/KLEF/3-2/GBS.php" replace />} />
       </Routes>
     </>
   );
