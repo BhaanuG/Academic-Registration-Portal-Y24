@@ -30,7 +30,9 @@ export default function Login() {
   const [showPasswordSupport, setShowPasswordSupport] = useState(false);
 
   const isFull10Digits = studentId.length === 10;
-  const isAdmin = isFull10Digits && isAdministratorId(studentId);
+  const isAdmin =
+    studentId.length >= 5 &&
+    (isAdministratorId(studentId) || (/[^0-9]/.test(studentId) && !findStudentById(studentId)));
   const studentHasCustomPassword = useMemo(() => {
     if (!isFull10Digits || isAdmin) return false;
     return hasCustomPassword(studentId);
