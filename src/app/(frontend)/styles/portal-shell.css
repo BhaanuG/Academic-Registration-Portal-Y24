@@ -745,10 +745,10 @@
 
 footer,
 .portal-footer {
-  padding: calc(0.3rem + 0.5cm) 36px !important;
-  font-size: 11px !important;
+  padding: 2px 36px !important;
+  font-size: 10.5px !important;
   line-height: 1.2 !important;
-  min-height: calc(30px + 0.5cm) !important;
+  min-height: 24px !important;
   display: grid !important;
   grid-template-columns: 1fr auto 1fr !important;
   align-items: center !important;
