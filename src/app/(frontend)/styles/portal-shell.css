@@ -272,9 +272,11 @@
   .student-mobile-menu-btn {
     display: block;
   }
+
   .main-nav {
     display: none;
   }
+
   .main-nav.mobile-open {
     display: block;
     position: absolute;
@@ -284,11 +286,13 @@
     z-index: 100;
     box-shadow: var(--shadow-lg);
   }
+
   .nav-inner {
     flex-direction: column;
     height: auto;
     padding: 8px;
   }
+
   .nav-item-btn {
     height: 44px;
     width: 100%;
@@ -432,7 +436,7 @@
 }
 
 .page-heading .heading-description,
-.page-heading > div:first-child > p:last-child {
+.page-heading>div:first-child>p:last-child {
   font-size: 13px !important;
   line-height: 1.55 !important;
   color: #64748b !important;
@@ -704,7 +708,8 @@
 }
 
 .nav-item-btn.active svg {
-  color: #d97706 !important; /* Orange/amber icon for active Academic Overview */
+  color: #d97706 !important;
+  /* Orange/amber icon for active Academic Overview */
 }
 
 
@@ -783,4 +788,3 @@ footer a.footer-developer-highlight:hover {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22) !important;
   transform: translateY(-1px) !important;
 }
-
