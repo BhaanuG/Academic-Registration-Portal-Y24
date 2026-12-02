@@ -19,12 +19,13 @@ import { buckets, faculty, initialSelections } from "../services/academicData";
 import { getStudentCluster, saveLastRoute, saveStudentCluster, saveStudentSessionSnapshot } from "../services/studentService";
 import { findStudentById } from "../services/studentData";
 import { portalPath, segmentPages, toTitleCase } from "../utils/routes";
+import RegistrationGuidelinesModal from "../components/common/RegistrationGuidelinesModal";
 
 function PortalRoute() {
   const navigate = useNavigate();
   const { studentId = "", studentName = "Student", pageName = "" } = useParams();
   const page = segmentPages[pageName] || "overview";
-  const { studentId: authenticatedStudent, signOut } = useAuth();
+  const { studentId: authenticatedStudent, signOut, showGuidelines, dismissGuidelines } = useAuth();
   const studentRecord = useMemo(() => findStudentById(studentId), [studentId]);
   const currentStudentName = toTitleCase(studentRecord?.name || studentName || "Student");
   const { selections, setSelections } = useSubjects(studentId);
@@ -132,17 +133,25 @@ function PortalRoute() {
   if (authenticatedStudent !== studentId) return <Navigate to="/" replace />;
 
   return (
-    <PortalShell
-      page={page}
-      setPage={setPage}
-      studentId={studentId}
-      onLogout={() => {
-        signOut();
-        navigate("/");
-      }}
-    >
-      {content}
-    </PortalShell>
+    <>
+      <PortalShell
+        page={page}
+        setPage={setPage}
+        studentId={studentId}
+        onLogout={() => {
+          signOut();
+          navigate("/");
+        }}
+      >
+        {content}
+      </PortalShell>
+      {showGuidelines && (
+        <RegistrationGuidelinesModal
+          specialization={studentRecord?.specialization}
+          onProceed={dismissGuidelines}
+        />
+      )}
+    </>
   );
 }
 
