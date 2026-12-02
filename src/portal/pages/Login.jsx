@@ -18,6 +18,7 @@ import { findStudentById } from "../services/studentData";
 import { getLastRoute } from "../services/studentService";
 import { portalPath } from "../utils/routes";
 import { isValidStudentId } from "../utils/validation";
+import PasswordSupportModal from "../components/common/PasswordSupportModal";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -26,6 +27,7 @@ export default function Login() {
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [showPasswordSupport, setShowPasswordSupport] = useState(false);
 
   const isFull10Digits = studentId.length === 10;
   const isAdmin = isFull10Digits && isAdministratorId(studentId);
@@ -178,12 +180,22 @@ export default function Login() {
             </form>
 
             <div className="login-help">
-              <Link to="/reset-password">Reset password</Link>
+              <button
+                type="button"
+                onClick={() => setShowPasswordSupport(true)}
+                className="text-btn"
+                style={{ borderBottom: 0, fontSize: "12px", fontWeight: 700, cursor: "pointer" }}
+              >
+                Reset password
+              </button>
             </div>
           </div>
         </section>
       </main>
       <PortalFooter returnTo="/" />
+      {showPasswordSupport && (
+        <PasswordSupportModal onClose={() => setShowPasswordSupport(false)} />
+      )}
     </div>
   );
 }
