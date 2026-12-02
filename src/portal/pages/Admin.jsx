@@ -95,22 +95,22 @@ export default function Admin() {
         if (resource === "faculty") {
           const { faculty: defaultFaculty, buckets: defaultBuckets, sectionFor } = require("../services/academicData");
           const allCourses = defaultBuckets.flatMap((b) => b.subjects);
-          initial = defaultFaculty.map((f, i) => {
+          initial = defaultFaculty.flatMap((f, i) => {
             const subjectName = f.subjects[0] || "Core Course";
             const matchedCourse = allCourses.find((c) => c.name === subjectName);
             const courseCode = matchedCourse?.code || "TBA";
-            return {
-              id: `fac-${i + 1}`,
+            return ["Cluster 1", "Cluster 2"].map((clusterLabel, cIdx) => ({
+              id: `fac-${i + 1}-c${cIdx + 1}`,
               employeeId: f.id,
               facultyName: f.name,
               designation: f.designation,
               department: f.department,
-              section: sectionFor(courseCode, f.id, f.components[0] || "L", "Cluster 2"),
+              section: sectionFor(courseCode, f.id, f.components[0] || "L", clusterLabel),
               component: f.components,
               courseCode,
               courseName: subjectName,
               updatedAt: new Date().toISOString(),
-            };
+            }));
           });
         } else if (resource === "buckets") {
           const { buckets: defaultBuckets } = require("../services/academicData");
