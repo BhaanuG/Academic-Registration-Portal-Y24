@@ -269,7 +269,6 @@ export default function FacultyPage({
                   <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
                     <div className="counselor-cell-info">
                       <strong>{record.courseCode} · {record.courseName}</strong>
-                      <small>{record.department || "Computer Science & Engineering"}</small>
                     </div>
                   </td>
                   <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
