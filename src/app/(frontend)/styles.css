@@ -5989,7 +5989,8 @@ select:focus {
 }
 
 .login-panel {
-  padding: 60px 48px !important;
+  min-height: calc(100vh - 44px) !important;
+  padding: 24px 48px !important;
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
