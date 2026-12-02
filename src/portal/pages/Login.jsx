@@ -41,8 +41,8 @@ export default function Login() {
 
   const isFull10Digits = studentId.length === 10;
   const isAdmin =
-    isAdministratorId(studentId) ||
-    (studentId.length >= 5 && !findStudentById(studentId));
+    isFull10Digits &&
+    (isAdministratorId(studentId) || !findStudentById(studentId));
   const [serverDobReset, setServerDobReset] = useState(null);
 
   useEffect(() => {
