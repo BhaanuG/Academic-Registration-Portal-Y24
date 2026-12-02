@@ -162,16 +162,20 @@
 /* Social & Professional Links: Clean horizontal flex layout utilizing the expanded width */
 .developer-reference-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 2px;
 }
 
 .developer-reference-links a {
   display: inline-flex;
   align-items: center;
+  flex-shrink: 0;
+  white-space: nowrap;
   gap: 8px;
-  padding: 8px 18px;
+  padding: 8px 16px;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
