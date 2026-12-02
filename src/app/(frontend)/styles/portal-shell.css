@@ -105,9 +105,10 @@
 }
 
 .signout-button:hover {
-  background: rgba(239, 68, 68, 0.15);
-  border-color: rgba(239, 68, 68, 0.3);
+  background: rgba(239, 68, 68, 0.2);
+  border-color: rgba(239, 68, 68, 0.4);
   color: #fca5a5;
+  transform: translateY(-1px);
 }
 
 .nav-item-btn {
@@ -272,11 +273,9 @@
   .student-mobile-menu-btn {
     display: block;
   }
-
   .main-nav {
     display: none;
   }
-
   .main-nav.mobile-open {
     display: block;
     position: absolute;
@@ -286,13 +285,11 @@
     z-index: 100;
     box-shadow: var(--shadow-lg);
   }
-
   .nav-inner {
     flex-direction: column;
     height: auto;
     padding: 8px;
   }
-
   .nav-item-btn {
     height: 44px;
     width: 100%;
@@ -436,7 +433,7 @@
 }
 
 .page-heading .heading-description,
-.page-heading>div:first-child>p:last-child {
+.page-heading > div:first-child > p:last-child {
   font-size: 13px !important;
   line-height: 1.55 !important;
   color: #64748b !important;
@@ -630,7 +627,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(15, 23, 42, 0.82) !important;
+  background: #26364A !important;
   backdrop-filter: blur(14px) saturate(180%);
   -webkit-backdrop-filter: blur(14px) saturate(180%);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
@@ -638,19 +635,19 @@
 }
 
 .topbar-inner {
-  height: 56px !important;
+  height: 62px !important;
   padding: 0 28px !important;
 }
 
 .portal-title strong {
   font-family: var(--font-sans) !important;
-  font-size: 14px !important;
+  font-size: 15px !important;
   font-weight: 700 !important;
   letter-spacing: -0.01em !important;
 }
 
 .portal-title span {
-  font-size: 10px !important;
+  font-size: 11px !important;
   letter-spacing: 0.06em !important;
   margin-top: 1px !important;
   color: #94a3b8 !important;
@@ -667,52 +664,27 @@
   height: 48px !important;
   overflow-x: auto !important;
   overflow-y: hidden !important;
-  justify-content: flex-start !important;
-  gap: 28px !important;
-  padding: 0 36px !important;
-  max-width: 1480px !important;
-  margin: 0 auto !important;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+  -webkit-overflow-scrolling: touch !important;
+  justify-content: center !important;
+  gap: clamp(8px, 1.6vw, 24px) !important;
+  padding: 0 16px !important;
+}
+
+.nav-inner::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
 
 .nav-item-btn {
   height: 48px !important;
-  font-size: 13.5px !important;
-  font-weight: 500 !important;
-  color: #475569 !important;
-  padding: 0 4px !important;
-  gap: 8px !important;
+  font-size: 14px !important;
+  padding: 0 10px !important;
   white-space: nowrap !important;
   flex: 0 0 auto !important;
-  border-bottom: 2.5px solid transparent !important;
-  border-radius: 0 !important;
 }
-
-.nav-item-btn svg {
-  color: #64748b !important;
-}
-
-.nav-item-btn:hover {
-  color: #0f172a !important;
-  background: transparent !important;
-}
-
-.nav-item-btn:hover svg {
-  color: #0f172a !important;
-}
-
-.nav-item-btn.active {
-  color: #2563eb !important;
-  border-bottom-color: #1d4ed8 !important;
-  font-weight: 600 !important;
-  background: transparent !important;
-}
-
-.nav-item-btn.active svg {
-  color: #d97706 !important;
-  /* Orange/amber icon for active Academic Overview */
-}
-
-
 
 .portal-breadcrumb-ribbon {
   background: rgba(248, 250, 252, 0.85) !important;
