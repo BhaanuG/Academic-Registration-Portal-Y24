@@ -277,6 +277,7 @@
   height: 48px;
   padding: 0 14px;
   border: 1px solid var(--line-dark);
+  border-radius: 14px;
   background: white;
   transition:
     border-color 0.2s,
@@ -522,7 +523,7 @@ select:focus {
   padding-top: 18px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 14px;
   border-top: 1px solid var(--line);
   color: var(--muted);

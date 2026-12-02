@@ -163,27 +163,27 @@ export default function Overview({ studentId, goTo }) {
           <h2>Prescribed Curriculum Status</h2>
         </div>
 
-          <div className="curriculum-metrics-grid">
-            <div className="metric-box">
-              <span className="metric-title">CURRICULUM BUCKETS</span>
-              <span className="metric-number text-blue-600">8</span>
-            </div>
-
-            <div className="metric-box">
-              <span className="metric-title">TOTAL SUBJECTS</span>
-              <span className="metric-number text-emerald-600">10</span>
-            </div>
-
-            <div className="metric-box">
-              <span className="metric-title">PRESCRIBED CREDITS</span>
-              <span className="metric-number text-purple-600">30</span>
-            </div>
-
-            <div className="metric-box">
-              <span className="metric-title">ELECTIVES PENDING</span>
-              <span className="metric-number text-emerald-600">0</span>
-            </div>
+        <div className="curriculum-metrics-grid">
+          <div className="metric-box">
+            <span className="metric-title">CURRICULUM BUCKETS</span>
+            <span className="metric-number text-blue-600">8</span>
           </div>
+
+          <div className="metric-box">
+            <span className="metric-title">TOTAL SUBJECTS</span>
+            <span className="metric-number text-emerald-600">10</span>
+          </div>
+
+          <div className="metric-box">
+            <span className="metric-title">PRESCRIBED CREDITS</span>
+            <span className="metric-number text-purple-600">30</span>
+          </div>
+
+          <div className="metric-box">
+            <span className="metric-title">ELECTIVES PENDING</span>
+            <span className="metric-number text-emerald-600">0</span>
+          </div>
+        </div>
       </section>
     </div>
   );

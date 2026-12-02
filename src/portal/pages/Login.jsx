@@ -123,9 +123,6 @@ export default function Login() {
             </div>
             <p className="eyebrow">{isAdmin ? "Admin Access" : "Student Access"}</p>
             <h2>Sign in to continue</h2>
-            <p className="muted">
-              Enter your 10-digit university {isAdmin ? "Admin ID" : "Student ID"} and registered credential.
-            </p>
 
             <form onSubmit={submit} className="login-form">
               <label>
@@ -142,17 +139,8 @@ export default function Login() {
                     setDateOfBirth("");
                     setError("");
                   }}
-                  placeholder="Enter 10-digit ID"
+                  placeholder={isAdmin ? "Enter Admin ID" : "Enter Your Registration Number"}
                 />
-                <small>
-                  {isAdmin
-                    ? "Administrator identified · Enter password below"
-                    : isFull10Digits
-                    ? studentHasCustomPassword
-                      ? "Custom password enabled · Enter your updated account password"
-                      : "Default credential: Date of Birth (01 Jan 2007)"
-                    : "Enter your 10-digit university ID"}
-                </small>
               </label>
 
               <div
@@ -169,21 +157,15 @@ export default function Login() {
                       autoComplete="current-password"
                       required
                     />
-                    <small>
-                      {isAdmin
-                        ? "Enter your secure administrator credential"
-                        : "Enter the custom password set in your profile"}
-                    </small>
                   </label>
                 ) : (
                   <label className="date-login-field">
-                    Date of birth (Password)
+                    Date of Birth
                     <DatePicker
-                      label="Select DOB"
+                      label="REGISTERED DOB"
                       value={dateOfBirth}
                       onChange={setDateOfBirth}
                     />
-                    <small>Default DOB: 01 January 2007 (Select from calendar)</small>
                   </label>
                 )}
               </div>
@@ -196,7 +178,6 @@ export default function Login() {
             </form>
 
             <div className="login-help">
-              <span>Forgot password or cannot sign in?</span>
               <Link to="/reset-password">Reset password</Link>
             </div>
           </div>
