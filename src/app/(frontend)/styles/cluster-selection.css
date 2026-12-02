@@ -315,7 +315,7 @@
 /* Notice Banner */
 .cluster-notice {
   flex: 0 0 auto !important;
-  padding: clamp(6px, 1vh, 9px) 16px;
+  padding: 6px 14px;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
