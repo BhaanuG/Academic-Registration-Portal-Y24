@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowDown, ArrowLeft, BriefcaseBusiness, Code, Code2, ExternalLink, Github, Linkedin, Mail, Sparkles, Trophy } from "lucide-react";
+import { ArrowDown, ArrowLeft, BriefcaseBusiness, Code2, ExternalLink, Github, Linkedin, Mail, Sparkles, Trophy } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import Brand from "../components/common/Brand";
 import PortalFooter from "../components/layout/PortalFooter";
@@ -10,8 +10,8 @@ const links = [
   ["Email", "mailto:Bhaanugali@gmail.com", Mail],
   ["LinkedIn", "https://www.linkedin.com/in/bhaanu-gali/", Linkedin],
   ["GitHub", "https://github.com/BhaanuG", Github],
-  ["LeetCode", "https://leetcode.com/u/GBhaanu/", Code],
-  ["HackerRank", "https://www.hackerrank.com/profile/G_Bhaanu", Code2],
+  ["LeetCode", "https://leetcode.com/u/GBhaanu/", Code2],
+  ["HackerRank", "https://www.hackerrank.com/profile/G_Bhaanu", Trophy],
   ["CodeChef", "https://www.codechef.com/users/g_bhaanu_01", Trophy],
   ["Portfolio", "https://gbhaanu.netlify.app/", BriefcaseBusiness],
 ];
@@ -21,11 +21,6 @@ export default function Developer() {
   const { studentId } = useAuth();
   const returnTo = location.state?.from || (studentId ? getLastRoute() : "/KLEF/3-2/GBS.php") || "/KLEF/3-2/GBS.php";
   const [isScrolled, setIsScrolled] = useState(false);
-
-  // Ensure whenever the user/student navigates to this page it opens from the top
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -86,9 +81,9 @@ export default function Developer() {
             <div className="developer-reference-links" aria-label="Developer profiles">
               {links.map(([name, href, Icon]) => (
                 <a key={name} href={href} target={href.startsWith("mailto:") ? undefined : "_blank"} rel="noreferrer">
-                  <Icon size={18} aria-hidden="true" />
+                  <Icon size={15} aria-hidden="true" />
                   <span>{name}</span>
-                  <ExternalLink size={12} style={{ opacity: 0.6, marginLeft: "2px" }} />
+                  <ExternalLink size={10} style={{ opacity: 0.55, marginLeft: "1px" }} />
                 </a>
               ))}
             </div>
