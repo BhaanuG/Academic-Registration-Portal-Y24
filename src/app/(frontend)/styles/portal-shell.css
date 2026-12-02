@@ -328,8 +328,8 @@
 .modal-backdrop-centered .admin-confirm-dialog {
   margin: 0 !important;
   align-self: center !important;
-  width: 440px !important;
-  max-width: min(92vw, 440px) !important;
+  width: 380px !important;
+  max-width: min(90vw, 380px) !important;
   max-height: 85vh !important;
   display: flex !important;
   flex-direction: column !important;

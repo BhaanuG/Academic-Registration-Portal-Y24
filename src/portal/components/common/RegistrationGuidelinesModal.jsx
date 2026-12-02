@@ -13,9 +13,9 @@ export default function RegistrationGuidelinesModal({ specialization, onProceed 
         aria-modal="true"
         aria-labelledby="guidelines-modal-title"
       >
-        <div className="w-full max-w-[760px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-amber-200/70">
+        <div className="w-full max-w-[940px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-amber-200/70">
           {/* Header Banner */}
-          <div className="flex items-center gap-3 bg-gradient-to-r from-[#c25900] to-[#d97706] px-5 py-3 text-white">
+          <div className="flex items-center gap-3.5 bg-gradient-to-r from-[#c25900] to-[#d97706] px-6 py-3.5 text-white">
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/25">
               <FileText size={20} className="text-white" />
             </div>
@@ -28,7 +28,7 @@ export default function RegistrationGuidelinesModal({ specialization, onProceed 
           </div>
 
           {/* Body */}
-          <div className="max-h-[70vh] overflow-y-auto px-5 py-3.5 space-y-1.5 text-[12.5px] text-slate-700">
+          <div className="max-h-[72vh] overflow-y-auto px-6 py-4 space-y-2 text-[13.5px] text-slate-700">
             <div className="flex items-center gap-3 px-2 py-1">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-semibold text-slate-600">
                 1

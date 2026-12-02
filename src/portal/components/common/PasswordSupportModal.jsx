@@ -21,7 +21,7 @@ export default function PasswordSupportModal({ onClose }) {
         aria-labelledby="password-support-title"
       >
         <div
-          className="w-full max-w-[700px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"
+          className="w-full max-w-[560px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header */}
