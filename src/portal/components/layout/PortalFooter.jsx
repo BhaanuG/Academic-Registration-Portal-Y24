@@ -5,7 +5,7 @@ export default function PortalFooter({ returnTo }) {
     <footer className="portal-footer">
       <span>Koneru Lakshmaiah Education Foundation</span>
       <Link
-        to="/KLEF/3-2/Developer/G-Bhaanu-Sai"
+        to="/KLEF/3-2/Developer/G-Bhaanu-Sai.php"
         state={{ from: returnTo || "/KLEF/3-2/GBS.php" }}
         className="footer-developer-highlight"
         title="View Developer Profile"

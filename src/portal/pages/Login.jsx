@@ -56,7 +56,7 @@ export default function Login() {
       setError("");
       createSession(studentId, "admin");
       signIn(studentId);
-      navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard");
+      navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php");
       return;
     }
 

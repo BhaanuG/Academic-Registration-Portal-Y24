@@ -1,11 +1,11 @@
 export const pageSegments = {
-  overview: "Academic-Overview",
-  cluster: "Cluster-Selection",
-  subjects: "Subject-Selection",
-  preferences: "Faculty-Preferences",
-  directory: "Faculty-Directory",
-  "my-preference": "My-Preference",
-  profile: "My-Profile",
+  overview: "Academic-Overview.php",
+  cluster: "Cluster-Selection.php",
+  subjects: "Subject-Selection.php",
+  preferences: "Faculty-Preferences.php",
+  directory: "Faculty-Directory.php",
+  "my-preference": "My-Preference.php",
+  profile: "My-Profile.php",
 };
 
 export const segmentPages = Object.fromEntries(

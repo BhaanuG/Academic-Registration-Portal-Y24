@@ -172,7 +172,7 @@ export function PortalRoutes() {
       <Routes>
         <Route path="/KLEF/3-2/GBS.php" element={<Login />} />
         <Route path="/KLEF/3-2/GBS/Auth/Reset-Password-Steps.php" element={<ResetPassword />} />
-        <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai" element={<Developer />} />
+        <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai.php" element={<Developer />} />
         <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
         <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
         <Route path="*" element={<Navigate to="/KLEF/3-2/GBS.php" replace />} />
