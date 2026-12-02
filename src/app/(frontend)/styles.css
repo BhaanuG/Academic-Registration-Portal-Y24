@@ -129,7 +129,7 @@
   min-height: calc(100vh - 55px);
   flex: 1;
   display: grid;
-  grid-template-columns: minmax(0, 65fr) minmax(400px, 35fr);
+  grid-template-columns: minmax(0, 1.18fr) minmax(430px, 0.82fr);
   background: #fdf8ee;
 }
 .login-context {
@@ -231,11 +231,11 @@
 .password-card h1 {
   margin: 10px 0 8px;
   font-family: "Newsreader", serif;
-  font-size: 42px;
-  font-weight: 700;
-  line-height: 1.08;
+  font-size: 37px;
+  font-weight: 500;
+  line-height: 1.1;
   letter-spacing: -0.025em;
-  color: #1c1917;
+  color: #24344d;
 }
 .login-form-wrap > .muted {
   font-size: 14px;
@@ -312,6 +312,7 @@ select:focus {
   align-items: center;
   gap: 10px;
   border: 1px solid var(--line-dark);
+  border-radius: 14px;
   background: white;
   color: var(--ink);
   text-align: left;
@@ -540,6 +541,10 @@ select:focus {
 .login-help a:hover,
 .back-to-login:hover {
   text-decoration: underline;
+}
+.login-form .primary-btn {
+  border-radius: 14px;
+  min-height: 46px;
 }
 .primary-btn,
 .secondary-btn {
@@ -2125,6 +2130,10 @@ dd {
 .demo-note {
   font-size: 12px;
   line-height: 1.5;
+}
+.login-form .primary-btn {
+  border-radius: 14px;
+  min-height: 46px;
 }
 .primary-btn,
 .secondary-btn {
