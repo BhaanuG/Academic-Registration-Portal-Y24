@@ -44,16 +44,7 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
 
   return (
     <div className="cluster-selection-workspace">
-      <PageHeading
-        title="Cluster Allocation"
-        description="Your academic cluster is fixed by university policy based on your declared specialization track."
-        aside={
-          <div className="status-stamp">
-            <span>ASSIGNED COHORT</span>
-            <strong>{pending}</strong>
-          </div>
-        }
-      />
+      <PageHeading title="Cluster Allocation" />
 
       <section className="specialization-banner">
         <span className="specialization-tag">
