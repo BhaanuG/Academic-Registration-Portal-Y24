@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
 import DatePicker from "../components/common/DatePicker";
@@ -49,10 +49,29 @@ export default function Profile({ studentId }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
+  const [serverDobReset, setServerDobReset] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    if (!studentId) return;
+    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active) setServerDobReset(data?.dateOfBirth || null);
+      })
+      .catch(() => {
+        if (active) setServerDobReset(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [studentId, passwordStatus]);
+
   // Check whether the student has already customized their password
   const isCustomized = useMemo(() => {
+    if (serverDobReset) return false;
     return hasCustomPassword(studentId);
-  }, [studentId, passwordStatus]);
+  }, [studentId, passwordStatus, serverDobReset]);
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
