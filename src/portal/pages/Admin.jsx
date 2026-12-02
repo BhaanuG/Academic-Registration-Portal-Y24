@@ -81,27 +81,37 @@ export default function Admin() {
     setLoadingRecords(true);
     try {
       const localKey = `klef-admin-${resource}`;
+      if (resource === "students") {
+        const freshStudents = getAllStudents();
+        writeLocalRecord(localKey, freshStudents);
+        setRecords(freshStudents);
+        return;
+      }
       const localData = readLocalRecord(localKey, null);
       if (localData) {
         setRecords(localData);
       } else {
         let initial = [];
-        if (resource === "students") {
-          initial = getAllStudents();
-        } else if (resource === "faculty") {
-          const { faculty: defaultFaculty } = require("../services/academicData");
-          initial = defaultFaculty.map((f, i) => ({
-            id: `fac-${i + 1}`,
-            employeeId: f.id,
-            facultyName: f.name,
-            designation: f.designation,
-            department: f.department,
-            section: "S - 1",
-            component: f.components,
-            courseCode: "24CS3105",
-            courseName: f.subjects[0] || "Core Course",
-            updatedAt: new Date().toISOString(),
-          }));
+        if (resource === "faculty") {
+          const { faculty: defaultFaculty, buckets: defaultBuckets, sectionFor } = require("../services/academicData");
+          const allCourses = defaultBuckets.flatMap((b) => b.subjects);
+          initial = defaultFaculty.map((f, i) => {
+            const subjectName = f.subjects[0] || "Core Course";
+            const matchedCourse = allCourses.find((c) => c.name === subjectName);
+            const courseCode = matchedCourse?.code || "TBA";
+            return {
+              id: `fac-${i + 1}`,
+              employeeId: f.id,
+              facultyName: f.name,
+              designation: f.designation,
+              department: f.department,
+              section: sectionFor(courseCode, f.id, f.components[0] || "L", "Cluster 2"),
+              component: f.components,
+              courseCode,
+              courseName: subjectName,
+              updatedAt: new Date().toISOString(),
+            };
+          });
         } else if (resource === "buckets") {
           const { buckets: defaultBuckets } = require("../services/academicData");
           initial = defaultBuckets.map((b, i) => ({
