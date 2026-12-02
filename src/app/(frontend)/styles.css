@@ -2179,9 +2179,13 @@ dd {
 .account-menu,
 .account-menu button,
 .brand span,
-.term-note span,
-footer {
+.term-note span {
   font-size: 12px;
+}
+footer.portal-footer {
+  font-size: 10.5px;
+  padding: 1px 36px;
+  min-height: 24px;
 }
 .brand strong,
 .term-note strong {
