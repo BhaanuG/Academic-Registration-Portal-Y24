@@ -276,7 +276,7 @@
    ========================================================================== */
 .developer-scroll-indicator {
   position: fixed;
-  right: clamp(10px, 2.75vw, 38px);
+  right: 16px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 40;
