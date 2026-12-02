@@ -221,6 +221,22 @@ export async function verifyStudentCredential(studentId, inputCredential, isPass
     if (inputHash === rememberedHash) return true;
   }
 
+  // Also check server-persisted DOB reset (survives refreshes and works across tabs)
+  if (typeof window !== "undefined") {
+    try {
+      const res = await fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`);
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.dateOfBirth) {
+          const serverHash = await sha256(data.dateOfBirth);
+          if (inputHash === serverHash) return true;
+        }
+      }
+    } catch {
+      // Ignore network errors and fall back to default
+    }
+  }
+
   // Also support formatted variations if entered directly
   const jan1Hash = await sha256("01-01-2007");
   return inputHash === jan1Hash;

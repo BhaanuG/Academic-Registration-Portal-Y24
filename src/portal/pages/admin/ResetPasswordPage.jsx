@@ -109,6 +109,13 @@ export default function AdminResetPasswordPage() {
       }
       writeLocalRecord(`klef-demo-dob-${targetId}`, dobPassword);
 
+      // Persist DOB reset on server so it survives refreshes and works across tabs
+      await fetch("/portal-api/auth", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId: targetId, dateOfBirth: dobPassword }),
+      });
+
       setMessage({
         type: "success",
         title: "Password Reset Completed",

@@ -6,10 +6,26 @@ import { verifyStudentCredential, verifyAdminCredential, getAdminId } from '@/po
 
 const error = (message, status = 400) => NextResponse.json({ ok: false, message }, { status })
 
-export async function GET() {
+const dobOverrides = globalThis.__klefStudentDobOverrides || (globalThis.__klefStudentDobOverrides = new Map())
+
+export async function GET(request) {
+  const { searchParams } = new URL(request.url)
+  const checkDob = searchParams.get('checkDob')
+  if (checkDob) {
+    return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
+  }
   const user = await getPortalUser()
   if (!user) return error('Not signed in.', 401)
   return NextResponse.json({ ok: true, user })
+}
+
+export async function PATCH(request) {
+  const body = await request.json().catch(() => null)
+  const studentId = typeof body?.studentId === 'string' ? body.studentId.trim() : ''
+  const dateOfBirth = typeof body?.dateOfBirth === 'string' ? body.dateOfBirth.trim() : ''
+  if (!studentId || !dateOfBirth) return error('Missing studentId or dateOfBirth.')
+  dobOverrides.set(studentId, dateOfBirth)
+  return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
 export async function POST(request) {
