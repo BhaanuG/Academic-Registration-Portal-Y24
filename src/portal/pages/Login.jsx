@@ -44,7 +44,7 @@ export default function Login() {
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!isValidStudentId(studentId)) {
+    if (!isAdmin && !isValidStudentId(studentId)) {
       return setError("University ID must contain exactly 10 digits.");
     }
 
@@ -130,12 +130,12 @@ export default function Login() {
               <label>
                 {isAdmin ? "Admin ID" : "Student ID"}
                 <input
-                  inputMode="numeric"
+                  inputMode="text"
                   autoComplete="username"
                   maxLength={10}
                   value={studentId}
                   onChange={(e) => {
-                    const clean = e.target.value.replace(/\D/g, "");
+                    const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
                     setStudentId(clean);
                     setPassword("");
                     setDateOfBirth("");
