@@ -39,7 +39,7 @@
   flex: 0 0 auto !important;
   margin-bottom: 0 !important;
   padding-bottom: clamp(6px, 1vh, 10px) !important;
-  border-bottom: 1px solid #ebdcc5 !important;
+  border-bottom: 0 !important;
 }
 
 .cluster-selection-workspace .page-heading h1 {
