@@ -5,8 +5,6 @@ export default function AdminProfilePage({ admin }) {
   const name = admin?.name || "G. Bhaanu Sai";
   const email = admin?.email || "Bhaanugali@gmail.com";
   const phone = admin?.phone || "+91 88973 37687";
-  const department = admin?.department || "Central Administration";
-  const role = admin?.role || "admin";
 
   return (
     <>
@@ -41,16 +39,6 @@ export default function AdminProfilePage({ admin }) {
           <div className="field-block">
             <span className="field-label">Phone</span>
             <input disabled value={phone} readOnly className="field-input readonly font-semibold text-slate-900" />
-          </div>
-
-          <div className="field-block">
-            <span className="field-label">Department</span>
-            <input disabled value={department} readOnly className="field-input readonly font-semibold text-slate-900" />
-          </div>
-
-          <div className="field-block">
-            <span className="field-label">Role</span>
-            <input disabled value={role} readOnly className="field-input readonly font-bold text-slate-900" />
           </div>
         </div>
       </section>
