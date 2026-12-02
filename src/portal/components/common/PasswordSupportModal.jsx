@@ -19,7 +19,6 @@ export default function PasswordSupportModal({ onClose }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="password-support-title"
-        onClick={onClose}
       >
         <div
           className="w-full max-w-[700px] overflow-hidden rounded-2xl bg-white shadow-2xl border border-slate-200"

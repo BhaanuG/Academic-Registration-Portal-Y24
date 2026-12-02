@@ -370,7 +370,7 @@ export default function Subjects({ selections, setSelections, goTo }) {
       {/* Confirmation Modal for Resetting Course Selections */}
       {showResetModal && (
         <OverlayPortal>
-          <div className="modal-backdrop-centered" onClick={() => setShowResetModal(false)}>
+          <div className="modal-backdrop-centered">
             <div
               className="admin-confirm-dialog"
               onClick={(e) => e.stopPropagation()}

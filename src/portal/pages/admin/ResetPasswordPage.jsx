@@ -269,7 +269,7 @@ export default function AdminResetPasswordPage() {
       {/* Confirmation Modal */}
       {showConfirmModal && matchedAccount && (
         <OverlayPortal>
-          <div className="student-detail-drawer-scrim" onClick={() => setShowConfirmModal(false)}>
+          <div className="student-detail-drawer-scrim">
             <div
               className="admin-confirm-dialog"
               onClick={(e) => e.stopPropagation()}

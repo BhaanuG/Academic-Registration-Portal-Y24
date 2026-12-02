@@ -479,7 +479,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
       {/* Confirmation Modal for Resetting Single Subject Preferences */}
       {showResetCurrentModal && subject && (
         <OverlayPortal>
-          <div className="modal-backdrop-centered" onClick={() => setShowResetCurrentModal(false)}>
+          <div className="modal-backdrop-centered">
             <div
               className="admin-confirm-dialog"
               onClick={(e) => e.stopPropagation()}
@@ -537,7 +537,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
       {/* Confirmation Modal for Resetting All Faculty Preferences */}
       {showResetAllModal && (
         <OverlayPortal>
-          <div className="modal-backdrop-centered" onClick={() => setShowResetAllModal(false)}>
+          <div className="modal-backdrop-centered">
             <div
               className="admin-confirm-dialog"
               onClick={(e) => e.stopPropagation()}
