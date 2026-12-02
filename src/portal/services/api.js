@@ -59,6 +59,14 @@ export function writeLocalRecord(key, value) {
     cloned = JSON.parse(JSON.stringify(value));
   } catch {}
   inMemoryStore.set(key, cloned);
+  if (typeof window !== "undefined") {
+    fetch("/portal-api/auth", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ key, value: cloned }),
+    }).catch(() => {});
+  }
+  inMemoryStore.set(key, cloned);
 
   if (channel) {
     try {
@@ -92,6 +100,24 @@ export function deleteLocalRecord(key) {
 export function subscribeToStore(fn) {
   listeners.add(fn);
   return () => listeners.delete(fn);
+}
+
+if (typeof window !== "undefined") {
+  fetch("/portal-api/auth?syncStore=1")
+    .then((res) => (res.ok ? res.json() : null))
+    .then((data) => {
+      if (data?.entries && typeof data.entries === "object") {
+        Object.entries(data.entries).forEach(([k, v]) => {
+          inMemoryStore.set(k, v);
+          listeners.forEach((fn) => {
+            try {
+              fn(k, v);
+            } catch {}
+          });
+        });
+      }
+    })
+    .catch(() => {});
 }
 
 export function clearInMemoryStore() {

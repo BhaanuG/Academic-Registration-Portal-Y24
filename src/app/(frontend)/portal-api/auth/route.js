@@ -7,6 +7,7 @@ import { verifyStudentCredential, verifyAdminCredential, getAdminId } from '@/po
 const error = (message, status = 400) => NextResponse.json({ ok: false, message }, { status })
 
 const dobOverrides = globalThis.__klefStudentDobOverrides || (globalThis.__klefStudentDobOverrides = new Map())
+const portalStore = globalThis.__klefPortalStore || (globalThis.__klefPortalStore = new Map())
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url)
@@ -14,9 +15,24 @@ export async function GET(request) {
   if (checkDob) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
   }
+  if (searchParams.get('syncStore') === '1') {
+    return NextResponse.json({ ok: true, entries: Object.fromEntries(portalStore.entries()) })
+  }
   const user = await getPortalUser()
   if (!user) return error('Not signed in.', 401)
   return NextResponse.json({ ok: true, user })
+}
+
+export async function PUT(request) {
+  const body = await request.json().catch(() => null)
+  const key = typeof body?.key === 'string' ? body.key : ''
+  if (!key) return error('Missing key.')
+  if (body.value === undefined || body.value === null) {
+    portalStore.delete(key)
+  } else {
+    portalStore.set(key, body.value)
+  }
+  return NextResponse.json({ ok: true })
 }
 
 export async function PATCH(request) {
