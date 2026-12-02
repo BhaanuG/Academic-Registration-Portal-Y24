@@ -99,10 +99,9 @@ export default function AdminResetPasswordPage() {
       );
       writeLocalRecord("klef-admin-students", updated);
 
-      // Synchronize directly into central database store and reset password hash
-      const dobHash = await sha256(dobPassword);
-      updateStudentRecord(targetId, { dateOfBirth: dobPassword, passwordHash: dobHash });
-      updateStudentPasswordInSql(targetId, dobHash);
+      // Synchronize directly into central database store and clear custom password hash so DOB login is used
+      updateStudentRecord(targetId, { dateOfBirth: dobPassword, passwordHash: null });
+      updateStudentPasswordInSql(targetId, null);
       writeLocalRecord(`klef-student-custom-pw-${targetId}`, null);
       writeLocalRecord(`klef-demo-dob-${targetId}`, dobPassword);
 
