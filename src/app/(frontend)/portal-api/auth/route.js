@@ -44,6 +44,9 @@ export async function PUT(request) {
     if (key === 'klef-student-passwords' && user.role === 'student') {
       dobOverrides.delete(user.username)
     }
+    if (key.startsWith('klef-admin-cred-') && body.value) {
+      dobOverrides.delete(key.replace('klef-admin-cred-', ''))
+    }
   }
   return NextResponse.json({ ok: true })
 }
