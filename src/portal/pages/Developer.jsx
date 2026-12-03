@@ -45,7 +45,7 @@ export default function Developer() {
   return (
     <div className="developer-shell developer-reference">
       <main className="developer-reference-page !pt-3">
-        <header className="developer-reference-header flex justify-end !mb-2">
+        <header className="developer-reference-header flex justify-end !mb-2 !border-b-0">
           <Link className="return-portal !text-xs !px-2.5 !py-1 !gap-1.5" to={returnTo}>
             <ArrowLeft size={13} /> Return to Portal
           </Link>
