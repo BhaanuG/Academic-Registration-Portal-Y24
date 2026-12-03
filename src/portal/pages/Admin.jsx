@@ -79,8 +79,11 @@ export default function Admin() {
     ])
       .then(([sData, fData, bData]) => {
         if (!activeFlag) return;
-        if (sData?.docs) hydrateStudents(sData.docs);
-        if (fData?.docs || bData?.docs) {
+        if (sData?.docs?.length) {
+          hydrateStudents(sData.docs);
+          writeLocalRecord("klef-admin-students", sData.docs);
+        }
+        if (fData?.docs?.length || bData?.docs?.length) {
           hydrateAcademicData({
             faculty: fData?.docs,
             buckets: bData?.docs,
