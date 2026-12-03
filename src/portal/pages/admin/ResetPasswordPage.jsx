@@ -343,9 +343,9 @@ export default function AdminResetPasswordPage() {
         </OverlayPortal>
       )}
 
-      <div className="mt-6 flex justify-center">
+      <div className="mt-32 pb-12 flex justify-center">
         <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
-          Login
+          Student ID
         </Link>
       </div>
     </section>
