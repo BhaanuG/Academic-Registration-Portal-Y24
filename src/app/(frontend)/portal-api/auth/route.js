@@ -106,6 +106,17 @@ async function savePersistedStore() {
 export async function GET(request) {
   await loadPersistedStore()
   const { searchParams } = new URL(request.url)
+  const checkId = searchParams.get('checkId')
+  if (checkId && /^\d{10}$/.test(checkId)) {
+    const client = getTursoClient()
+    if (client) {
+      const aRes = await client.execute({ sql: 'SELECT 1 FROM admins WHERE username = ?', args: [checkId] })
+      if (aRes.rows.length > 0) return NextResponse.json({ ok: true, role: 'admin' })
+      const sRes = await client.execute({ sql: 'SELECT 1 FROM students WHERE username = ?', args: [checkId] })
+      if (sRes.rows.length > 0) return NextResponse.json({ ok: true, role: 'student' })
+    }
+    return NextResponse.json({ ok: true, role: null })
+  }
   const checkDob = searchParams.get('checkDob')
   if (checkDob) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })

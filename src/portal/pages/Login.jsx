@@ -40,17 +40,25 @@ export default function Login() {
   }, []);
 
   const isFull10Digits = studentId.length === 10;
-  const isAdmin =
-    isFull10Digits &&
-    (isAdministratorId(studentId) || !findStudentById(studentId));
+  const [serverRole, setServerRole] = useState(null);
+  const isAdmin = isFull10Digits && serverRole === "admin";
   const [serverDobReset, setServerDobReset] = useState(null);
 
   useEffect(() => {
     let active = true;
-    if (!isFull10Digits || isAdmin) {
+    if (!isFull10Digits) {
+      setServerRole(null);
       setServerDobReset(null);
       return;
     }
+    fetch(`/portal-api/auth?checkId=${encodeURIComponent(studentId)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active) setServerRole(data?.role || null);
+      })
+      .catch(() => {
+        if (active) setServerRole(null);
+      });
     fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -62,7 +70,7 @@ export default function Login() {
     return () => {
       active = false;
     };
-  }, [studentId, isFull10Digits, isAdmin]);
+  }, [studentId, isFull10Digits]);
 
   const studentHasCustomPassword = useMemo(() => {
     if (!isFull10Digits || isAdmin) return false;
