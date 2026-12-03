@@ -124,7 +124,9 @@ if (typeof window !== "undefined") {
       .catch(() => {});
   };
   syncFromServer();
-  setInterval(syncFromServer, 500);
+  setInterval(() => {
+    if (document.visibilityState === "visible") syncFromServer();
+  }, 15000);
   window.addEventListener("focus", syncFromServer);
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") syncFromServer();

@@ -1,5 +1,6 @@
 import fs from 'fs'
 import path from 'path'
+import { createClient } from '@libsql/client'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getPortalUser, PORTAL_SESSION_COOKIE } from '@/lib/portal-auth'
@@ -13,7 +14,46 @@ const portalStore = globalThis.__klefPortalStore || (globalThis.__klefPortalStor
 
 const STORE_FILE = path.join(process.cwd(), '.portal-store.json')
 
-function loadPersistedStore() {
+function getTursoClient() {
+  if (!process.env.TURSO_DATABASE_URL) return null
+  if (!globalThis.__klefTursoClient) {
+    globalThis.__klefTursoClient = createClient({
+      url: process.env.TURSO_DATABASE_URL,
+      authToken: process.env.TURSO_AUTH_TOKEN,
+    })
+  }
+  return globalThis.__klefTursoClient
+}
+
+async function ensureTursoSchema(client) {
+  if (globalThis.__klefTursoSchemaReady) return
+  await client.execute('CREATE TABLE IF NOT EXISTS portal_kv (key TEXT PRIMARY KEY, value TEXT)')
+  await client.execute('CREATE TABLE IF NOT EXISTS dob_overrides (student_id TEXT PRIMARY KEY, date_of_birth TEXT)')
+  globalThis.__klefTursoSchemaReady = true
+}
+
+async function loadPersistedStore() {
+  const client = getTursoClient()
+  if (client) {
+    try {
+      await ensureTursoSchema(client)
+      const [kvRes, dobRes] = await Promise.all([
+        client.execute('SELECT key, value FROM portal_kv'),
+        client.execute('SELECT student_id, date_of_birth FROM dob_overrides'),
+      ])
+      portalStore.clear()
+      for (const row of kvRes.rows) {
+        try {
+          portalStore.set(String(row.key), JSON.parse(String(row.value)))
+        } catch {}
+      }
+      dobOverrides.clear()
+      for (const row of dobRes.rows) {
+        dobOverrides.set(String(row.student_id), String(row.date_of_birth))
+      }
+      return
+    } catch {}
+  }
   if (globalThis.__klefStoreLoaded) return
   globalThis.__klefStoreLoaded = true
   try {
@@ -29,7 +69,27 @@ function loadPersistedStore() {
   } catch {}
 }
 
-function savePersistedStore() {
+async function savePersistedStore() {
+  const client = getTursoClient()
+  if (client) {
+    try {
+      await ensureTursoSchema(client)
+      const stmts = [
+        'DELETE FROM portal_kv',
+        'DELETE FROM dob_overrides',
+        ...Array.from(portalStore.entries()).map(([k, v]) => ({
+          sql: 'INSERT INTO portal_kv (key, value) VALUES (?, ?)',
+          args: [k, JSON.stringify(v)],
+        })),
+        ...Array.from(dobOverrides.entries()).map(([k, v]) => ({
+          sql: 'INSERT INTO dob_overrides (student_id, date_of_birth) VALUES (?, ?)',
+          args: [k, v],
+        })),
+      ]
+      await client.batch(stmts, 'write')
+      return
+    } catch {}
+  }
   try {
     fs.writeFileSync(
       STORE_FILE,
@@ -42,10 +102,8 @@ function savePersistedStore() {
   } catch {}
 }
 
-loadPersistedStore()
-
 export async function GET(request) {
-  loadPersistedStore()
+  await loadPersistedStore()
   const { searchParams } = new URL(request.url)
   const checkDob = searchParams.get('checkDob')
   if (checkDob) {
@@ -81,7 +139,7 @@ export async function PUT(request) {
       dobOverrides.delete(key.replace('klef-admin-cred-', ''))
     }
   }
-  savePersistedStore()
+  await savePersistedStore()
   return NextResponse.json({ ok: true })
 }
 
@@ -98,7 +156,7 @@ export async function PATCH(request) {
     delete nextMap[studentId]
     portalStore.set('klef-student-passwords', nextMap)
   }
-  savePersistedStore()
+  await savePersistedStore()
   return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
