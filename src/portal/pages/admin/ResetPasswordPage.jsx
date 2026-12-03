@@ -345,7 +345,7 @@ export default function AdminResetPasswordPage() {
 
       <div className="mt-32 pb-12 flex justify-center">
         <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
-          Student ID
+          Login to Student ID
         </Link>
       </div>
     </section>
