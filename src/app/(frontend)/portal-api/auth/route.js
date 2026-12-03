@@ -288,10 +288,11 @@ export async function POST(request) {
     isValidStudent = inputHash === (await sha256(String(overrideDob)))
   } else if (customHash) {
     isValidStudent = inputHash === String(customHash)
-  } else if (student.password_hash) {
-    isValidStudent = inputHash === String(student.password_hash)
   } else {
-    isValidStudent = inputHash === (await sha256(String(student.date_of_birth || '2007-01-01')))
+    const dobHash = await sha256(String(student.date_of_birth || '2007-01-01'))
+    isValidStudent =
+      inputHash === dobHash ||
+      (Boolean(student.password_hash) && inputHash === String(student.password_hash))
   }
   if (!isValidStudent) {
     const prev = loginAttempts.get(rateKey)
