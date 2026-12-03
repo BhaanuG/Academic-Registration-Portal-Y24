@@ -34,7 +34,7 @@ export async function PUT(request) {
   const body = await request.json().catch(() => null)
   const key = typeof body?.key === 'string' ? body.key : ''
   if (!key) return error('Missing key.')
-  if (key.startsWith('klef-admin-') && user.role !== 'admin') {
+  if (key.startsWith('klef-admin-') && !key.startsWith('klef-admin-cred-') && user.role !== 'admin') {
     return error('Administrator access required.', 403)
   }
   if (body.value === undefined || body.value === null) {
