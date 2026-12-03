@@ -6112,3 +6112,27 @@ dt,
 .admin-table-wrap th {
   text-transform: capitalize !important;
 }
+
+/* Hide scrollbars on Admin pages & popups while keeping scroll functionality */
+html:has(.admin-shell),
+html:has(.admin-shell) body,
+.admin-shell,
+.admin-shell *,
+.admin-modal,
+.admin-modal *,
+.admin-drawer,
+.admin-drawer * {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html:has(.admin-shell)::-webkit-scrollbar,
+html:has(.admin-shell) body::-webkit-scrollbar,
+.admin-shell::-webkit-scrollbar,
+.admin-shell *::-webkit-scrollbar,
+.admin-modal::-webkit-scrollbar,
+.admin-modal *::-webkit-scrollbar,
+.admin-drawer::-webkit-scrollbar,
+.admin-drawer *::-webkit-scrollbar {
+  display: none;
+}
