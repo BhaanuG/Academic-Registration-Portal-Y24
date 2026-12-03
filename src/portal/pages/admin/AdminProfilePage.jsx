@@ -104,7 +104,7 @@ export default function AdminProfilePage({ admin }) {
           </div>
         </div>
 
-        <form onSubmit={handlePasswordSubmit} className="profile-fields-grid">
+        <form onSubmit={handlePasswordSubmit} className="flex flex-col gap-4 max-w-md">
           <div className="field-block">
             <span className="field-label">Current Password</span>
             <PasswordInput
