@@ -321,8 +321,21 @@ export default function Admin() {
     const targetDob = record.dateOfBirth || "2007-01-01";
     const studentId = record.username || record.studentId || record.id;
     try {
-      const dobHash = await sha256(targetDob);
-      updateStudentPasswordInSql(studentId, dobHash);
+      const { updateStudentRecord } = require("../services/studentData");
+      updateStudentRecord(studentId, { dateOfBirth: targetDob, passwordHash: null });
+      updateStudentPasswordInSql(studentId, null);
+      const pwMap = readLocalRecord("klef-student-passwords", {});
+      if (pwMap && typeof pwMap === "object" && studentId in pwMap) {
+        delete pwMap[studentId];
+        writeLocalRecord("klef-student-passwords", pwMap);
+      }
+      writeLocalRecord(`klef-demo-dob-${studentId}`, targetDob);
+      writeLocalRecord(`klef-admin-cred-${studentId}`, null);
+      await fetch("/portal-api/auth", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ studentId, dateOfBirth: targetDob }),
+      });
       setStatus(`Password for ${record.name} (${studentId}) successfully reset to Date of Birth (${targetDob}).`);
     } catch {
       setStatus(`Failed to reset password for ${record.name}.`);
