@@ -146,6 +146,33 @@ export async function PUT(request) {
 
 export async function PATCH(request) {
   const body = await request.json().catch(() => null)
+  if (body?.action === 'changeAdminPassword') {
+    const user = await getPortalUser()
+    if (!user || user.role !== 'admin') return error('Administrator access required.', 403)
+    const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : ''
+    const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : ''
+    if (!currentPassword || newPassword.length < 8) {
+      return error('Current password and a new password (min 8 chars) are required.')
+    }
+    const client = getTursoClient()
+    if (!client) return error('Turso database is not configured.', 500)
+    await ensureTursoSchema(client)
+    const adminRes = await client.execute({
+      sql: 'SELECT password_hash FROM admins WHERE username = ?',
+      args: [user.username],
+    })
+    const existingHash = adminRes.rows.length > 0 ? String(adminRes.rows[0].password_hash) : (process.env.ADMIN_PASSWORD_HASH || '')
+    if (!existingHash || (await sha256(currentPassword)) !== existingHash) {
+      return error('Current password entered is incorrect.', 401)
+    }
+    const newHash = await sha256(newPassword)
+    await client.execute({
+      sql: 'INSERT OR REPLACE INTO admins (username, password_hash) VALUES (?, ?)',
+      args: [user.username, newHash],
+    })
+    return NextResponse.json({ ok: true })
+  }
+
   const studentId = typeof body?.studentId === 'string' ? body.studentId.trim() : ''
   const dateOfBirth = typeof body?.dateOfBirth === 'string' ? body.dateOfBirth.trim() : ''
   if (!studentId || !dateOfBirth) return error('Missing studentId or dateOfBirth.')
