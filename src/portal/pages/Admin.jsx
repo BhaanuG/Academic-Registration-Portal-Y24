@@ -73,7 +73,10 @@ export default function Admin() {
   useEffect(() => {
     return subscribeToStore((key) => {
       if (key && key.startsWith("klef-admin-")) {
-        load(active);
+        const currentResource = resources[active];
+        if (currentResource && key === `klef-admin-${currentResource}`) {
+          setRecords(readLocalRecord(key, []));
+        }
         loadSummary();
       }
     });
