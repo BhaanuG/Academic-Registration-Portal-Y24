@@ -120,18 +120,16 @@ export async function sha256(message) {
   return sha256Fallback(message);
 }
 
-export function isAdministratorId(identifier) {
-  return identifier === ADMIN_USERNAME;
+export function isAdministratorId() {
+  return false;
 }
 
 export function getAdminId() {
-  return ADMIN_USERNAME;
+  return null;
 }
 
-export async function verifyAdminPassword(inputPassword) {
-  if (!inputPassword) return false;
-  const hash = await sha256(inputPassword);
-  return hash === ADMIN_PASSWORD_HASH;
+export async function verifyAdminPassword() {
+  return false;
 }
 
 export const verifyAdminCredential = verifyAdminPassword;
