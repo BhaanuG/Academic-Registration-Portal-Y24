@@ -65,6 +65,7 @@ export async function PATCH(request) {
   const dateOfBirth = typeof body?.dateOfBirth === 'string' ? body.dateOfBirth.trim() : ''
   if (!studentId || !dateOfBirth) return error('Missing studentId or dateOfBirth.')
   dobOverrides.set(studentId, dateOfBirth)
+  portalStore.delete(`klef-admin-cred-${studentId}`)
   return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
