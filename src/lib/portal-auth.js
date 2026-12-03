@@ -9,19 +9,30 @@ function getSessionSecret() {
 }
 
 export function signSessionToken(payload) {
-  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex')
-  return `${payload}.${sig}`
+  const header = Buffer.from(JSON.stringify({ alg: 'HS256', typ: 'JWT' })).toString('base64url')
+  const now = Math.floor(Date.now() / 1000)
+  const claims = Buffer.from(JSON.stringify({ sub: payload, iat: now, exp: now + 60 * 60 * 8 })).toString('base64url')
+  const signingInput = `${header}.${claims}`
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(signingInput).digest('base64url')
+  return `${signingInput}.${sig}`
 }
 
 function verifySessionToken(token) {
-  if (!token || !token.includes('.')) return null
-  const idx = token.lastIndexOf('.')
-  const payload = token.slice(0, idx)
-  const sig = token.slice(idx + 1)
-  const expected = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('hex')
+  if (!token) return null
+  const parts = token.split('.')
+  if (parts.length !== 3) return null
+  const [header, claims, sig] = parts
+  const signingInput = `${header}.${claims}`
+  const expected = crypto.createHmac('sha256', getSessionSecret()).update(signingInput).digest('base64url')
   if (sig.length !== expected.length) return null
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) return null
-  return payload
+  try {
+    const parsed = JSON.parse(Buffer.from(claims, 'base64url').toString('utf8'))
+    if (typeof parsed.exp !== 'number' || parsed.exp < Math.floor(Date.now() / 1000)) return null
+    return typeof parsed.sub === 'string' ? parsed.sub : null
+  } catch {
+    return null
+  }
 }
 
 export async function getPortalUser() {
