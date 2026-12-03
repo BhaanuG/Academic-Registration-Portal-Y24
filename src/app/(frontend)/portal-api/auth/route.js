@@ -16,15 +16,15 @@ export async function GET(request) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
   }
   const user = await getPortalUser()
-  if (!user) return error('Not signed in.', 401)
   if (searchParams.get('syncStore') === '1') {
     const safeEntries = {}
     for (const [k, v] of portalStore.entries()) {
-      if ((k.startsWith('klef-admin-cred-') || k === 'klef-student-passwords') && user.role !== 'admin') continue
+      if ((k.startsWith('klef-admin-cred-') || k === 'klef-student-passwords') && user?.role !== 'admin') continue
       safeEntries[k] = v
     }
     return NextResponse.json({ ok: true, entries: safeEntries })
   }
+  if (!user) return error('Not signed in.', 401)
   return NextResponse.json({ ok: true, user })
 }
 
