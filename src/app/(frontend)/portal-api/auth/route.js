@@ -29,6 +29,7 @@ async function ensureTursoSchema(client) {
   if (globalThis.__klefTursoSchemaReady) return
   await client.execute('CREATE TABLE IF NOT EXISTS portal_kv (key TEXT PRIMARY KEY, value TEXT)')
   await client.execute('CREATE TABLE IF NOT EXISTS dob_overrides (student_id TEXT PRIMARY KEY, date_of_birth TEXT)')
+  await client.execute('CREATE TABLE IF NOT EXISTS admins (username TEXT PRIMARY KEY, password_hash TEXT)')
   globalThis.__klefTursoSchemaReady = true
 }
 
@@ -166,9 +167,24 @@ export async function POST(request) {
   const password = typeof body?.password === 'string' ? body.password : ''
   if (!/^\d{10}$/.test(username) || !password) return error('Enter a valid 10-digit ID and credential.')
 
+  const client = getTursoClient()
+  let adminHashFromSql = null
+  if (client) {
+    try {
+      await ensureTursoSchema(client)
+      const adminRes = await client.execute({
+        sql: 'SELECT password_hash FROM admins WHERE username = ?',
+        args: [username],
+      })
+      if (adminRes.rows.length > 0) {
+        adminHashFromSql = String(adminRes.rows[0].password_hash)
+      }
+    } catch {}
+  }
+
   const adminUsername = process.env.ADMIN_USERNAME || ''
-  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || ''
-  if (adminUsername && username === adminUsername) {
+  const adminPasswordHash = adminHashFromSql || (username === adminUsername ? (process.env.ADMIN_PASSWORD_HASH || '') : '')
+  if (adminHashFromSql || (adminUsername && username === adminUsername)) {
     const inputHash = await sha256(password)
     const isValid = Boolean(adminPasswordHash) && inputHash === adminPasswordHash
     if (isValid) {
