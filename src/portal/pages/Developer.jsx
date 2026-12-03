@@ -60,7 +60,7 @@ export default function Developer() {
             <p className="developer-intro-copy">
               Architected and designed for the Academic Registration Portal interface and user experience at Koneru Lakshmaiah Education Foundation. Crafted with precision for high usability, clear readability, and frictionless registration.
             </p>
-            <dl className="developer-details">
+            <dl className="developer-details !py-2.5 !px-4 !my-3 !gap-2 border border-slate-200 rounded-lg">
               <div>
                 <dt>Name</dt>
                 <dd>G. Bhaanu Sai</dd>
