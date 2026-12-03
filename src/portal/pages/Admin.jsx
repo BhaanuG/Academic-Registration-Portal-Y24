@@ -63,6 +63,13 @@ export default function Admin() {
   const resource = resources[active];
 
   useEffect(() => {
+    document.documentElement.classList.add("admin-no-scrollbar");
+    return () => {
+      document.documentElement.classList.remove("admin-no-scrollbar");
+    };
+  }, []);
+
+  useEffect(() => {
     // Development-only demonstration administrator verification
     const role = readLocalRecord("klef-demo-role", "admin");
     const demoAdmin = {

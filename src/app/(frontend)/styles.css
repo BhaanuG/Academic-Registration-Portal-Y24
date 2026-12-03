@@ -6114,6 +6114,9 @@ dt,
 }
 
 /* Hide scrollbars on Admin pages & popups while keeping scroll functionality */
+html.admin-no-scrollbar,
+html.admin-no-scrollbar body,
+html.admin-no-scrollbar *,
 html:has(.admin-shell),
 html:has(.admin-shell) body,
 .admin-shell,
@@ -6122,10 +6125,13 @@ html:has(.admin-shell) body,
 .admin-modal *,
 .admin-drawer,
 .admin-drawer * {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
 }
 
+html.admin-no-scrollbar::-webkit-scrollbar,
+html.admin-no-scrollbar body::-webkit-scrollbar,
+html.admin-no-scrollbar *::-webkit-scrollbar,
 html:has(.admin-shell)::-webkit-scrollbar,
 html:has(.admin-shell) body::-webkit-scrollbar,
 .admin-shell::-webkit-scrollbar,
@@ -6134,5 +6140,7 @@ html:has(.admin-shell) body::-webkit-scrollbar,
 .admin-modal *::-webkit-scrollbar,
 .admin-drawer::-webkit-scrollbar,
 .admin-drawer *::-webkit-scrollbar {
-  display: none;
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
 }
