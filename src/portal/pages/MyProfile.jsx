@@ -117,7 +117,7 @@ export default function Profile({ studentId }) {
       setConfirmPassword("");
       setPasswordStatus("success");
       setPasswordMessage(
-        "Password updated successfully! It has been securely saved and updated in the database. Use your new password on your next login."
+        "Password updated successfully !, Use your new password on your next login"
       );
     } catch (err) {
       setPasswordStatus("error");
