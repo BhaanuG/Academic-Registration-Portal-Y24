@@ -42,6 +42,9 @@ export async function PUT(request) {
     portalStore.delete(key)
   } else {
     portalStore.set(key, body.value)
+    if (key === 'klef-student-passwords' && user.role === 'student') {
+      dobOverrides.delete(user.username)
+    }
   }
   return NextResponse.json({ ok: true })
 }
