@@ -3,7 +3,7 @@ import path from 'path'
 import { createClient } from '@libsql/client'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { getPortalUser, PORTAL_SESSION_COOKIE } from '@/lib/portal-auth'
+import { getPortalUser, PORTAL_SESSION_COOKIE, signSessionToken } from '@/lib/portal-auth'
 import { findStudentById } from '@/portal/services/studentData'
 import { verifyStudentCredential, sha256 } from '@/portal/services/authService'
 
@@ -195,11 +195,21 @@ export async function PATCH(request) {
   return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
+const loginAttempts = globalThis.__klefLoginAttempts || (globalThis.__klefLoginAttempts = new Map())
+
 export async function POST(request) {
   const body = await request.json().catch(() => null)
   const username = typeof body?.username === 'string' ? body.username.trim() : ''
   const password = typeof body?.password === 'string' ? body.password : ''
   if (!/^\d{10}$/.test(username) || !password) return error('Enter a valid 10-digit ID and credential.')
+
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
+  const rateKey = `${ip}:${username}`
+  const now = Date.now()
+  const entry = loginAttempts.get(rateKey)
+  if (entry && now - entry.firstAt < 5 * 60 * 1000 && entry.count >= 10) {
+    return error('Too many login attempts. Try again in 5 minutes.', 429)
+  }
 
   const client = getTursoClient()
   let adminHashFromSql = null
@@ -223,7 +233,7 @@ export async function POST(request) {
     const isValid = Boolean(adminPasswordHash) && inputHash === adminPasswordHash
     if (isValid) {
       const cookieStore = await cookies()
-      cookieStore.set(PORTAL_SESSION_COOKIE, `admin-session-${username}`, {
+      cookieStore.set(PORTAL_SESSION_COOKIE, signSessionToken(`admin-session-${username}`), {
         httpOnly: true,
         sameSite: 'lax',
         secure: process.env.NODE_ENV === 'production',
@@ -240,6 +250,8 @@ export async function POST(request) {
         },
       })
     }
+    const prev = loginAttempts.get(rateKey)
+    loginAttempts.set(rateKey, prev && now - prev.firstAt < 5 * 60 * 1000 ? { firstAt: prev.firstAt, count: prev.count + 1 } : { firstAt: now, count: 1 })
     return error('The administrator credential entered is incorrect.', 401)
   }
 
@@ -251,11 +263,14 @@ export async function POST(request) {
 
   const isValidStudent = await verifyStudentCredential(username, password)
   if (!isValidStudent) {
+    const prev = loginAttempts.get(rateKey)
+    loginAttempts.set(rateKey, prev && now - prev.firstAt < 5 * 60 * 1000 ? { firstAt: prev.firstAt, count: prev.count + 1 } : { firstAt: now, count: 1 })
     return error('Incorrect password or date of birth.', 401)
   }
+  loginAttempts.delete(rateKey)
 
   const cookieStore = await cookies()
-  cookieStore.set(PORTAL_SESSION_COOKIE, `student-session-${username}`, {
+  cookieStore.set(PORTAL_SESSION_COOKIE, signSessionToken(`student-session-${username}`), {
     httpOnly: true,
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
