@@ -1,3 +1,5 @@
+import fs from 'fs'
+import path from 'path'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getPortalUser, PORTAL_SESSION_COOKIE } from '@/lib/portal-auth'
@@ -9,17 +11,52 @@ const error = (message, status = 400) => NextResponse.json({ ok: false, message 
 const dobOverrides = globalThis.__klefStudentDobOverrides || (globalThis.__klefStudentDobOverrides = new Map())
 const portalStore = globalThis.__klefPortalStore || (globalThis.__klefPortalStore = new Map())
 
+const STORE_FILE = path.join(process.cwd(), '.portal-store.json')
+
+function loadPersistedStore() {
+  if (globalThis.__klefStoreLoaded) return
+  globalThis.__klefStoreLoaded = true
+  try {
+    if (fs.existsSync(STORE_FILE)) {
+      const raw = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'))
+      if (raw?.dobOverrides) {
+        Object.entries(raw.dobOverrides).forEach(([k, v]) => dobOverrides.set(k, v))
+      }
+      if (raw?.portalStore) {
+        Object.entries(raw.portalStore).forEach(([k, v]) => portalStore.set(k, v))
+      }
+    }
+  } catch {}
+}
+
+function savePersistedStore() {
+  try {
+    fs.writeFileSync(
+      STORE_FILE,
+      JSON.stringify({
+        dobOverrides: Object.fromEntries(dobOverrides.entries()),
+        portalStore: Object.fromEntries(portalStore.entries()),
+      }),
+      'utf8'
+    )
+  } catch {}
+}
+
+loadPersistedStore()
+
 export async function GET(request) {
+  loadPersistedStore()
   const { searchParams } = new URL(request.url)
   const checkDob = searchParams.get('checkDob')
   if (checkDob) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
   }
+  const user = await getPortalUser()
   const checkCred = searchParams.get('checkCred')
   if (checkCred) {
+    if (user?.role !== 'admin') return error('Administrator access required.', 403)
     return NextResponse.json({ ok: true, cred: portalStore.get(`klef-admin-cred-${checkCred}`) || null })
   }
-  const user = await getPortalUser()
   if (searchParams.get('syncStore') === '1') {
     const safeEntries = {}
     for (const [k, v] of portalStore.entries()) {
@@ -44,6 +81,7 @@ export async function PUT(request) {
       dobOverrides.delete(key.replace('klef-admin-cred-', ''))
     }
   }
+  savePersistedStore()
   return NextResponse.json({ ok: true })
 }
 
@@ -60,6 +98,7 @@ export async function PATCH(request) {
     delete nextMap[studentId]
     portalStore.set('klef-student-passwords', nextMap)
   }
+  savePersistedStore()
   return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
