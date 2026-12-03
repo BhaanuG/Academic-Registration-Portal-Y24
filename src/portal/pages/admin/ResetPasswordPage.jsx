@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router";
 import {
   KeyRound,
   RefreshCw,
@@ -341,6 +342,12 @@ export default function AdminResetPasswordPage() {
           </div>
         </OverlayPortal>
       )}
+
+      <div className="mt-6 flex justify-center">
+        <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
+          Login
+        </Link>
+      </div>
     </section>
   );
 }
