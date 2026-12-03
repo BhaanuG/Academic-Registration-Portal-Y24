@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import DatePicker from "../../components/common/DatePicker";
 import OverlayPortal from "../../components/common/OverlayPortal";
-import { readLocalRecord, writeLocalRecord } from "../../services/api";
+import { readLocalRecord, writeLocalRecord, subscribeToStore } from "../../services/api";
 import { findStudentById, updateStudentRecord, updateStudentPasswordInSql } from "../../services/studentData";
 import { sha256 } from "../../services/authService";
 
@@ -33,6 +33,11 @@ export default function AdminResetPasswordPage() {
   const [showLoginLookupModal, setShowLoginLookupModal] = useState(false);
   const [lookupId, setLookupId] = useState("");
   const [lookupServerDob, setLookupServerDob] = useState(null);
+  const [, setStoreTick] = useState(0);
+
+  useEffect(() => {
+    return subscribeToStore(() => setStoreTick((t) => t + 1));
+  }, []);
 
   useEffect(() => {
     let active = true;
