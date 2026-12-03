@@ -62,7 +62,8 @@ export default function AdminProfilePage({ admin }) {
         description="Review your verified administrator account details."
       />
 
-      <section className="plain-section profile-card-main">
+      <div className="profile-layout">
+        <section className="plain-section profile-card-main">
         <div className="section-title">
           <div className="profile-header-title">
             <div className="profile-avatar-wrap">
@@ -74,7 +75,7 @@ export default function AdminProfilePage({ admin }) {
           </div>
         </div>
 
-        <div className="profile-fields-grid">
+        <div className="flex flex-col gap-4">
           <div className="field-block">
             <span className="field-label">Name</span>
             <input disabled value={name} readOnly className="field-input readonly font-bold text-slate-900" />
@@ -92,7 +93,7 @@ export default function AdminProfilePage({ admin }) {
         </div>
       </section>
 
-      <section className="plain-section profile-card-main mt-6">
+      <section className="plain-section profile-card-main">
         <div className="section-title">
           <div className="profile-header-title">
             <div className="profile-avatar-wrap">
@@ -152,6 +153,7 @@ export default function AdminProfilePage({ admin }) {
           </div>
         )}
       </section>
+      </div>
     </>
   );
 }
