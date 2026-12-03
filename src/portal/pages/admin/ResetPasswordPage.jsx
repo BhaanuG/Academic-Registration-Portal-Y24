@@ -30,6 +30,29 @@ export default function AdminResetPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showLoginLookupModal, setShowLoginLookupModal] = useState(false);
+  const [lookupId, setLookupId] = useState("");
+  const [lookupServerDob, setLookupServerDob] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    const clean = lookupId.trim();
+    if (clean.length !== 10) {
+      setLookupServerDob(null);
+      return;
+    }
+    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(clean)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active) setLookupServerDob(data?.dateOfBirth || null);
+      })
+      .catch(() => {
+        if (active) setLookupServerDob(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [lookupId]);
 
   // Perform search / lookup when identifier changes
   useEffect(() => {
@@ -109,6 +132,7 @@ export default function AdminResetPasswordPage() {
         writeLocalRecord("klef-student-passwords", pwMap);
       }
       writeLocalRecord(`klef-demo-dob-${targetId}`, dobPassword);
+      writeLocalRecord(`klef-admin-cred-${targetId}`, null);
 
       // Persist DOB reset on server so it survives refreshes and works across tabs
       await fetch("/portal-api/auth", {
@@ -344,10 +368,108 @@ export default function AdminResetPasswordPage() {
       )}
 
       <div className="mt-32 pb-12 flex justify-center">
-        <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
+        <button
+          type="button"
+          className="primary-btn"
+          onClick={() => {
+            setLookupId("");
+            setShowLoginLookupModal(true);
+          }}
+        >
           Login to Student ID
-        </Link>
+        </button>
       </div>
+
+      {showLoginLookupModal && (
+        <OverlayPortal>
+          <div className="admin-confirm-overlay" onClick={() => setShowLoginLookupModal(false)}>
+            <div className="admin-confirm-modal" onClick={(e) => e.stopPropagation()}>
+              <div className="admin-confirm-header">
+                <div className="admin-confirm-icon">
+                  <KeyRound size={24} />
+                </div>
+                <div>
+                  <h2>Login to Student ID</h2>
+                  <p>Enter a full 10-digit Student ID to view student details and login credential.</p>
+                </div>
+              </div>
+
+              <div className="admin-confirm-body">
+                <div className="mb-4">
+                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
+                    Student ID
+                  </label>
+                  <input
+                    type="text"
+                    maxLength={10}
+                    value={lookupId}
+                    onChange={(e) => setLookupId(e.target.value.replace(/\D/g, ""))}
+                    placeholder="Enter 10-digit Student ID"
+                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    autoFocus
+                  />
+                </div>
+
+                {lookupId.length === 10 && (() => {
+                  const found = findStudentById(lookupId);
+                  if (!found) {
+                    return (
+                      <p className="text-sm text-red-600 font-medium">
+                        No student found with ID {lookupId}.
+                      </p>
+                    );
+                  }
+                  const customCred = readLocalRecord(`klef-admin-cred-${lookupId}`, null);
+                  const displayCred = (!lookupServerDob && customCred)
+                    ? customCred
+                    : (lookupServerDob || found.dateOfBirth || "2007-01-01");
+                  const credLabel = (!lookupServerDob && customCred)
+                    ? "Password (Custom)"
+                    : "Date of Birth";
+
+                  return (
+                    <div className="admin-confirm-summary-box">
+                      <div className="admin-confirm-row">
+                        <span>Student Name:</span>
+                        <strong>{found.name}</strong>
+                      </div>
+                      <div className="admin-confirm-row">
+                        <span>Student ID:</span>
+                        <strong>{found.username}</strong>
+                      </div>
+                      <div className="admin-confirm-row">
+                        <span>Department:</span>
+                        <strong>{found.department || "CSE-2"}</strong>
+                      </div>
+                      <div className="admin-confirm-row">
+                        <span>Cluster:</span>
+                        <strong>{found.cluster || "—"}</strong>
+                      </div>
+                      <div className="admin-confirm-row">
+                        <span>{credLabel}:</span>
+                        <strong className="font-mono text-amber-800">{displayCred}</strong>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+
+              <div className="admin-confirm-actions">
+                <button
+                  type="button"
+                  className="secondary-btn"
+                  onClick={() => setShowLoginLookupModal(false)}
+                >
+                  Close
+                </button>
+                <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
+                  Go to Login
+                </Link>
+              </div>
+            </div>
+          </div>
+        </OverlayPortal>
+      )}
     </section>
   );
 }
