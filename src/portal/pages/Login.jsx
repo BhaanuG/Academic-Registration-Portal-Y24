@@ -88,6 +88,11 @@ export default function Login() {
       if (!isCorrect) return setError("The administrator password entered is incorrect.");
 
       setError("");
+      await fetch("/portal-api/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username: studentId, password }),
+      }).catch(() => {});
       createSession(studentId, "admin");
       signIn(studentId);
       navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php");
