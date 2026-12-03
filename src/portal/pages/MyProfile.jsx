@@ -80,7 +80,7 @@ export default function Profile({ studentId }) {
     setPasswordMessage("");
 
     try {
-      const hasCustom = Boolean(getStudentCustomPasswordHash(studentId)) || isCustomized;
+      const hasCustom = !serverDobReset && (Boolean(getStudentCustomPasswordHash(studentId)) || isCustomized);
 
       // Verify current password credential via secure SHA-256 hash check
       const isValid = await verifyStudentCredential(studentId, currentPassword, hasCustom);
