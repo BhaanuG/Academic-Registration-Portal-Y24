@@ -150,11 +150,14 @@ export default function AdminResetPasswordPage() {
       writeLocalRecord(`klef-admin-cred-${targetId}`, null);
 
       // Persist DOB reset on server so it survives refreshes and works across tabs
-      await fetch("/portal-api/auth", {
+      const patchRes = await fetch("/portal-api/auth", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ studentId: targetId, dateOfBirth: dobPassword }),
       });
+      if (!patchRes.ok) {
+        throw new Error("Server rejected DOB reset. Please log out and sign back in as Admin.");
+      }
 
       setMessage({
         type: "success",
