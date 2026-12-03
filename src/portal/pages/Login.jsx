@@ -84,15 +84,16 @@ export default function Login() {
 
     if (isAdmin) {
       if (!password) return setError("Enter the administrator password.");
-      const isCorrect = await verifyAdminPassword(password);
-      if (!isCorrect) return setError("The administrator password entered is incorrect.");
-
-      setError("");
-      await fetch("/portal-api/auth", {
+      const authRes = await fetch("/portal-api/auth", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: studentId, password }),
-      }).catch(() => {});
+      }).catch(() => null);
+      if (!authRes || !authRes.ok) {
+        return setError("The administrator password entered is incorrect.");
+      }
+
+      setError("");
       createSession(studentId, "admin");
       signIn(studentId);
       navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php");

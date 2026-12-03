@@ -4,7 +4,7 @@ import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getPortalUser, PORTAL_SESSION_COOKIE } from '@/lib/portal-auth'
 import { findStudentById } from '@/portal/services/studentData'
-import { verifyStudentCredential, verifyAdminCredential, getAdminId } from '@/portal/services/authService'
+import { verifyStudentCredential, sha256 } from '@/portal/services/authService'
 
 const error = (message, status = 400) => NextResponse.json({ ok: false, message }, { status })
 
@@ -108,8 +108,11 @@ export async function POST(request) {
   const password = typeof body?.password === 'string' ? body.password : ''
   if (!/^\d{10}$/.test(username) || !password) return error('Enter a valid 10-digit ID and credential.')
 
-  if (username === getAdminId()) {
-    const isValid = await verifyAdminCredential(password)
+  const adminUsername = process.env.ADMIN_USERNAME || ''
+  const adminPasswordHash = process.env.ADMIN_PASSWORD_HASH || ''
+  if (adminUsername && username === adminUsername) {
+    const inputHash = await sha256(password)
+    const isValid = Boolean(adminPasswordHash) && inputHash === adminPasswordHash
     if (isValid) {
       const cookieStore = await cookies()
       cookieStore.set(PORTAL_SESSION_COOKIE, `admin-session-${username}`, {

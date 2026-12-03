@@ -14,11 +14,6 @@ const ROLE_KEY = "klef-demo-role";
 const PASSWORDS_STORAGE_KEY = "klef-student-passwords";
 export const DEFAULT_STUDENT_DOB = "2007-01-01"; // 01 Jan 2007
 
-// Admin account hash corresponding to portal administrator credentials in database (zero plaintext)
-// username: 98494XXXXX
-const ADMIN_USERNAME = "98494XXXXX";
-const ADMIN_PASSWORD_HASH = "9eb363e0824ae8329a05b5a99b0f583dafd82a62a19f4d9a4569f27b0169a9a1";
-
 // Pure JS SHA-256 fallback when crypto.subtle is unavailable (e.g. HTTP non-localhost network access)
 function sha256Fallback(ascii) {
   function rightRotate(value, amount) {
