@@ -82,6 +82,7 @@ export default function Admin() {
         if (sData?.docs?.length) {
           hydrateStudents(sData.docs);
           writeLocalRecord("klef-admin-students", sData.docs);
+          setRecords(sData.docs);
         }
         if (fData?.docs?.length || bData?.docs?.length) {
           hydrateAcademicData({
@@ -89,7 +90,6 @@ export default function Admin() {
             buckets: bData?.docs,
           });
         }
-        load(active);
         loadSummary();
       })
       .catch(() => {});
