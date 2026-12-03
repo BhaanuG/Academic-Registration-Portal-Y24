@@ -23,7 +23,8 @@ import CoursesPage from "./admin/CoursesPage";
 import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
-import { getAllStudents, updateStudentRecord, deleteStudentRecord, updateStudentPasswordInSql } from "../services/studentData";
+import { getAllStudents, hydrateStudents, updateStudentRecord, deleteStudentRecord, updateStudentPasswordInSql } from "../services/studentData";
+import { hydrateAcademicData } from "../services/academicData";
 import { readLocalRecord, writeLocalRecord, clearInMemoryStore } from "../services/api";
 import { sha256 } from "../services/authService";
 import {
@@ -66,6 +67,31 @@ export default function Admin() {
     document.documentElement.classList.add("admin-no-scrollbar");
     return () => {
       document.documentElement.classList.remove("admin-no-scrollbar");
+    };
+  }, []);
+
+  useEffect(() => {
+    let activeFlag = true;
+    Promise.all([
+      fetch("/portal-api/students").then((r) => (r.ok ? r.json() : null)),
+      fetch("/portal-api/faculty").then((r) => (r.ok ? r.json() : null)),
+      fetch("/portal-api/buckets").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([sData, fData, bData]) => {
+        if (!activeFlag) return;
+        if (sData?.docs) hydrateStudents(sData.docs);
+        if (fData?.docs || bData?.docs) {
+          hydrateAcademicData({
+            faculty: fData?.docs,
+            buckets: bData?.docs,
+          });
+        }
+        load(active);
+        loadSummary();
+      })
+      .catch(() => {});
+    return () => {
+      activeFlag = false;
     };
   }, []);
 
