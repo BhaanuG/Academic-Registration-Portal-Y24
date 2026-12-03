@@ -25,7 +25,7 @@ import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
 import { getAllStudents, hydrateStudents, updateStudentRecord, deleteStudentRecord, updateStudentPasswordInSql } from "../services/studentData";
 import { hydrateAcademicData } from "../services/academicData";
-import { readLocalRecord, writeLocalRecord, clearInMemoryStore } from "../services/api";
+import { readLocalRecord, writeLocalRecord, clearInMemoryStore, subscribeToStore } from "../services/api";
 import { sha256 } from "../services/authService";
 import {
   adminNavigation,
@@ -69,6 +69,15 @@ export default function Admin() {
       document.documentElement.classList.remove("admin-no-scrollbar");
     };
   }, []);
+
+  useEffect(() => {
+    return subscribeToStore((key) => {
+      if (key && key.startsWith("klef-admin-")) {
+        load(active);
+        loadSummary();
+      }
+    });
+  }, [active]);
 
   useEffect(() => {
     let activeFlag = true;
