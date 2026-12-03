@@ -66,6 +66,12 @@ export async function PATCH(request) {
   if (!studentId || !dateOfBirth) return error('Missing studentId or dateOfBirth.')
   dobOverrides.set(studentId, dateOfBirth)
   portalStore.delete(`klef-admin-cred-${studentId}`)
+  const pwMap = portalStore.get('klef-student-passwords')
+  if (pwMap && typeof pwMap === 'object' && studentId in pwMap) {
+    const nextMap = { ...pwMap }
+    delete nextMap[studentId]
+    portalStore.set('klef-student-passwords', nextMap)
+  }
   return NextResponse.json({ ok: true, studentId, dateOfBirth })
 }
 
