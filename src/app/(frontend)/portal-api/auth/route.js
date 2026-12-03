@@ -266,13 +266,33 @@ export async function POST(request) {
     return error('The administrator credential entered is incorrect.', 401)
   }
 
-  // Student authentication via secure hash verification
-  const student = findStudentById(username)
+  // Student authentication via Turso SQL
+  await loadPersistedStore()
+  let student = null
+  if (client) {
+    try {
+      const sRes = await client.execute({ sql: 'SELECT * FROM students WHERE username = ?', args: [username] })
+      if (sRes.rows.length > 0) student = sRes.rows[0]
+    } catch {}
+  }
   if (!student) {
     return error('Student record not found.', 404)
   }
 
-  const isValidStudent = await verifyStudentCredential(username, password)
+  const inputHash = await sha256(password)
+  const pwMap = portalStore.get('klef-student-passwords')
+  const customHash = pwMap && typeof pwMap === 'object' ? pwMap[username] : null
+  const overrideDob = dobOverrides.get(username)
+  let isValidStudent = false
+  if (overrideDob) {
+    isValidStudent = inputHash === (await sha256(String(overrideDob)))
+  } else if (customHash) {
+    isValidStudent = inputHash === String(customHash)
+  } else if (student.password_hash) {
+    isValidStudent = inputHash === String(student.password_hash)
+  } else {
+    isValidStudent = inputHash === (await sha256(String(student.date_of_birth || '2007-01-01')))
+  }
   if (!isValidStudent) {
     const prev = loginAttempts.get(rateKey)
     loginAttempts.set(rateKey, prev && now - prev.firstAt < 5 * 60 * 1000 ? { firstAt: prev.firstAt, count: prev.count + 1 } : { firstAt: now, count: 1 })

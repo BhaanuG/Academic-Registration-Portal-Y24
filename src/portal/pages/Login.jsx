@@ -108,42 +108,33 @@ export default function Login() {
       return;
     }
 
-    // Student Authentication via secure cryptographic hash
-    const foundStudent = findStudentById(studentId);
-    if (!foundStudent) {
-      return setError("Student ID not found in enrolled records. Please verify your ID.");
+    const cred = studentHasCustomPassword ? password : dateOfBirth;
+    if (!cred) {
+      return setError(
+        studentHasCustomPassword
+          ? "Enter your account password."
+          : "Select your date of birth using the calendar."
+      );
     }
 
-    if (studentHasCustomPassword) {
-      if (!password) return setError("Enter your account password.");
-      const valid = await verifyStudentCredential(studentId, password, true);
-      if (!valid) {
-        return setError("Incorrect password. Please enter the password configured in your profile.");
-      }
-    } else {
-      if (!dateOfBirth) {
-        return setError("Select your date of birth using the calendar.");
-      }
-      const valid = await verifyStudentCredential(studentId, dateOfBirth, false);
-      if (!valid) {
-        return setError(
-          "The entered Date of Birth does not match university records."
-        );
-      }
+    const authRes = await fetch("/portal-api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: studentId, password: cred }),
+    }).catch(() => null);
+    const authData = authRes ? await authRes.json().catch(() => null) : null;
+    if (!authRes || !authRes.ok || !authData?.user) {
+      return setError(
+        authData?.message ||
+          (studentHasCustomPassword
+            ? "Incorrect password. Please enter the password configured in your profile."
+            : "The entered Date of Birth does not match university records.")
+      );
     }
 
     setError("");
-    // Establish httpOnly server session cookie
-    await fetch("/portal-api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        username: studentId,
-        password: studentHasCustomPassword ? password : dateOfBirth,
-      }),
-    }).catch(() => {});
     createSession(studentId, "student");
-    const formattedRouteName = (foundStudent.name || "Student").trim().replace(/\s+/g, "-");
+    const formattedRouteName = (authData.user.name || "Student").trim().replace(/\s+/g, "-");
     if (dateOfBirth) rememberDateOfBirth(studentId, dateOfBirth);
     signIn(studentId);
 
