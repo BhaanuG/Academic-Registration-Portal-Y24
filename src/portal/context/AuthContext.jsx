@@ -1,5 +1,8 @@
 import { createContext, useEffect, useMemo, useState } from "react";
 import { clearSession, createSession, getAuthenticatedStudent } from "../services/authService";
+import { hydrateStudents } from "../services/studentData";
+import { hydrateAcademicData } from "../services/academicData";
+import { writeLocalRecord } from "../services/api";
 
 export const AuthContext = createContext(null);
 
@@ -16,6 +19,44 @@ export function AuthProvider({ children }) {
         if (active && data?.user?.username) {
           createSession(data.user.username, data.user.role);
           setStudentId(data.user.username);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [studentId]);
+
+  useEffect(() => {
+    if (!studentId) return;
+    let active = true;
+    Promise.all([
+      fetch("/portal-api/students").then((r) => (r.ok ? r.json() : null)),
+      fetch("/portal-api/faculty").then((r) => (r.ok ? r.json() : null)),
+      fetch("/portal-api/buckets").then((r) => (r.ok ? r.json() : null)),
+    ])
+      .then(([sData, fData, bData]) => {
+        if (!active) return;
+        if (sData?.docs?.length) {
+          hydrateStudents(sData.docs);
+          writeLocalRecord("klef-admin-students", sData.docs);
+        }
+        if (fData?.docs?.length || bData?.docs?.length) {
+          hydrateAcademicData({ faculty: fData?.docs || [], buckets: bData?.docs || [] });
+          if (fData?.docs?.length) writeLocalRecord("klef-admin-faculty", fData.docs);
+          if (bData?.docs?.length) {
+            writeLocalRecord("klef-admin-buckets", bData.docs);
+            const courses = bData.docs.flatMap((b) =>
+              (b.subjects || []).map((s) => ({
+                ...s,
+                id: s.code,
+                courseCode: s.code,
+                bucket: b.id,
+                active: true,
+              }))
+            );
+            writeLocalRecord("klef-admin-courses", courses);
+          }
         }
       })
       .catch(() => {});
