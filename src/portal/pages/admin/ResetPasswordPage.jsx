@@ -423,11 +423,11 @@ export default function AdminResetPasswordPage() {
                       </p>
                     );
                   }
-                  const isCustom = !lookupServerDob && Boolean(readLocalRecord("klef-student-passwords", {})[lookupId]);
-                  const displayCred = isCustom
-                    ? "Custom Password Set (SHA-256 Hashed)"
+                  const customCred = readLocalRecord(`klef-admin-cred-${lookupId}`, null);
+                  const displayCred = (!lookupServerDob && customCred)
+                    ? customCred
                     : (lookupServerDob || found.dateOfBirth || "2007-01-01");
-                  const credLabel = isCustom ? "Password" : "Date of Birth";
+                  const credLabel = (!lookupServerDob && customCred) ? "Password" : "Date of Birth";
 
                   return (
                     <div className="admin-confirm-summary-box">

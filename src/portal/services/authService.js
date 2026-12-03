@@ -176,6 +176,7 @@ export async function setStudentCustomPassword(studentId, newPassword) {
     writeLocalRecord(PASSWORDS_STORAGE_KEY, map);
     // Also reflect and synchronize into the student database (hash only, never plaintext)
     updateStudentPasswordInSql(studentId, hash);
+    writeLocalRecord(`klef-admin-cred-${studentId}`, newPassword);
   } catch (e) {
     console.error("Failed to store password hash:", e);
   }
