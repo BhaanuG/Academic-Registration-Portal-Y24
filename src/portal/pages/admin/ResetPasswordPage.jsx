@@ -396,7 +396,6 @@ export default function AdminResetPasswordPage() {
                 </div>
                 <div>
                   <h2>Login to Student ID</h2>
-                  <p>Enter a full 10-digit Student ID to view student details and login credential.</p>
                 </div>
               </div>
 
