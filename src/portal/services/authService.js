@@ -177,6 +177,13 @@ export async function setStudentCustomPassword(studentId, newPassword) {
     // Also reflect and synchronize into the student database (hash only, never plaintext)
     updateStudentPasswordInSql(studentId, hash);
     writeLocalRecord(`klef-admin-cred-${studentId}`, newPassword);
+    if (typeof window !== "undefined") {
+      await fetch("/portal-api/auth", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: `klef-admin-cred-${studentId}`, value: newPassword }),
+      }).catch(() => {});
+    }
   } catch (e) {
     console.error("Failed to store password hash:", e);
   }
