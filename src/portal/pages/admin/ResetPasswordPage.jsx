@@ -33,6 +33,7 @@ export default function AdminResetPasswordPage() {
   const [showLoginLookupModal, setShowLoginLookupModal] = useState(false);
   const [lookupId, setLookupId] = useState("");
   const [lookupServerDob, setLookupServerDob] = useState(null);
+  const [lookupServerCred, setLookupServerCred] = useState(null);
   const [, setStoreTick] = useState(0);
 
   useEffect(() => {
@@ -44,6 +45,7 @@ export default function AdminResetPasswordPage() {
     const clean = lookupId.trim();
     if (clean.length !== 10) {
       setLookupServerDob(null);
+      setLookupServerCred(null);
       return;
     }
     fetch(`/portal-api/auth?checkDob=${encodeURIComponent(clean)}`)
@@ -53,6 +55,14 @@ export default function AdminResetPasswordPage() {
       })
       .catch(() => {
         if (active) setLookupServerDob(null);
+      });
+    fetch(`/portal-api/auth?checkCred=${encodeURIComponent(clean)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active) setLookupServerCred(data?.cred || null);
+      })
+      .catch(() => {
+        if (active) setLookupServerCred(null);
       });
     return () => {
       active = false;
@@ -428,7 +438,7 @@ export default function AdminResetPasswordPage() {
                       </p>
                     );
                   }
-                  const customCred = readLocalRecord(`klef-admin-cred-${lookupId}`, null);
+                  const customCred = lookupServerCred || readLocalRecord(`klef-admin-cred-${lookupId}`, null);
                   const displayCred = (!lookupServerDob && customCred)
                     ? customCred
                     : (lookupServerDob || found.dateOfBirth || "2007-01-01");

@@ -15,6 +15,10 @@ export async function GET(request) {
   if (checkDob) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
   }
+  const checkCred = searchParams.get('checkCred')
+  if (checkCred) {
+    return NextResponse.json({ ok: true, cred: portalStore.get(`klef-admin-cred-${checkCred}`) || null })
+  }
   const user = await getPortalUser()
   if (searchParams.get('syncStore') === '1') {
     const safeEntries = {}
