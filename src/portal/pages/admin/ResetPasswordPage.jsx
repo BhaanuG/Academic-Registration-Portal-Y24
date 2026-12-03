@@ -259,9 +259,8 @@ export default function AdminResetPasswordPage() {
           {/* Status Alert Banner */}
           {message && (
             <div
-              className={`admin-feedback-banner ${
-                message.type === "success" ? "feedback-success" : "feedback-error"
-              }`}
+              className={`admin-feedback-banner ${message.type === "success" ? "feedback-success" : "feedback-error"
+                }`}
             >
               {message.type === "success" ? <CheckCircle size={20} /> : <AlertCircle size={20} />}
               <div className="admin-feedback-body">
@@ -424,13 +423,11 @@ export default function AdminResetPasswordPage() {
                       </p>
                     );
                   }
-                  const customCred = readLocalRecord(`klef-admin-cred-${lookupId}`, null);
-                  const displayCred = (!lookupServerDob && customCred)
-                    ? customCred
+                  const isCustom = !lookupServerDob && Boolean(readLocalRecord("klef-student-passwords", {})[lookupId]);
+                  const displayCred = isCustom
+                    ? "Custom Password Set (SHA-256 Hashed)"
                     : (lookupServerDob || found.dateOfBirth || "2007-01-01");
-                  const credLabel = (!lookupServerDob && customCred)
-                    ? "Password (Custom)"
-                    : "Date of Birth";
+                  const credLabel = isCustom ? "Password" : "Date of Birth";
 
                   return (
                     <div className="admin-confirm-summary-box">

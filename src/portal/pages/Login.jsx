@@ -119,6 +119,15 @@ export default function Login() {
     }
 
     setError("");
+    // Establish httpOnly server session cookie
+    await fetch("/portal-api/auth", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: studentId,
+        password: studentHasCustomPassword ? password : dateOfBirth,
+      }),
+    }).catch(() => {});
     createSession(studentId, "student");
     const formattedRouteName = (foundStudent.name || "Student").trim().replace(/\s+/g, "-");
     if (dateOfBirth) rememberDateOfBirth(studentId, dateOfBirth);

@@ -15,18 +15,29 @@ export async function GET(request) {
   if (checkDob) {
     return NextResponse.json({ ok: true, dateOfBirth: dobOverrides.get(checkDob) || null })
   }
-  if (searchParams.get('syncStore') === '1') {
-    return NextResponse.json({ ok: true, entries: Object.fromEntries(portalStore.entries()) })
-  }
   const user = await getPortalUser()
   if (!user) return error('Not signed in.', 401)
+  if (searchParams.get('syncStore') === '1') {
+    const safeEntries = {}
+    for (const [k, v] of portalStore.entries()) {
+      if (k.startsWith('klef-admin-cred-')) continue
+      if (k === 'klef-student-passwords' && user.role !== 'admin') continue
+      safeEntries[k] = v
+    }
+    return NextResponse.json({ ok: true, entries: safeEntries })
+  }
   return NextResponse.json({ ok: true, user })
 }
 
 export async function PUT(request) {
+  const user = await getPortalUser()
+  if (!user) return error('Sign in required.', 401)
   const body = await request.json().catch(() => null)
   const key = typeof body?.key === 'string' ? body.key : ''
   if (!key) return error('Missing key.')
+  if (key.startsWith('klef-admin-') && user.role !== 'admin') {
+    return error('Administrator access required.', 403)
+  }
   if (body.value === undefined || body.value === null) {
     portalStore.delete(key)
   } else {
@@ -36,6 +47,10 @@ export async function PUT(request) {
 }
 
 export async function PATCH(request) {
+  const user = await getPortalUser()
+  if (!user || user.role !== 'admin') {
+    return error('Administrator access required.', 403)
+  }
   const body = await request.json().catch(() => null)
   const studentId = typeof body?.studentId === 'string' ? body.studentId.trim() : ''
   const dateOfBirth = typeof body?.dateOfBirth === 'string' ? body.dateOfBirth.trim() : ''
