@@ -109,6 +109,7 @@ export default function AdminProfilePage({ admin }) {
           <div className="field-block">
             <span className="field-label">Current Password</span>
             <PasswordInput
+              className="field-input"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Enter current password"
@@ -118,6 +119,7 @@ export default function AdminProfilePage({ admin }) {
           <div className="field-block">
             <span className="field-label">New Password</span>
             <PasswordInput
+              className="field-input"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimum 8 characters"
@@ -127,6 +129,7 @@ export default function AdminProfilePage({ admin }) {
           <div className="field-block">
             <span className="field-label">Confirm New Password</span>
             <PasswordInput
+              className="field-input"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter new password"
