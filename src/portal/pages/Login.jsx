@@ -149,7 +149,7 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page">
+    <div className="login-page !h-dvh !min-h-0 !overflow-hidden">
       <main className="login-shell">
         <section className="login-context">
           <Brand />
