@@ -382,8 +382,14 @@ export default function AdminResetPasswordPage() {
 
       {showLoginLookupModal && (
         <OverlayPortal>
-          <div className="admin-confirm-overlay" onClick={() => setShowLoginLookupModal(false)}>
-            <div className="admin-confirm-modal" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="admin-confirm-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
+            onClick={() => setShowLoginLookupModal(false)}
+          >
+            <div
+              className="admin-confirm-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
               <div className="admin-confirm-header">
                 <div className="admin-confirm-icon">
                   <KeyRound size={24} />
@@ -434,19 +440,23 @@ export default function AdminResetPasswordPage() {
                         <strong>{found.name}</strong>
                       </div>
                       <div className="admin-confirm-row">
-                        <span>Student ID:</span>
+                        <span>Roll Number:</span>
                         <strong>{found.username}</strong>
                       </div>
                       <div className="admin-confirm-row">
-                        <span>Department:</span>
-                        <strong>{found.department || "CSE-2"}</strong>
+                        <span>Specialization:</span>
+                        <strong>{found.specialization || "—"}</strong>
                       </div>
                       <div className="admin-confirm-row">
-                        <span>Cluster:</span>
-                        <strong>{found.cluster || "—"}</strong>
+                        <span>Gender:</span>
+                        <strong>{found.gender || "—"}</strong>
                       </div>
                       <div className="admin-confirm-row">
-                        <span>{credLabel}:</span>
+                        <span>Mobile Number:</span>
+                        <strong>{found.mobileNumber || "—"}</strong>
+                      </div>
+                      <div className="admin-confirm-row">
+                        <span>Current Password ({credLabel}):</span>
                         <strong className="font-mono text-amber-800">{displayCred}</strong>
                       </div>
                     </div>
