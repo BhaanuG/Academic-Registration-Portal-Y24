@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { currentNumberPassword, issueFirstPassword, passwordForNewNumber } from '@/lib/passwords'
+import { issueFirstPassword, passwordForNewNumber, readStudentPassword } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
@@ -57,14 +57,18 @@ export const GET = handler(async (request, { params }) => {
     await admins.updateOne({ _id: account._id }, { $set: { lastActiveAt: new Date() } })
     return { docs: (await admins.find().sort({ _id: 1 }).toArray()).map(toAdminRow.admins) }
   }
-  await adminResource(params)
-  const db = await getDb()
   const studentId = resource === 'students' && new URL(request.url).searchParams.get('id')
   if (studentId) {
+    const account = await requireAccount('admin')
+    const db = await getDb()
     const student = await db.collection('students').findOne({ _id: studentId })
     if (!student) throw new HttpError(404, 'Student record not found.')
-    return { password: await currentNumberPassword(student) }
+    // Who looked at whose password, and when. Written first, so it cannot be skipped.
+    await db.collection('password_views').insertOne({ studentId, adminId: account._id, adminName: account.name, at: new Date() })
+    return { password: await readStudentPassword(student) }
   }
+  await adminResource(params)
+  const db = await getDb()
   const docs = await db.collection(resource).find().sort({ sortOrder: 1, _id: 1 }).toArray()
   return { docs: await rows(db, resource, docs) }
 })

@@ -4805,7 +4805,7 @@ body {
 }
 
 .admin-form-grid input:not([type=checkbox]),
-.admin-form-grid select,
+.admin-form-grid .portal-select-button,
 .admin-form-grid textarea {
   width: 100%;
   border: 1px solid #d8e0eb;
@@ -4815,7 +4815,7 @@ body {
 }
 
 .admin-form-grid input:focus,
-.admin-form-grid select:focus,
+.admin-form-grid .portal-select-button:focus,
 .admin-form-grid textarea:focus {
   outline: 2px solid #b8ccff;
   border-color: #356ae6

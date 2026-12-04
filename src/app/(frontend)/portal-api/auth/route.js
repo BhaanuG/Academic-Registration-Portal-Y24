@@ -1,6 +1,6 @@
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { hashPassword, issueFirstPassword, verifyPassword } from '@/lib/passwords'
+import { chosenPasswordFields, hashPassword, issueFirstPassword, verifyPassword } from '@/lib/passwords'
 import { accountCollection, endSession, getAccount, requireAccount, startSession } from '@/lib/portal-auth'
 import { limitPasswordCheck } from '@/lib/rate-limit'
 import { cleanRegistration, toAdminRow } from '@/lib/records'
@@ -83,14 +83,15 @@ export const PUT = handler(async (request) => {
   if (await verifyPassword(newPassword, account.passwordHash)) {
     throw new HttpError(400, 'Choose a password different from the current one.')
   }
-  const passwordHash = await hashPassword(newPassword)
+  const fields =
+    account.role === 'student' ? await chosenPasswordFields(account._id, newPassword) : { passwordHash: await hashPassword(newPassword) }
   // Matching the old hash means a reset that happened meanwhile wins.
   const { matchedCount } = await db.collection(accountCollection(account.role)).updateOne(
     { _id: account._id, passwordHash: account.passwordHash },
-    { $set: { passwordHash } },
+    { $set: fields },
   )
   if (!matchedCount) throw new HttpError(409, 'Your password was changed elsewhere. Please sign in again.')
-  await startSession(account.role, account._id, passwordHash) // every other session is now signed out
+  await startSession(account.role, account._id, fields.passwordHash) // every other session is now signed out
   return {}
 })
 

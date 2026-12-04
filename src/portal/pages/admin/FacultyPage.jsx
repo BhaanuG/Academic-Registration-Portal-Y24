@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { componentNames } from "../../services/academicData";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import Select from "../../components/common/Select";
 
 export default function FacultyPage({
   records,
@@ -152,7 +153,7 @@ export default function FacultyPage({
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={componentFilter}
             onChange={(e) => setComponentFilter(e.target.value)}
             className="admin-filter-select"
@@ -162,11 +163,11 @@ export default function FacultyPage({
             <option value="T">Tutorial (T)</option>
             <option value="P">Practical (P)</option>
             <option value="S">Skill (S)</option>
-          </select>
+          </Select>
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={courseFilter}
             onChange={(e) => setCourseFilter(e.target.value)}
             className="admin-filter-select"
@@ -177,7 +178,7 @@ export default function FacultyPage({
                 {code}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="admin-filter-meta">

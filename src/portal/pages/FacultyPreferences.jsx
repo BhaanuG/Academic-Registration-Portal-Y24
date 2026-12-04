@@ -10,6 +10,7 @@ import {
   exportMyFacultyDirectoryPdf,
   exportEntireFacultyDirectoryPdf,
 } from "../services/facultyDirectoryPdfService";
+import Select from "../components/common/Select";
 
 export default function Preferences({ studentId, selections, prefs, setPrefs, cluster }) {
   const entries = buckets.map((bucket) => ({
@@ -409,7 +410,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                                             <span>{subRank + 1}</span>
                                           </td>
                                           <td className="select-col">
-                                            <select
+                                            <Select
                                               value={currentSubVal}
                                               onChange={(e) =>
                                                 setSubPreference(
@@ -436,7 +437,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                                                     </option>
                                                   );
                                                 })()}
-                                            </select>
+                                            </Select>
                                           </td>
                                           <td className="faculty-col">
                                             {currentSubVal ? (

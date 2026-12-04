@@ -788,3 +788,175 @@ footer a.footer-developer-highlight:hover {
   box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22) !important;
   transform: translateY(-1px) !important;
 }
+
+/* ==========================================================================
+   DROPDOWNS AND CHECKBOXES IN THE PORTAL'S OWN DESIGN
+   ========================================================================== */
+.portal-select {
+  position: relative;
+  display: inline-flex;
+  width: 100%;
+  min-width: 0;
+}
+
+.portal-select-button {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portal-select-button:focus-visible,
+.portal-select-button[aria-expanded="true"] {
+  outline: none;
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.14) !important;
+}
+
+.portal-select-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-select-arrow {
+  flex-shrink: 0;
+  color: #78716c;
+  transition: transform 160ms ease;
+}
+
+.portal-select-arrow.open {
+  transform: rotate(180deg);
+}
+
+/* A long choice is shortened with "…" instead of widening its column. */
+.pref-dropdown-container .portal-select,
+.subcomponent-table .portal-select,
+.admin-form-grid .portal-select {
+  contain: inline-size;
+}
+
+.admin-select-filter .portal-select {
+  min-width: 150px;
+}
+
+/* Only there so the browser can point at a required choice that is still empty. */
+.portal-select-required {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 1px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.portal-select-list {
+  position: fixed;
+  z-index: 100000; /* above dialogs, which can contain dropdowns */
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  background: #ffffff;
+  border: 1.5px solid #ebdcc5;
+  border-radius: 10px;
+  box-shadow: 0 14px 34px -6px rgba(28, 25, 23, 0.24);
+}
+
+.portal-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 36px;
+  padding: 8px 10px;
+  border-radius: 7px;
+  color: #1e293b;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.portal-select-option.active {
+  background: #fef3c7;
+}
+
+.portal-select-option.selected {
+  color: #b45309;
+  font-weight: 700;
+}
+
+.portal-select-option[aria-disabled="true"] {
+  color: #a8a29e;
+  cursor: not-allowed;
+}
+
+@media (pointer: coarse) {
+  .portal-select-option {
+    min-height: 44px;
+  }
+}
+
+input[type="checkbox"]:not(.sr-only) {
+  appearance: none;
+  flex-shrink: 0;
+  width: 18px !important;
+  height: 18px !important;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0 !important;
+  border: 1.5px solid #a8a29e !important;
+  border-radius: 5px !important;
+  background: #ffffff center / 12px no-repeat !important;
+  cursor: pointer;
+}
+
+input[type="checkbox"]:not(.sr-only):checked {
+  border-color: #d97706 !important;
+  background-color: #d97706 !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") !important;
+}
+
+input[type="checkbox"]:not(.sr-only):focus-visible {
+  outline: 2px solid #d97706;
+  outline-offset: 2px;
+}
+
+/* On short screens the middle of a dialog scrolls, so its buttons can always be reached. */
+.admin-confirm-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+}
+
+.admin-confirm-dialog .admin-confirm-header,
+.admin-confirm-dialog .admin-confirm-actions {
+  flex-shrink: 0;
+}
+
+.admin-confirm-dialog .admin-confirm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* The page footer's three-column layout is not meant for the buttons of a form. */
+.admin-modal footer {
+  display: flex !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+}
+
+.admin-modal footer button {
+  width: auto !important;
+  flex: 0 1 auto;
+}

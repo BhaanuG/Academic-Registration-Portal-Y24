@@ -17,6 +17,7 @@ import {
   Filter,
 } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import Select from "../../components/common/Select";
 
 const PAGE_SIZE = 25;
 
@@ -160,7 +161,7 @@ export default function StudentsPage({
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={clusterFilter}
             onChange={(e) => setClusterFilter(e.target.value)}
             className="admin-filter-select"
@@ -168,11 +169,11 @@ export default function StudentsPage({
             <option value="all">All Clusters</option>
             <option value="Cluster 1">Cluster 1 (S1–S50)</option>
             <option value="Cluster 2">Cluster 2 (S51–S100)</option>
-          </select>
+          </Select>
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={residencyFilter}
             onChange={(e) => setResidencyFilter(e.target.value)}
             className="admin-filter-select"
@@ -180,7 +181,7 @@ export default function StudentsPage({
             <option value="all">All Residencies</option>
             <option value="Hosteler">Hosteler</option>
             <option value="Day Scholar">Day Scholar</option>
-          </select>
+          </Select>
         </div>
 
         <div className="admin-filter-meta">

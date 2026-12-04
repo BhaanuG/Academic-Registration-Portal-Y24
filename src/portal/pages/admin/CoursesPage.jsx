@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import Select from "../../components/common/Select";
 
 export default function CoursesPage({
   records,
@@ -157,7 +158,7 @@ export default function CoursesPage({
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={bucketFilter}
             onChange={(e) => setBucketFilter(e.target.value)}
             className="admin-filter-select"
@@ -168,11 +169,11 @@ export default function CoursesPage({
                 Bucket {b}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={creditsFilter}
             onChange={(e) => setCreditsFilter(e.target.value)}
             className="admin-filter-select"
@@ -183,7 +184,7 @@ export default function CoursesPage({
                 {cr} Credits
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="admin-filter-meta">

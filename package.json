@@ -9,6 +9,7 @@
     "start": "next start",
     "format": "oxfmt",
     "test": "node --test tests/e2e.test.mjs",
+    "count": "node scripts/count-code.mjs",
     "migrate": "node --env-file=.env scripts/migrate-to-atlas.mjs"
   },
   "dependencies": {

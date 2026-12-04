@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { Save, X } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import Select from "../../components/common/Select";
 
 // Records are keyed by this field, so it is fixed once created.
 const idFieldByPage = { Students: "username", Faculty: "employeeId", Buckets: "code", Courses: "courseCode", Admins: "username" };
@@ -58,7 +59,7 @@ export default function RecordModal({
                 </span>
 
                 {type === "select" || type === "bucket" ? (
-                  <select
+                  <Select
                     required={required}
                     disabled={readOnly}
                     value={form[key] || ""}
@@ -73,7 +74,7 @@ export default function RecordModal({
                         {text}
                       </option>
                     ))}
-                  </select>
+                  </Select>
                 ) : type === "multiselect" ? (
                   <div className="admin-check-row">
                     {options.map((option) => (

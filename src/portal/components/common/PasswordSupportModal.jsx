@@ -40,7 +40,7 @@ export default function PasswordSupportModal({ onClose }) {
           </div>
 
           {/* Body */}
-          <div className="p-6">
+          <div className="max-h-[calc(100dvh-110px)] overflow-y-auto p-4 sm:p-6">
             <div className="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
               <p className="text-[11px] font-bold uppercase tracking-wider text-slate-800">
                 AUTHENTICATION STEPS

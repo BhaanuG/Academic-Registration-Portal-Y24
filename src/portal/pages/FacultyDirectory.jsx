@@ -8,6 +8,7 @@ import {
   exportMyFacultyDirectoryPdf,
   exportEntireFacultyDirectoryPdf,
 } from "../services/facultyDirectoryPdfService";
+import Select from "../components/common/Select";
 
 export default function FacultyDirectory({ studentId, cluster, selections = {} }) {
   const [query, setQuery] = useState("");
@@ -155,7 +156,7 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={courseCode}
             onChange={(e) => setCourseCode(e.target.value)}
             className="admin-filter-select"
@@ -166,11 +167,11 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
                 {item.code} · {item.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={component}
             onChange={(e) => setComponent(e.target.value)}
             className="admin-filter-select"
@@ -181,18 +182,18 @@ export default function FacultyDirectory({ studentId, cluster, selections = {} }
                 {key} — {name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={facultyOrder}
             onChange={(e) => setFacultyOrder(e.target.value)}
             className="admin-filter-select"
           >
             <option value="asc">Name · A → Z</option>
             <option value="desc">Name · Z → A</option>
-          </select>
+          </Select>
         </div>
 
         <div className="admin-filter-meta">

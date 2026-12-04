@@ -6,11 +6,13 @@ import { CheckCircle2, Download, Layers, ShieldCheck, AlertCircle } from "lucide
 
 export default function MyPreference({ selections, prefs, cluster }) {
   const tableRef = useRef(null);
+  const logoRef = useRef(null);
   const [downloadState, setDownloadState] = useState("idle");
 
   const downloadTable = async () => {
     if (!tableRef.current || downloadState === "working") return;
     setDownloadState("working");
+    logoRef.current.style.setProperty("display", "flex", "important");
     try {
       const dataUrl = await toPng(tableRef.current, {
         backgroundColor: "#FFFFFF",
@@ -26,6 +28,8 @@ export default function MyPreference({ selections, prefs, cluster }) {
       setDownloadState("idle");
     } catch {
       setDownloadState("error");
+    } finally {
+      logoRef.current?.style.setProperty("display", "none", "important");
     }
   };
 
@@ -142,7 +146,8 @@ export default function MyPreference({ selections, prefs, cluster }) {
 
       <div className="my-preferences-container">
         <div className="my-preferences-table-wrap" ref={tableRef}>
-          <div className="summary-print-header">
+          {/* Only in the downloaded picture, not on the page. */}
+          <div className="summary-print-header" ref={logoRef} style={{ display: "none" }}>
             <img src="/assets/cse2-logo.png" width="1200" height="231" alt="KL University, CSE-2" style={{ width: 230, height: "auto" }} />
           </div>
           <table className="summary-table">

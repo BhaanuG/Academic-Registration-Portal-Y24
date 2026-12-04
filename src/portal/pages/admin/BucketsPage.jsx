@@ -15,6 +15,7 @@ import {
   EyeOff,
 } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import Select from "../../components/common/Select";
 
 export default function BucketsPage({
   courses,
@@ -143,7 +144,7 @@ export default function BucketsPage({
         </div>
 
         <div className="admin-select-filter">
-          <select
+          <Select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             className="admin-filter-select"
@@ -151,7 +152,7 @@ export default function BucketsPage({
             <option value="all">All Statuses</option>
             <option value="active">Active in Registration</option>
             <option value="inactive">Hidden / Inactive</option>
-          </select>
+          </Select>
         </div>
 
         <div className="admin-filter-meta">

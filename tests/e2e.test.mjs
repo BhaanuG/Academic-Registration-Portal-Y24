@@ -272,19 +272,44 @@ test('admin changes persist and reach students', async () => {
   assert.ok(!(await list('registrations')).some((r) => r._id === '2400000009'))
 })
 
-test('admins see a password only while it is the mobile number', async () => {
+test('admins can see a student password; the database and everyone else cannot', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
   const id = '2400000060'
+  const look = async (api = admin) => (await api('GET', `students?id=${id}`)).password
+  const stored = () => db.collection('students').findOne({ _id: id })
   await admin('POST', 'students', { username: id, name: 'Look Up', dateOfBirth: '2006-01-01', cluster: 'Cluster 1', mobileNumber: '+91 90000 66666' })
-  assert.equal((await admin('GET', `students?id=${id}`)).password, '9000066666')
+  assert.equal(await look(), '9000066666')
   const student = client()
   const opened = await student('POST', 'auth', { username: id, password: '9000066666' })
   assert.deepEqual([opened.student.username, opened.buckets.length > 0, opened.registration.selections], [id, true, {}]) // one request opens the portal
+
+  assert.equal((await student('PUT', 'auth', { currentPassword: '9000066666', newPassword: 'Secret-77é' })).status, 200)
+  assert.equal(await look(), 'Secret-77é')
+  const first = await stored()
+  assert.ok(first.passwordCipher && !JSON.stringify(first).includes('Secret-77'))
+  // Nobody else gets it, and the encrypted copy never leaves the server.
+  assert.equal((await client()('GET', `students?id=${id}`)).status, 401)
   assert.equal((await student('GET', `students?id=${id}`)).status, 403)
-  assert.equal((await student('PUT', 'auth', { currentPassword: '9000066666', newPassword: 'Secret-77' })).status, 200)
-  assert.equal((await admin('GET', `students?id=${id}`)).password, null)
+  for (const answer of [await student('GET', 'auth'), await admin('GET', 'students')]) assert.ok(!/passwordCipher|passwordHash|Secret-77/.test(JSON.stringify(answer)))
+  assert.ok(!('passwordCipher' in (await student('POST', 'auth', { username: id, password: 'Secret-77é' })).student))
+
+  // It follows the password, and a copy from another time or student does not open.
+  assert.equal((await student('PUT', 'auth', { currentPassword: 'Secret-77é', newPassword: 'Other-88x' })).status, 200)
+  assert.equal(await look(), 'Other-88x')
+  const second = await stored()
+  await db.collection('students').updateOne({ _id: id }, { $set: { passwordCipher: first.passwordCipher } })
+  assert.equal(await look(), null)
+  await db.collection('students').updateOne({ _id: id }, { $set: { passwordCipher: second.passwordCipher } })
+  assert.equal(await look(), 'Other-88x')
+  // A password chosen before this existed cannot be shown until it is reset.
+  await db.collection('students').updateOne({ _id: id }, { $unset: { passwordCipher: '' } })
+  assert.equal(await look(), null)
   assert.equal((await admin('PATCH', 'auth', { studentId: id })).firstPassword, '9000066666')
-  assert.equal((await admin('GET', `students?id=${id}`)).password, '9000066666')
+  assert.equal((await stored()).passwordCipher, null)
+  assert.equal(await look(), '9000066666')
+
+  const views = await db.collection('password_views').find({ studentId: id }).toArray()
+  assert.ok(views.length >= 7 && views.every((v) => v.adminId === ADMIN && v.at))
   assert.equal((await admin('GET', 'students?id=2400000999')).status, 404)
   await admin('DELETE', `students?id=${id}`)
 })

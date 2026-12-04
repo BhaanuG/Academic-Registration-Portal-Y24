@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useCallback, useState, useEffect } from "react";
 import {
   KeyRound,
   RefreshCw,
@@ -25,6 +25,7 @@ export default function AdminResetPasswordPage({ students }) {
   const [message, setMessage] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
+  const closeLogin = useCallback(() => setShowLogin(false), []);
   useAutoClear(message, () => setMessage(null));
   // Perform search / lookup when identifier changes
   useEffect(() => {
@@ -222,19 +223,13 @@ export default function AdminResetPasswordPage({ students }) {
       </div>
 
       {/* Kept below the fold on purpose: it shows a student's password. */}
-      <div className="mt-[90vh] flex flex-col items-center gap-2 pb-6">
-        <button type="button" className="secondary-btn" disabled={!matchedAccount} onClick={() => setShowLogin(true)}>
+      <div className="mt-[90vh] flex justify-center pb-6">
+        <button type="button" className="secondary-btn" onClick={() => setShowLogin(true)}>
           <KeyRound size={16} />
           <span>Login with Student ID</span>
         </button>
-        {!matchedAccount && <span className="admin-field-helper">Enter a Student ID at the top of this page first.</span>}
       </div>
-      {showLogin && matchedAccount && (
-        <StudentLoginDialog
-          student={students.find((s) => s.username === matchedAccount.identifier)}
-          onClose={() => setShowLogin(false)}
-        />
-      )}
+      {showLogin && <StudentLoginDialog students={students} onClose={closeLogin} />}
 
       {/* Confirmation Modal */}
       {showConfirmModal && matchedAccount && (

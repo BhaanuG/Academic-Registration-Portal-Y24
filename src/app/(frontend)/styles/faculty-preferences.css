@@ -60,7 +60,7 @@
 .pref-native-select {
   width: 100%;
   height: 42px;
-  padding: 0 2.25rem 0 0.75rem;
+  padding: 0 0.75rem;
   background: var(--surface-card);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
@@ -75,13 +75,6 @@
   border-color: var(--brand-blue);
   box-shadow: var(--shadow-glow);
   outline: none;
-}
-
-.pref-select-arrow {
-  position: absolute;
-  right: 10px;
-  pointer-events: none;
-  color: var(--text-muted);
 }
 
 .pref-meta-row {
@@ -607,7 +600,7 @@
   border-bottom: none;
 }
 
-.subcomponent-table select {
+.subcomponent-table .portal-select-button {
   width: 100%;
   height: 32px;
   border: 1px solid var(--border-strong);

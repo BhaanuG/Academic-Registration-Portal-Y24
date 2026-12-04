@@ -30,16 +30,52 @@ export async function issueFirstPassword(mobileNumber) {
   const password = digits.length === 10 ? digits : randomPassword()
   return {
     password,
-    fields: { passwordHash: await hashPassword(password) },
+    fields: { passwordHash: await hashPassword(password), passwordCipher: null },
   }
 }
 
 const lastTenDigits = (mobileNumber) => String(mobileNumber || '').replace(/\D/g, '').slice(-10)
 
-/** The student's password if it is still their mobile number. One they chose cannot be read back: null. */
+/** The student's password if it is still their mobile number, else null. */
 export async function currentNumberPassword(student) {
   const number = lastTenDigits(student.mobileNumber)
   return number.length === 10 && student.passwordHash && (await verifyPassword(number, student.passwordHash)) ? number : null
+}
+
+// Sign-in only ever uses the hash. The department also wants admins to be able to tell a student the
+// password they chose, so that one is kept encrypted too (AES-256-GCM). The key comes from
+// SESSION_SECRET, which is not in the database: a copy of the database alone reveals nothing.
+// Changing SESSION_SECRET makes these unreadable; signing in keeps working.
+function cipherKey() {
+  const secret = process.env.SESSION_SECRET || ''
+  if (secret.length < 32) throw new Error('SESSION_SECRET must be set to at least 32 characters')
+  return Buffer.from(crypto.hkdfSync('sha256', secret, 'klef-portal', 'student-password-view', 32))
+}
+// Ties the encrypted copy to one student and one hash, so it cannot be moved or outlive a change.
+const boundTo = (id, passwordHash) => Buffer.from(`${id}|${passwordHash}`)
+
+/** The fields that store a password a student chose. */
+export async function chosenPasswordFields(studentId, password) {
+  const passwordHash = await hashPassword(password)
+  const iv = crypto.randomBytes(12)
+  const cipher = crypto.createCipheriv('aes-256-gcm', cipherKey(), iv).setAAD(boundTo(studentId, passwordHash))
+  const data = Buffer.concat([cipher.update(password, 'utf8'), cipher.final()])
+  return { passwordHash, passwordCipher: [iv, cipher.getAuthTag(), data].map((b) => b.toString('base64')).join('.') }
+}
+
+/** For admins: the password this student signs in with, or null if it cannot be shown. */
+export async function readStudentPassword(student) {
+  if (student.passwordCipher) {
+    try {
+      const [iv, tag, data] = student.passwordCipher.split('.').map((part) => Buffer.from(part, 'base64'))
+      const decipher = crypto.createDecipheriv('aes-256-gcm', cipherKey(), iv, { authTagLength: 16 })
+      decipher.setAAD(boundTo(student._id, student.passwordHash)).setAuthTag(tag)
+      return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8')
+    } catch {
+      return null // altered, or SESSION_SECRET has changed
+    }
+  }
+  return currentNumberPassword(student)
 }
 
 /**

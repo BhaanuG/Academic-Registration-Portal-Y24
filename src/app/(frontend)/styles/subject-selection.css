@@ -389,14 +389,16 @@
   align-items: center;
 }
 
-.subject-selection-page .bucket-header-meta {
+.subject-selection-page .bucket-header-meta,
+.preference-subject-head .bucket-header-meta {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 8px;
 }
 
-.subject-selection-page .bucket-code-pill {
+.subject-selection-page .bucket-code-pill,
+.preference-subject-head .bucket-code-pill {
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
@@ -407,7 +409,8 @@
   border-radius: 4px;
 }
 
-.subject-selection-page .bucket-type-tag {
+.subject-selection-page .bucket-type-tag,
+.preference-subject-head .bucket-type-tag {
   font-size: 11px;
   font-weight: 600;
   color: #475569;
