@@ -10,6 +10,7 @@ export function AuthProvider({ children }) {
   const [studentId, setStudentId] = useState(getAuthenticatedStudent);
   const [showGuidelines, setShowGuidelines] = useState(false);
   const [dataReady, setDataReady] = useState(false);
+  const [authChecked, setAuthChecked] = useState(() => Boolean(getAuthenticatedStudent()));
 
   useEffect(() => {
     if (studentId) return;
@@ -24,7 +25,7 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {})
       .finally(() => {
-        if (active) setDataReady(true);
+        if (active) setAuthChecked(true);
       });
     return () => {
       active = false;
@@ -69,7 +70,7 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {})
       .finally(() => {
-        if (active) setDataReady(true);
+        if (active) setAuthChecked(true);
       });
     return () => {
       active = false;
@@ -100,7 +101,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider value={value}>
-      {studentId && !dataReady ? (
+      {(!authChecked || (studentId && !dataReady)) ? (
         <div className="min-h-dvh flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
           Loading portal data...
         </div>
