@@ -104,7 +104,7 @@ export function AuthProvider({ children }) {
       {(!authChecked || (studentId && !dataReady)) ? (
         <div className="min-h-dvh flex flex-col items-center justify-center bg-slate-50 gap-2">
           <div className="text-xl font-black tracking-[0.22em] text-slate-900">K L E F</div>
-          <div className="text-sm text-slate-500">Preparing your academic workspace...</div>
+          <div className="text-sm font-serif text-slate-500">Preparing Your Academic Workspace...</div>
         </div>
       ) : (
         children
