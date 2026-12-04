@@ -1,3 +1,5 @@
+export const HOME = "/3-2/GBS.php";
+
 export const pageSegments = {
   overview: "Academic-Overview.php",
   cluster: "Cluster-Selection.php",

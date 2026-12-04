@@ -24,6 +24,7 @@ import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
 import { useAuth } from "../hooks/useAuth";
+import { HOME } from "../utils/routes";
 import { request } from "../services/request";
 import {
   adminNavigation,
@@ -216,7 +217,7 @@ export default function Admin() {
     }
   };
 
-  if (!isAdmin) return <Navigate to="/KLEF/3-2/GBS.php" replace />;
+  if (!isAdmin) return <Navigate to={HOME} replace />;
 
   return (
     <div className="app-shell page-shell-admin">

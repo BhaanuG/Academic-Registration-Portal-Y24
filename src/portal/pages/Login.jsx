@@ -7,7 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import { request } from "../services/request";
 import { findStudentById } from "../services/studentData";
 import { getRegistration } from "../services/registrationService";
-import { portalPath } from "../utils/routes";
+import { HOME, portalPath } from "../utils/routes";
 import { isValidStudentId } from "../utils/validation";
 import PasswordSupportModal from "../components/common/PasswordSupportModal";
 
@@ -125,7 +125,7 @@ export default function Login() {
           </div>
         </section>
       </main>
-      <PortalFooter returnTo="/" />
+      <PortalFooter returnTo={HOME} />
       {showPasswordSupport && (
         <PasswordSupportModal onClose={() => setShowPasswordSupport(false)} />
       )}

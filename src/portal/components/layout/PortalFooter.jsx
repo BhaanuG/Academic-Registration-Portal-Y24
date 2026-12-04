@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
+import { HOME } from "../../utils/routes";
 import OverlayPortal from "../common/OverlayPortal";
 
 export default function PortalFooter({ returnTo }) {
@@ -15,7 +16,7 @@ export default function PortalFooter({ returnTo }) {
     if (isLoggedIn) {
       setShowLogoutConfirm(true);
     } else {
-      navigate("/KLEF/3-2/GBS.php");
+      navigate(HOME);
     }
   };
 
@@ -37,7 +38,7 @@ export default function PortalFooter({ returnTo }) {
         </a>
         <Link
           to="/KLEF/3-2/Developer/G-Bhaanu-Sai.php"
-          state={{ from: returnTo || "/KLEF/3-2/GBS.php" }}
+          state={{ from: returnTo || HOME }}
           className="footer-developer-highlight"
           title="View Developer Profile"
         >

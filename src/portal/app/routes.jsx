@@ -14,7 +14,7 @@ import SubjectSelection from "../pages/SubjectSelection";
 import Admin from "../pages/Admin";
 import { getRegistration, getSaveError, subscribeToSaveError, updateRegistration } from "../services/registrationService";
 import { findStudentById } from "../services/studentData";
-import { portalPath, segmentPages, toTitleCase } from "../utils/routes";
+import { HOME, portalPath, segmentPages, toTitleCase } from "../utils/routes";
 import RegistrationGuidelinesModal from "../components/common/RegistrationGuidelinesModal";
 
 function PortalRoute() {
@@ -83,7 +83,7 @@ function PortalRoute() {
     return <MyProfile studentId={studentId} />;
   }, [cluster, page, preferences, selections, studentId]);
 
-  if (authenticatedStudent !== studentId) return <Navigate to="/KLEF/3-2/GBS.php" replace />;
+  if (authenticatedStudent !== studentId) return <Navigate to={HOME} replace />;
 
   return (
     <>
@@ -127,11 +127,12 @@ export function PortalRoutes() {
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/KLEF/3-2/GBS.php" element={<Login />} />
+        <Route path={HOME} element={<Login />} />
         <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai.php" element={<Developer />} />
         <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
         <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
-        <Route path="*" element={<Navigate to="/KLEF/3-2/GBS.php" replace />} />
+        {/* Includes "/" and the old home page address, /KLEF/3-2/GBS.php. */}
+        <Route path="*" element={<Navigate to={HOME} replace />} />
       </Routes>
     </>
   );

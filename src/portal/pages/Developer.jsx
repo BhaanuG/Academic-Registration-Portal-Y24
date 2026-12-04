@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { ArrowDown, ArrowLeft, BriefcaseBusiness, Code2, ExternalLink, Github, Linkedin, Mail, Sparkles, Trophy } from "lucide-react";
 import { Link, useLocation } from "react-router";
 import PortalFooter from "../components/layout/PortalFooter";
+import { HOME } from "../utils/routes";
 import { useAuth } from "../hooks/useAuth";
 import { getRegistration } from "../services/registrationService";
 
@@ -18,7 +19,7 @@ const links = [
 export default function Developer() {
   const location = useLocation();
   const { studentId } = useAuth();
-  const returnTo = location.state?.from || (studentId ? getRegistration(studentId).lastRoute : "/KLEF/3-2/GBS.php") || "/KLEF/3-2/GBS.php";
+  const returnTo = location.state?.from || (studentId ? getRegistration(studentId).lastRoute : HOME) || HOME;
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
