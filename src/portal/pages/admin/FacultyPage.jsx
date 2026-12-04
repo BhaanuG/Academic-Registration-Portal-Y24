@@ -211,7 +211,7 @@ export default function FacultyPage({
               <th
                 onClick={() => toggleSort("facultyName")}
                 className="sortable-th"
-                style={{ width: "26%" }}
+                style={{ width: "42%" }}
               >
                 <div className="th-content">
                   <span>Faculty Name &amp; EMP ID</span>
@@ -221,26 +221,14 @@ export default function FacultyPage({
               <th
                 onClick={() => toggleSort("courseCode")}
                 className="sortable-th"
-                style={{ width: "28%" }}
+                style={{ width: "44%" }}
               >
                 <div className="th-content">
                   <span>Assigned Course &amp; Department</span>
                   <ArrowUpDown size={13} className={sortBy === "courseCode" ? "text-blue-600" : "text-slate-400"} />
                 </div>
               </th>
-              <th style={{ width: "10%" }}>Section</th>
-              <th style={{ width: "14%" }}>Components</th>
-              <th
-                onClick={() => toggleSort("updatedAt")}
-                className="sortable-th"
-                style={{ width: "12%" }}
-              >
-                <div className="th-content">
-                  <span>Updated</span>
-                  <ArrowUpDown size={13} className={sortBy === "updatedAt" ? "text-blue-600" : "text-slate-400"} />
-                </div>
-              </th>
-              <th style={{ width: "10%", textAlign: "right" }}>Actions</th>
+              <th style={{ width: "14%", textAlign: "right" }}>Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -271,25 +259,6 @@ export default function FacultyPage({
                     <div className="counselor-cell-info">
                       <strong>{record.courseCode} · {record.courseName}</strong>
                     </div>
-                  </td>
-                  <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
-                    <span className="badge-cluster bg-slate-100 text-slate-800 border border-slate-200">
-                      {record.section || "—"}
-                    </span>
-                  </td>
-                  <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
-                    <div className="cluster-tag-group">
-                      {compList.map((c) => (
-                        <span key={c} className="badge-component-tag">
-                          {c}
-                        </span>
-                      ))}
-                    </div>
-                  </td>
-                  <td onClick={() => setSelectedFaculty(record)} className="clickable-cell">
-                    <span className="text-slate-500 text-xs">
-                      {record.updatedAt ? new Date(record.updatedAt).toLocaleDateString("en-GB") : "—"}
-                    </span>
                   </td>
                   <td className="text-right">
                     <div className="admin-actions-cell">
