@@ -136,14 +136,14 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Total | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| All text files | 125 | 28,427 | 79,181 | 857,947 |
-| Without the generated `package-lock.json` | 124 | 25,182 | 73,457 | 747,499 |
+| All text files | 125 | 28,427 | 79,162 | 857,807 |
+| Without the generated `package-lock.json` | 124 | 25,182 | 73,438 | 747,359 |
 
 ### By area
 
 | Area | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| Pages and components (`src/portal`) | 50 | 8,125 | 24,913 | 313,024 |
+| Pages and components (`src/portal`) | 50 | 8,125 | 24,894 | 312,884 |
 | Styles (`src/app/**/*.css`) | 18 | 13,461 | 27,214 | 269,205 |
 | API and page shell (`src/app`) | 8 | 617 | 3,301 | 27,259 |
 | Server library (`src/lib`) | 8 | 594 | 2,773 | 22,920 |
@@ -157,7 +157,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Type | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| `.jsx` | 42 | 7,457 | 21,474 | 286,005 |
+| `.jsx` | 42 | 7,457 | 21,455 | 285,865 |
 | `.js` | 25 | 1,888 | 9,541 | 77,423 |
 | `.css` | 18 | 13,461 | 27,214 | 269,205 |
 | `.md` | 12 | 1,213 | 9,198 | 59,351 |
@@ -268,7 +268,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `src/portal/pages/Developer.jsx` | 155 | 1,252 | 10,929 |
 | `src/portal/pages/FacultyDirectory.jsx` | 427 | 1,174 | 16,136 |
 | `src/portal/pages/FacultyPreferences.jsx` | 734 | 1,892 | 31,235 |
-| `src/portal/pages/Login.jsx` | 136 | 412 | 5,120 |
+| `src/portal/pages/Login.jsx` | 136 | 393 | 4,980 |
 | `src/portal/pages/MyPreferences.jsx` | 224 | 655 | 8,571 |
 | `src/portal/pages/MyProfile.jsx` | 273 | 809 | 11,110 |
 | `src/portal/pages/SubjectSelection.jsx` | 429 | 1,071 | 16,355 |
