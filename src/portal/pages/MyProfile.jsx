@@ -1,7 +1,6 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
-import DatePicker from "../components/common/DatePicker";
 import { passwordsMatch } from "../utils/validation";
 import { findStudentById } from "../services/studentData";
 import { request } from "../services/request";
@@ -43,8 +42,6 @@ export default function Profile({ studentId }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const [isCustomized, setIsCustomized] = useState(Boolean(student.hasPassword));
-
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     setIsUpdating(true);
@@ -67,8 +64,6 @@ export default function Profile({ studentId }) {
       }
 
       await request("auth", { method: "PUT", body: { currentPassword, newPassword } });
-      student.hasPassword = true;
-      setIsCustomized(true);
 
       setCurrentPassword("");
       setNewPassword("");
@@ -219,26 +214,13 @@ export default function Profile({ studentId }) {
               {/* Current Password Field */}
               <div className="field-block">
                 <span className="field-label">Current Password</span>
-                {isCustomized ? (
-                  <PasswordInput
-                    value={currentPassword}
-                    onChange={(event) => setCurrentPassword(event.target.value)}
-                    autoComplete="current-password"
-                    placeholder="Enter your current password"
-                    required
-                  />
-                ) : (
-                  <DatePicker
-                    value={currentPassword}
-                    onChange={(val) => setCurrentPassword(val)}
-                    label="Current Password"
-                  />
-                )}
-                <small className="field-help-text">
-                  {isCustomized
-                    ? "Enter your existing password"
-                    : "Select your registered date of birth"}
-                </small>
+                <PasswordInput
+                  value={currentPassword}
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  autoComplete="current-password"
+                  placeholder="Enter your current password"
+                  required
+                />
               </div>
 
               {/* New Password Field */}

@@ -1,5 +1,6 @@
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
+import { issueOneTimePassword } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
@@ -54,11 +55,14 @@ export const POST = handler(async (request, { params }) => {
   const resource = await adminResource(params)
   const db = await getDb()
   const record = await readRecord(request, db, resource)
+  let oneTimePassword
   if (resource === 'students') {
     if (await db.collection('admins').findOne({ _id: record._id })) {
       throw new HttpError(409, `${record._id} already exists.`)
     }
-    Object.assign(record, { department: 'CSE-2', year: '3rd Year' })
+    const issued = await issueOneTimePassword()
+    oneTimePassword = issued.password
+    Object.assign(record, issued.fields, { department: 'CSE-2', year: '3rd Year' })
   }
   if (resource === 'courses') record.sortOrder = 1000 // after the migrated courses
   try {
@@ -67,7 +71,7 @@ export const POST = handler(async (request, { params }) => {
     if (err.code === 11000) throw new HttpError(409, `${record._id} already exists.`)
     throw err
   }
-  return { doc: (await rows(db, resource, [record]))[0] }
+  return { doc: (await rows(db, resource, [record]))[0], oneTimePassword }
 })
 
 export const PUT = handler(async (request, { params }) => {
@@ -106,12 +110,53 @@ async function saveRegistration(request) {
   if (body?.studentId !== account._id) {
     throw new HttpError(403, 'You are signed in as a different student. Please sign in again.')
   }
+  // Types are checked because these values go into the query below.
+  const { writer, seq, base } = body
+  const isWriter = (v) => typeof v === 'string' && v.length > 0 && v.length <= 64
+  const isVersion = (v) => isWriter(v?.writer) && Number.isSafeInteger(v.seq)
+  const neverSaved = base?.writer === null && base.seq === null
+  if (!isVersion({ writer, seq }) || !(neverSaved || isVersion(base))) {
+    throw new HttpError(400, 'Please reload the page and try again.')
+  }
+
   const db = await getDb()
-  const registration = cleanRegistration(body, await loadCatalogue(db))
+  const registrations = db.collection('registrations')
+  const [catalogue, saved] = await Promise.all([
+    loadCatalogue(db, { withHidden: true }),
+    registrations.findOne({ _id: account._id }),
+  ])
+  const registration = cleanRegistration(body, catalogue, saved || {})
   const route = typeof body.lastRoute === 'string' ? body.lastRoute.slice(0, 300) : ''
   registration.lastRoute = route.startsWith(`/KLEF/3-2/${account._id}/`) ? route : null
-  await db
-    .collection('registrations')
-    .updateOne({ _id: account._id }, { $set: { ...registration, updatedAt: new Date() } }, { upsert: true })
-  return { registration }
+
+  // Moving between pages saves only the route. It must not create a new version, or a page
+  // opened a moment earlier would look out of date.
+  const { lastRoute, ...choices } = registration
+  const savedChoices = { selections: saved?.selections || {}, preferences: saved?.preferences || {} }
+  if (JSON.stringify(choices) === JSON.stringify(savedChoices)) {
+    await registrations.updateOne({ _id: account._id }, { $set: { lastRoute }, $setOnInsert: choices }, { upsert: true })
+    return { registration }
+  }
+
+  // Replace only the version this page loaded, or an earlier save by this same page.
+  // Otherwise the upsert collides with the existing _id, which means another tab or
+  // device saved in between. The retry covers two first saves racing each other.
+  for (const lastTry of [false, true]) {
+    try {
+      await registrations.updateOne(
+        {
+          _id: account._id,
+          $or: [{ writer: base.writer, seq: base.seq }, { writer, seq: { $lte: seq } }],
+        },
+        { $set: { ...registration, writer, seq, updatedAt: new Date() } },
+        { upsert: true },
+      )
+      return { registration }
+    } catch (err) {
+      if (err.code !== 11000) throw err
+      if (lastTry) {
+        throw new HttpError(409, 'Your registration was changed in another tab or device. Reload this page to continue from there.')
+      }
+    }
+  }
 }

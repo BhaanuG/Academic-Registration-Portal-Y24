@@ -3,11 +3,18 @@
 //   node --env-file=.env scripts/migrate-to-atlas.mjs            dry run, writes nothing
 //   node --env-file=.env scripts/migrate-to-atlas.mjs --write
 //
-// Only inserts what is missing, so it is safe to re-run and never overwrites
-// anything already changed in Atlas. The old database is only read.
+// Never overwrites anything in Atlas, and only reads the old database. Refuses to run
+// twice, because that would bring back records deleted since; if a run was interrupted
+// halfway, finish it with --write --resume.
+//
+// Old passwords are NOT copied: anyone could have set or known them. Every new account
+// gets a random one-time password, written to one-time-passwords-<time>.csv (readable only
+// by you, ignored by git). Send each person their own, then delete the file.
+// An admin who later loses their password: see reset-admin.mjs.
+import { writeFileSync } from 'node:fs'
 import { createClient } from '@libsql/client'
 import { MongoClient } from 'mongodb'
-import { hashLegacySha256, sha256 } from '../src/lib/passwords.js'
+import { issueOneTimePassword } from '../src/lib/passwords.js'
 import { cleanRegistration, toCatalogue } from '../src/lib/records.js'
 
 const write = process.argv.includes('--write')
@@ -22,20 +29,9 @@ const kv = Object.fromEntries(kvRows.map((r) => [r.key, json(r.value)]))
 const dobOverrides = Object.fromEntries(dobRows.map((r) => [r.student_id, r.date_of_birth]))
 const residency = { Dayscholar: 'Day Scholar', Hostler: 'Hosteler' } // the values the admin filter uses
 
-// Same precedence the old login used: DOB reset, then custom password, then stored hash.
-async function studentPassword(s, dateOfBirth) {
-  if (dobOverrides[s.username]) return {}
-  const plain = kv[`klef-admin-cred-${s.username}`]
-  const custom = kv['klef-student-passwords']?.[s.username] || (plain && sha256(plain))
-  if (custom) return { passwordHash: await hashLegacySha256(custom) }
-  if (!s.password_hash || s.password_hash === sha256(dateOfBirth)) return {}
-  return { passwordHash: await hashLegacySha256(s.password_hash) }
-}
-
 const out = { students: [], faculty: [], buckets: [], courses: [], admins: [], registrations: [] }
 
 for (const s of students) {
-  const dateOfBirth = dobOverrides[s.username] || s.date_of_birth
   out.students.push({
     _id: s.username,
     name: s.name,
@@ -45,14 +41,13 @@ for (const s of students) {
     batch: s.batch,
     year: s.year,
     gender: s.gender,
-    dateOfBirth,
+    dateOfBirth: dobOverrides[s.username] || s.date_of_birth,
     residencyStatus: residency[s.residency_status] || s.residency_status,
     parentName: s.parent_name,
     parentPhoneNumber: s.parent_phone,
     universityEmail: s.university_email,
     mobileNumber: s.mobile_number,
     counselor: json(s.counselor_json, {}),
-    ...(await studentPassword(s, dateOfBirth)),
   })
 }
 
@@ -82,7 +77,7 @@ for (const f of faculty) {
 }
 
 for (const a of admins) {
-  out.admins.push({ _id: a.username, name: 'G. Bhaanu Sai', passwordHash: await hashLegacySha256(a.password_hash) })
+  out.admins.push({ _id: a.username, name: 'G. Bhaanu Sai' })
 }
 
 const catalogue = toCatalogue(out)
@@ -107,6 +102,34 @@ for (const key of Object.keys(kv).filter((k) => /^klef-admin-(students|faculty|b
 const mongo = new MongoClient(process.env.MONGODB_URI, { serverSelectionTimeoutMS: 10000 })
 try {
   const db = mongo.db(process.env.MONGODB_DB || 'academic_registration')
+
+  if (write && !process.argv.includes('--resume') && (await db.collection('students').findOne())) {
+    throw new Error('Atlas already has students, so this has been run before. Use --resume only to finish an interrupted run.')
+  }
+
+  const issued = []
+  for (const name of write ? ['admins', 'students'] : []) {
+    const existing = new Set(await db.collection(name).distinct('_id'))
+    await Promise.all(
+      out[name]
+        .filter((account) => !existing.has(account._id))
+        .map(async (account) => {
+          const { password, fields } = await issueOneTimePassword()
+          Object.assign(account, fields)
+          issued.push([name === 'admins' ? 'admin' : 'student', account._id, account.name, account.universityEmail || '', password])
+        }),
+    )
+  }
+  if (issued.length) {
+    // Before the insert: a password that was stored but never written down is useless.
+    const file = `one-time-passwords-${Date.now()}.csv`
+    const csv = [['role', 'id', 'name', 'email', 'one_time_password'], ...issued.sort()]
+      .map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(','))
+      .join('\n')
+    writeFileSync(file, `${csv}\n`, { mode: 0o600, flag: 'wx' })
+    console.log(`${issued.length} one-time passwords written to ${file}`)
+  }
+
   for (const [name, docs] of Object.entries(out)) {
     let inserted = 0
     if (write && docs.length) {

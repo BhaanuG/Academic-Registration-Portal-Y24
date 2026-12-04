@@ -2,6 +2,7 @@ import { createContext, useCallback, useEffect, useMemo, useState } from "react"
 import { request } from "../services/request";
 import { hydrateStudent } from "../services/studentData";
 import { hydrateAcademicData } from "../services/academicData";
+import SetPassword from "../pages/SetPassword";
 import { flushRegistration, hydrateRegistration } from "../services/registrationService";
 
 export const AuthContext = createContext(null);
@@ -34,6 +35,7 @@ export function AuthProvider({ children }) {
     () => ({
       studentId: user?.username || null,
       user,
+      reload: load,
       showGuidelines,
       dismissGuidelines: () => setShowGuidelines(false),
       async signIn() {
@@ -41,7 +43,7 @@ export function AuthProvider({ children }) {
         await load();
       },
       async signOut() {
-        await flushRegistration();
+        if (!(await flushRegistration()) && !window.confirm("Your latest changes could not be saved. Sign out and lose them?")) return;
         await request("auth", { method: "DELETE" });
         hydrateStudent(null);
         hydrateRegistration(null);
@@ -55,7 +57,7 @@ export function AuthProvider({ children }) {
   return (
     <AuthContext.Provider value={value}>
       {status === "ready" ? (
-        children
+        user?.mustChangePassword ? <SetPassword /> : children
       ) : (
         <div className="min-h-dvh flex flex-col items-center justify-center bg-slate-50 gap-2" role="status">
           <div className="text-xl font-black tracking-[0.22em] text-slate-900">K L E F</div>

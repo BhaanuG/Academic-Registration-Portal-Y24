@@ -32,7 +32,7 @@ export default function Subjects({ selections, setSelections, goTo }) {
   }, [selectedSubjects]);
 
   const complete = useMemo(() => {
-    return Object.keys(selections).length === buckets.length;
+    return buckets.every((b) => selections[b.id]);
   }, [selections]);
 
   const handleResetCourseSelections = () => {

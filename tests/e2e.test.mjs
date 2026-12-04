@@ -6,14 +6,14 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { after, before, test } from 'node:test'
 import { MongoClient } from 'mongodb'
-import { hashLegacySha256, hashPassword, sha256 } from '../src/lib/passwords.js'
+import { hashPassword, issueOneTimePassword } from '../src/lib/passwords.js'
 
 const uri = process.env.MONGODB_URI
 if (!uri) throw new Error('Set MONGODB_URI to a MongoDB server the test may create a temporary database on.')
 const dbName = `portal_e2e_${process.pid}_${Date.now()}`
 const port = 3199
 const base = `http://localhost:${port}/portal-api/`
-const [ADMIN, A, B, C] = ['9000000001', '2400000001', '2400000002', '2400000003']
+const [ADMIN, A, B, C, NO_HASH] = ['9000000001', '2400000001', '2400000002', '2400000003', '2400000004']
 
 const mongo = new MongoClient(uri)
 const db = mongo.db(dbName)
@@ -39,13 +39,26 @@ async function signIn(username, password) {
   return api
 }
 
+let page = 0
+/** Opens the portal in a fresh tab: returns a function that saves the way that tab would. */
+async function openTab(api) {
+  const { user, registration } = await api('GET', 'auth')
+  const writer = `tab-${++page}`
+  let seq = 0
+  return (data, override) =>
+    api('PUT', 'registration', { studentId: user.username, selections: {}, preferences: {}, writer, seq: ++seq, base: registration.version, ...data, ...override })
+}
+
 before(async () => {
-  const student = (_id, dateOfBirth, extra) => ({ _id, name: `Student ${_id}`, dateOfBirth, cluster: 'Cluster 1', counselor: {}, ...extra })
-  await db.collection('admins').insertOne({ _id: ADMIN, name: 'Admin', passwordHash: await hashLegacySha256(sha256('admin-pass')) })
+  const student = async (_id, password) => ({
+    _id, name: `Student ${_id}`, dateOfBirth: '2006-01-02', cluster: 'Cluster 1', counselor: {}, passwordHash: await hashPassword(password),
+  })
+  await db.collection('admins').insertOne({ _id: ADMIN, name: 'Admin', passwordHash: await hashPassword('admin-pass') })
   await db.collection('students').insertMany([
-    student(A, '2006-01-02'),
-    student(B, '2006-03-04'),
-    student(C, '2006-05-06', { passwordHash: await hashPassword('custom-pass') }),
+    await student(A, 'pass-of-a'),
+    await student(B, 'pass-of-b'),
+    await student(C, 'custom-pass'),
+    { ...(await student(NO_HASH, 'x')), passwordHash: undefined },
   ])
   await db.collection('buckets').insertMany([
     { _id: 'C0', short: 'SDC', title: 'Skill', sortOrder: 1, active: true },
@@ -81,21 +94,10 @@ test('anonymous visitors get nothing', async () => {
   assert.equal((await api('PATCH', 'auth', { studentId: A, dateOfBirth: '2000-01-01' })).status, 401)
 })
 
-test('login form learns the credential type without learning who exists', async () => {
-  const api = client()
-  const check = async (id) => {
-    const { role, usesPassword } = await api('GET', `auth?checkId=${id}`)
-    return [role, usesPassword]
-  }
-  assert.deepEqual(await check(ADMIN), ['admin', true])
-  assert.deepEqual(await check(C), ['student', true])
-  assert.deepEqual(await check(A), ['student', false])
-  assert.deepEqual(await check('2499999999'), ['student', false])
-})
-
 test('bad credentials, operator injection and forged cookies are refused', async () => {
   const api = client()
-  assert.equal((await api('POST', 'auth', { username: A, password: '1999-01-01' })).status, 401)
+  assert.equal((await api('POST', 'auth', { username: A, password: '2006-01-02' })).status, 401) // date of birth
+  assert.equal((await api('POST', 'auth', { username: NO_HASH, password: '2006-01-02' })).status, 401)
   assert.equal((await api('POST', 'auth', { username: '2499999999', password: '1999-01-01' })).status, 401)
   assert.equal((await api('POST', 'auth', { username: { $ne: null }, password: { $ne: null } })).status, 400)
   const claims = Buffer.from(JSON.stringify({ role: 'admin', username: ADMIN, iat: Date.now() })).toString('base64url')
@@ -104,10 +106,10 @@ test('bad credentials, operator injection and forged cookies are refused', async
 })
 
 test('concurrent students never overwrite each other', async () => {
-  const [a, b] = await Promise.all([signIn(A, '2006-01-02'), signIn(B, '2006-03-04')])
+  const [a, b] = await Promise.all([signIn(A, 'pass-of-a'), signIn(B, 'pass-of-b')])
   await Promise.all([
-    a('PUT', 'registration', { studentId: A, selections: { C0: 'X1' }, preferences: {} }),
-    b('PUT', 'registration', { studentId: B, selections: { C0: 'X2' }, preferences: {} }),
+    (await openTab(a))({ selections: { C0: 'X1' } }),
+    (await openTab(b))({ selections: { C0: 'X2' } }),
   ])
   const [meA, meB] = await Promise.all([a('GET', 'auth'), b('GET', 'auth')])
   assert.deepEqual([meA.user.username, meA.registration.selections], [A, { C0: 'X1' }])
@@ -116,9 +118,8 @@ test('concurrent students never overwrite each other', async () => {
 })
 
 test('a registration keeps only valid choices', async () => {
-  const a = await signIn(A, '2006-01-02')
-  const { registration } = await a('PUT', 'registration', {
-    studentId: A,
+  const a = await signIn(A, 'pass-of-a')
+  const { registration } = await (await openTab(a))({
     selections: { C0: 'X1', C1: 'X1', ZZ: 'X1' },
     preferences: {
       'X1-L': ['F1', 'F1', 'F2'],
@@ -135,7 +136,46 @@ test('a registration keeps only valid choices', async () => {
     preferences: { 'X1-L': ['F1', '', 'F2'], 'X1-S-L1-R1': 'A' },
     lastRoute: null,
   })
-  assert.deepEqual((await a('GET', 'auth')).registration, registration)
+  const { version, ...stored } = (await a('GET', 'auth')).registration
+  assert.deepEqual(stored, registration)
+})
+
+test('a stale tab cannot overwrite newer choices', async () => {
+  const [phone, laptop] = [await signIn(B, 'pass-of-b'), await signIn(B, 'pass-of-b')]
+  const [savePhone, saveLaptop] = [await openTab(phone), await openTab(laptop)]
+  const stored = async () => (await laptop('GET', 'auth')).registration.selections
+  assert.equal((await saveLaptop({ selections: { C0: 'X1' } })).status, 200)
+  assert.equal((await saveLaptop({ selections: { C0: 'X1', C1: 'Y1' } })).status, 200)
+  assert.equal((await savePhone({ selections: { C0: 'X2' } })).status, 409)
+  // The laptop's own saves arriving late, or twice, never undo its newest one.
+  assert.equal((await saveLaptop({ selections: {} }, { seq: 1 })).status, 409)
+  assert.equal((await saveLaptop({ selections: { C0: 'X1', C1: 'Y1' } }, { seq: 2 })).status, 200)
+  assert.deepEqual(await stored(), { C0: 'X1', C1: 'Y1' })
+  // After a reload the phone can continue.
+  assert.equal((await (await openTab(phone))({ selections: { C0: 'X2' } })).status, 200)
+  assert.deepEqual(await stored(), { C0: 'X2' })
+  // Only moving between pages does not make other open pages out of date.
+  const [tab1, tab2] = [await openTab(phone), await openTab(phone)]
+  assert.equal((await tab1({ selections: { C0: 'X2' }, lastRoute: `/KLEF/3-2/${B}/x/My-Profile.php` })).status, 200)
+  assert.equal((await phone('GET', 'auth')).registration.lastRoute, `/KLEF/3-2/${B}/x/My-Profile.php`)
+  assert.equal((await tab2({ selections: { C0: 'X1' } })).status, 200)
+  // Version fields cannot smuggle in query operators.
+  assert.equal((await savePhone({}, { base: { writer: { $ne: 1 }, seq: 1 } })).status, 400)
+  assert.equal((await savePhone({}, { writer: { $ne: 1 } })).status, 400)
+  assert.equal((await savePhone({}, { base: { writer: null, seq: { $gt: 0 } } })).status, 400)
+})
+
+test('hiding a course keeps existing choices but allows no new ones', async () => {
+  const [a, b] = [await signIn(A, 'pass-of-a'), await signIn(B, 'pass-of-b')]
+  const choice = { selections: { C0: 'X1' }, preferences: { 'X1-L': ['F2', '', ''], 'X1-S-L1-R1': 'C' } }
+  await (await openTab(a))(choice)
+  await (await openTab(b))({ selections: { C0: 'X2' } })
+  const hide = (active) => db.collection('courses').updateOne({ _id: 'X1' }, { $set: { active } })
+  await hide(false)
+  const kept = (await (await openTab(a))({ ...choice, lastRoute: `/KLEF/3-2/${A}/x/My-Profile.php` })).registration
+  assert.deepEqual([kept.selections, kept.preferences], [choice.selections, choice.preferences])
+  assert.deepEqual((await (await openTab(b))(choice)).registration.selections, {})
+  await hide(true)
 })
 
 test('students cannot reach admin data and never receive hashes', async () => {
@@ -145,25 +185,56 @@ test('students cannot reach admin data and never receive hashes', async () => {
   assert.equal((await c('DELETE', `students?id=${A}`)).status, 403)
   assert.equal((await c('PATCH', 'auth', { studentId: A, dateOfBirth: '2000-01-01' })).status, 403)
   const me = await c('GET', 'auth')
-  assert.equal(me.student.hasPassword, true)
+  assert.equal(me.student.username, C)
   assert.ok(!JSON.stringify(me).includes('passwordHash'))
 })
 
-test('password change, then admin reset to date of birth', async () => {
-  const [b, otherDevice] = [await signIn(B, '2006-03-04'), await signIn(B, '2006-03-04')]
-  assert.equal((await b('PUT', 'auth', { currentPassword: 'wrong', newPassword: 'brand-new-pass' })).status, 400)
-  assert.equal((await b('PUT', 'auth', { currentPassword: '2006-03-04', newPassword: 'short' })).status, 400)
-  assert.equal((await b('PUT', 'auth', { currentPassword: '2006-03-04', newPassword: 'brand-new-pass' })).status, 200)
+test('a session is tied to the credential it was opened with', async () => {
+  const c = await signIn(C, 'custom-pass')
+  const { passwordHash } = await db.collection('students').findOne({ _id: C })
+  await db.collection('students').updateOne({ _id: C }, { $set: { passwordHash: await hashPassword('other') } })
+  assert.equal((await c('GET', 'auth')).user, null)
+  await db.collection('students').updateOne({ _id: C }, { $set: { passwordHash } })
+})
+
+test('password change signs out other devices', async () => {
+  const [b, otherDevice] = [await signIn(B, 'pass-of-b'), await signIn(B, 'pass-of-b')]
+  const change = async (currentPassword, newPassword) => (await b('PUT', 'auth', { currentPassword, newPassword })).status
+  assert.equal(await change('wrong', 'brand-new-pass'), 400)
+  assert.equal(await change(undefined, 'brand-new-pass'), 400)
+  assert.equal(await change('pass-of-b', 'short'), 400)
+  assert.equal(await change('pass-of-b', '2007-01-01'), 400)
+  assert.equal(await change('pass-of-b', `${B}aa`), 400)
+  assert.equal(await change('pass-of-b', 'pass-of-b'), 400)
+  assert.equal(await change('pass-of-b', 'brand-new-pass'), 200)
   assert.equal((await b('GET', 'auth')).user.username, B)
   assert.equal((await otherDevice('GET', 'auth')).user, null)
-  assert.equal((await client()('POST', 'auth', { username: B, password: '2006-03-04' })).status, 401)
-  await signIn(B, 'brand-new-pass')
+  assert.equal((await client()('POST', 'auth', { username: B, password: 'pass-of-b' })).status, 401)
+})
 
+test('a one-time password only allows choosing a new one', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
-  assert.equal((await admin('PATCH', 'auth', { studentId: B, dateOfBirth: '2006-02-31' })).status, 400)
-  assert.equal((await admin('PATCH', 'auth', { studentId: B, dateOfBirth: '2006-03-05' })).doc.hasPassword, false)
-  assert.equal((await b('GET', 'auth')).user, null)
-  await signIn(B, '2006-03-05')
+  const before = await signIn(B, 'brand-new-pass')
+  const { oneTimePassword, doc } = await admin('PATCH', 'auth', { studentId: B })
+  assert.match(oneTimePassword, /^[2-9A-HJKMNP-Z]{10}$/)
+  assert.ok(!JSON.stringify(doc).includes('passwordHash'))
+  assert.equal((await before('GET', 'auth')).user, null)
+  assert.equal((await client()('POST', 'auth', { username: B, password: 'brand-new-pass' })).status, 401)
+
+  const b = await signIn(B, oneTimePassword)
+  assert.deepEqual(Object.keys(await b('GET', 'auth')).sort(), ['ok', 'status', 'user'])
+  assert.equal((await b('PUT', 'registration', { studentId: B, selections: {} })).status, 403)
+  assert.equal((await b('PUT', 'auth', { newPassword: oneTimePassword })).status, 400)
+  assert.equal((await b('PUT', 'auth', { newPassword: 'my-own-pass' })).status, 200)
+  assert.equal((await b('GET', 'auth')).student.username, B)
+  assert.equal((await client()('POST', 'auth', { username: B, password: oneTimePassword })).status, 401)
+
+  // The same gate applies to admins.
+  const issued = await issueOneTimePassword()
+  await db.collection('admins').insertOne({ _id: '9000000002', name: 'New admin', ...issued.fields })
+  const pending = await signIn('9000000002', issued.password)
+  assert.equal((await pending('GET', 'students')).status, 403)
+  assert.equal((await pending('PATCH', 'auth', { studentId: A })).status, 403)
 })
 
 test('admin changes persist and reach students', async () => {
@@ -181,7 +252,7 @@ test('admin changes persist and reach students', async () => {
   assert.equal((await admin('POST', 'faculty', { ...lecturer, courseCode: 'NOPE' })).status, 400)
   assert.equal((await admin('POST', 'faculty', lecturer)).doc.courseName, 'Course X1, Renamed')
 
-  const a = await signIn(A, '2006-01-02')
+  const a = await signIn(A, 'pass-of-a')
   const me = await a('GET', 'auth')
   assert.ok(me.buckets[1].subjects.some((s) => s.name === 'Renamed'))
   assert.deepEqual(me.faculty.find((f) => f.id === 'F9').subjects, ['Course X1', 'Renamed'])
@@ -189,9 +260,10 @@ test('admin changes persist and reach students', async () => {
   assert.ok(!(await a('GET', 'auth')).buckets[1].subjects.some((s) => s.code === 'Y2'))
 
   const student = { username: '2400000009', name: 'New Student', dateOfBirth: '2006-09-09', cluster: 'Cluster 2', counselor: { name: 'Dr C' }, passwordHash: 'x' }
-  assert.equal((await admin('POST', 'students', student)).status, 200)
-  const added = await signIn('2400000009', '2006-09-09')
-  assert.equal((await added('PUT', 'registration', { studentId: '2400000009', selections: { C0: 'X2' } })).status, 200)
+  const created = await admin('POST', 'students', student)
+  const added = await signIn('2400000009', created.oneTimePassword)
+  assert.equal((await added('PUT', 'auth', { newPassword: 'added-pass' })).status, 200)
+  assert.equal((await (await openTab(added))({ selections: { C0: 'X2' } })).status, 200)
   assert.ok((await list('registrations')).some((r) => r._id === '2400000009'))
   // Editing a student must not touch the password they chose.
   const c = (await list('students')).find((s) => s.username === C)
@@ -205,6 +277,15 @@ test('admin changes persist and reach students', async () => {
 
 test('password guessing is rate limited', async () => {
   const api = client()
+  // Trying one password on everyone.
+  let blockedAt = 0
+  for (let i = 0; i < 320 && !blockedAt; i++) {
+    const { status } = await api('POST', 'auth', { username: String(2410000000 + i), password: 'password1' })
+    if (status === 429) blockedAt = i
+  }
+  assert.ok(blockedAt > 200, `blocked at ${blockedAt}`)
+  await db.collection('login_attempts').deleteMany({})
+  // Trying many passwords on one account.
   const statuses = []
   for (let i = 0; i < 21; i++) statuses.push((await api('POST', 'auth', { username: '2488888888', password: 'guess' })).status)
   assert.ok(statuses.includes(429), statuses.join())

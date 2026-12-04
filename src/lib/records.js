@@ -30,7 +30,7 @@ function components(value) {
   return list
 }
 
-export function dateOfBirth(value) {
+function dateOfBirth(value) {
   const clean = text(value)
   const date = new Date(`${clean}T00:00:00Z`)
   if (!/^\d{4}-\d{2}-\d{2}$/.test(clean) || Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== clean) {
@@ -94,11 +94,10 @@ export const parse = {
 
 /** Stored document -> the row shape the admin screens use. Never includes hashes. */
 export const toAdminRow = {
-  students: ({ _id, passwordHash, credentialsChangedAt, ...s }) => ({
+  students: ({ _id, passwordHash, mustChangePassword, ...s }) => ({
     ...s,
     id: _id,
     username: _id,
-    hasPassword: Boolean(passwordHash),
   }),
   faculty: (f, courseNames = {}) => ({
     id: f._id,
@@ -139,19 +138,23 @@ export const toAdminRow = {
   }),
 }
 
-/** The catalogue as the student pages consume it. */
-export function toCatalogue({ buckets, courses, faculty }) {
+/** The catalogue as the student pages consume it; `withHidden` adds and marks what the admin switched off. */
+export function toCatalogue({ buckets, courses, faculty }, { withHidden = false } = {}) {
   const names = Object.fromEntries(courses.map((c) => [c._id, c.name]))
   return {
     buckets: buckets
-      .filter((b) => b.active !== false)
+      .filter((b) => withHidden || b.active !== false)
       .map((b) => ({
         id: b._id,
         short: b.short,
         title: b.title,
         subjects: courses
-          .filter((c) => c.bucket === b._id && c.active !== false)
-          .map(({ _id, bucket, sortOrder, active, updatedAt, ...c }) => ({ code: _id, ...c })),
+          .filter((c) => c.bucket === b._id && (withHidden || c.active !== false))
+          .map(({ _id, bucket, sortOrder, active, updatedAt, ...c }) => ({
+            code: _id,
+            ...c,
+            ...(withHidden && { hidden: b.active === false || active === false }),
+          })),
       }))
       .filter((b) => b.subjects.length),
     faculty: faculty.map(({ _id, courses: codes, updatedAt, ...f }) => ({
@@ -163,33 +166,39 @@ export function toCatalogue({ buckets, courses, faculty }) {
 }
 
 /**
- * Keeps only entries that refer to the live catalogue. Unknown entries are
- * dropped rather than rejected, so removing a course or lecturer mid-registration
- * never blocks a student from saving the rest.
+ * Keeps only entries that refer to the catalogue. Unknown entries are dropped
+ * rather than rejected, so removing a course or lecturer mid-registration never
+ * blocks a student from saving the rest. A hidden course cannot be newly chosen,
+ * but a choice already in `saved` survives until the admin shows it again.
  */
-export function cleanRegistration(body, { buckets, faculty }) {
+export function cleanRegistration(body, { buckets, faculty }, saved = {}) {
   const selections = {}
   const preferences = {}
   const lecturers = new Set(faculty.filter((f) => f.components.includes('L')).map((f) => f.id))
   for (const bucket of buckets) {
     const choice = body?.selections?.[bucket.id]
-    if (choice === 'NONE' || bucket.subjects.some((s) => s.code === choice)) selections[bucket.id] = choice
+    const subject = bucket.subjects.find((s) => s.code === choice)
+    if (choice === 'NONE' || (subject && (!subject.hidden || saved.selections?.[bucket.id] === choice))) {
+      selections[bucket.id] = choice
+    }
 
     for (const subject of bucket.subjects) {
-      const saved = body?.preferences?.[`${subject.code}-L`]
-      if (!Array.isArray(saved)) continue
-      const ranks = [0, 1, 2].map((i) => (lecturers.has(saved[i]) && saved.indexOf(saved[i]) === i ? saved[i] : ''))
+      const key = `${subject.code}-L`
+      if (!Array.isArray(body?.preferences?.[key])) continue
+      const source = subject.hidden ? saved.preferences || {} : body.preferences
+      const given = Array.isArray(source[key]) ? source[key] : []
+      const ranks = [0, 1, 2].map((i) => (lecturers.has(given[i]) && given.indexOf(given[i]) === i ? given[i] : ''))
       if (!ranks.some(Boolean)) continue
-      preferences[`${subject.code}-L`] = ranks
+      preferences[key] = ranks
       for (const component of subject.components.filter((c) => c !== 'L')) {
         ranks.forEach((lecturer, i) => {
           const used = new Set()
           for (const r of [1, 2, 3]) {
-            const key = `${subject.code}-${component}-L${i + 1}-R${r}`
-            const letter = body.preferences[key]
+            const subKey = `${subject.code}-${component}-L${i + 1}-R${r}`
+            const letter = source[subKey]
             if (!lecturer || !['A', 'B', 'C'].includes(letter) || used.has(letter)) continue
             used.add(letter)
-            preferences[key] = letter
+            preferences[subKey] = letter
           }
         })
       }

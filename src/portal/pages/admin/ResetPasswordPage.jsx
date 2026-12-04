@@ -4,24 +4,19 @@ import {
   RefreshCw,
   CheckCircle,
   AlertCircle,
-  Calendar,
   Building,
   Mail,
   Search,
   AlertTriangle,
 } from "lucide-react";
-import DatePicker from "../../components/common/DatePicker";
 import OverlayPortal from "../../components/common/OverlayPortal";
 import { request } from "../../services/request";
 
-export default function AdminResetPasswordPage({ students, onReset }) {
+export default function AdminResetPasswordPage({ students }) {
   const [identifier, setIdentifier] = useState("");
   const [matchedAccount, setMatchedAccount] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
   const [notFound, setNotFound] = useState(false);
-
-  // Password field for student DOB reset
-  const [dobPassword, setDobPassword] = useState("");
 
   // Submission state
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -33,7 +28,6 @@ export default function AdminResetPasswordPage({ students, onReset }) {
     if (!cleanId) {
       setMatchedAccount(null);
       setNotFound(false);
-      setDobPassword("");
       setMessage(null);
       return;
     }
@@ -41,7 +35,7 @@ export default function AdminResetPasswordPage({ students, onReset }) {
     setIsSearching(true);
     setNotFound(false);
 
-        const found = students.find(
+    const found = students.find(
       (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
     );
 
@@ -54,10 +48,8 @@ export default function AdminResetPasswordPage({ students, onReset }) {
         email: found.universityEmail || `${found.username}@kluniversity.in`,
         department: found.department || "Computer Science & Engineering",
         cluster: found.cluster || "Cluster 2",
-        dateOfBirth: found.dateOfBirth || "",
         counselor: found.counselor?.name,
       });
-      setDobPassword(found.dateOfBirth || "");
       setIsSearching(false);
     } else {
       setMatchedAccount(null);
@@ -66,7 +58,7 @@ export default function AdminResetPasswordPage({ students, onReset }) {
     }
   }, [identifier, students.length]); // length: also re-run once the list has loaded
 
-  const canSubmit = Boolean(matchedAccount && dobPassword);
+  const canSubmit = Boolean(matchedAccount);
 
   const handleInitiateSubmit = (e) => {
     e.preventDefault();
@@ -83,16 +75,14 @@ export default function AdminResetPasswordPage({ students, onReset }) {
     const targetId = matchedAccount.identifier;
 
     try {
-      const { doc } = await request("auth", {
+      const { oneTimePassword } = await request("auth", {
         method: "PATCH",
-        body: { studentId: targetId, dateOfBirth: dobPassword },
+        body: { studentId: targetId },
       });
-      onReset(doc);
-
       setMessage({
         type: "success",
         title: "Password Reset Completed",
-        text: `Credential updated for ${matchedAccount.name} (${targetId}) in portal database. Student can now log in with the updated Date of Birth (${dobPassword}).`,
+        text: `One-time password for ${matchedAccount.name} (${targetId}): ${oneTimePassword}. It is shown only now. The student must choose their own password when they use it.`,
       });
     } catch (err) {
       setMessage({
@@ -182,28 +172,6 @@ export default function AdminResetPasswordPage({ students, onReset }) {
             </div>
           )}
 
-          {/* Student DOB Policy DatePicker */}
-          <div className="admin-reset-field-group">
-            <label className="admin-field-label">
-              Institutional Policy: Reset to Date of Birth (YYYY-MM-DD) *
-            </label>
-            <div className="admin-datepicker-wrapper">
-              <DatePicker
-                value={dobPassword}
-                onChange={(val) => setDobPassword(val)}
-                label="Date of Birth"
-              />
-            </div>
-            {dobPassword && (
-              <div className="admin-dob-preview">
-                <Calendar size={14} className="text-amber-700" />
-                <span>
-                  Target credential will be reset to: <strong>{dobPassword}</strong>
-                </span>
-              </div>
-            )}
-          </div>
-
           {/* Status Alert Banner */}
           {message && (
             <div
@@ -226,7 +194,6 @@ export default function AdminResetPasswordPage({ students, onReset }) {
               onClick={() => {
                 setIdentifier("");
                 setMatchedAccount(null);
-                setDobPassword("");
                 setMessage(null);
               }}
               disabled={isSubmitting || (!identifier && !message)}
@@ -282,11 +249,11 @@ export default function AdminResetPasswordPage({ students, onReset }) {
                   </div>
                   <div className="admin-confirm-row">
                     <span>New Credential:</span>
-                    <strong className="font-mono text-amber-800">{dobPassword}</strong>
+                    <strong>Random one-time password</strong>
                   </div>
                 </div>
                 <p className="admin-confirm-disclaimer">
-                  The student will authenticate using this Date of Birth on their next login.
+                  Their current password stops working and they are signed out everywhere. Confirm who you are talking to before sharing the new one.
                 </p>
               </div>
 

@@ -7,10 +7,9 @@ const MAX_AGE = 60 * 60 * 8
 
 function sign(input) {
   const secret = process.env.SESSION_SECRET || ''
-  if (secret.length < 32 && process.env.NODE_ENV === 'production') {
-    throw new Error('SESSION_SECRET must be set to at least 32 characters')
-  }
-  return crypto.createHmac('sha256', secret || 'dev-only-secret').update(input).digest('base64url')
+  // Required everywhere, not just in production: a preview can be public and use real data.
+  if (secret.length < 32) throw new Error('SESSION_SECRET must be set to at least 32 characters')
+  return crypto.createHmac('sha256', secret).update(input).digest('base64url')
 }
 
 const cookieOptions = (maxAge) => ({
@@ -21,8 +20,10 @@ const cookieOptions = (maxAge) => ({
   maxAge,
 })
 
-export async function startSession(role, username) {
-  const claims = Buffer.from(JSON.stringify({ role, username, iat: Date.now() })).toString('base64url')
+/** `passwordHash` is the one just verified: the session dies as soon as it is replaced, however the timing falls. */
+export async function startSession(role, username, passwordHash) {
+  const session = { role, username, iat: Date.now(), credential: sign(passwordHash) }
+  const claims = Buffer.from(JSON.stringify(session)).toString('base64url')
   ;(await cookies()).set(COOKIE, `${claims}.${sign(claims)}`, cookieOptions(MAX_AGE))
 }
 
@@ -49,14 +50,14 @@ export async function getAccount() {
   const account = await (await getDb())
     .collection(accountCollection(session.role))
     .findOne({ _id: session.username })
-  // Deleted accounts and sessions older than the last credential change are signed out.
-  if (!account || session.iat < (account.credentialsChangedAt || 0)) return null
+  if (!account?.passwordHash || session.credential !== sign(account.passwordHash)) return null
   return { ...account, role: session.role }
 }
 
-export async function requireAccount(role) {
+export async function requireAccount(role, { allowPending = false } = {}) {
   const account = await getAccount()
   if (!account) throw new HttpError(401, 'Your session has expired. Please sign in again.')
+  if (account.mustChangePassword && !allowPending) throw new HttpError(403, 'Choose a new password first.')
   if (role && account.role !== role) throw new HttpError(403, 'You do not have access to this.')
   return account
 }

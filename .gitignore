@@ -25,3 +25,6 @@ logs/
 # Any credential file, whatever it is called
 *.env
 !.env.example
+
+# Written by the migration; contains everyone's first password
+one-time-passwords-*.csv

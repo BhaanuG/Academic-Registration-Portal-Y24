@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router";
 import Brand from "../components/common/Brand";
-import DatePicker from "../components/common/DatePicker";
 import PasswordInput from "../components/common/PasswordInput";
 import PortalFooter from "../components/layout/PortalFooter";
 import { useAuth } from "../hooks/useAuth";
@@ -27,44 +26,21 @@ export default function Login() {
           portalPath(user.username, findStudentById(user.username)?.name, "overview");
     navigate(destination, { replace: true });
   }, [user, navigate]);
-  const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [showPasswordSupport, setShowPasswordSupport] = useState(false);
-
-  // Which credential field this ID uses; the server decides.
-  const [account, setAccount] = useState(null);
-  const isAdmin = account?.role === "admin";
-  const requiresPassword = Boolean(account?.usesPassword);
-
-  useEffect(() => {
-    setAccount(null);
-    if (!isValidStudentId(studentId)) return;
-    let active = true;
-    request(`auth?checkId=${studentId}`)
-      .then((data) => active && setAccount(data))
-      .catch((err) => active && setError(err.message));
-    return () => {
-      active = false;
-    };
-  }, [studentId]);
 
   const submit = async (event) => {
     event.preventDefault();
     if (!isValidStudentId(studentId)) {
       return setError("University ID must contain exactly 10 digits.");
     }
-    const credential = requiresPassword ? password : dateOfBirth;
-    if (!credential) {
-      return setError(
-        requiresPassword ? "Enter your account password." : "Select your date of birth using the calendar."
-      );
-    }
+    if (!password) return setError("Enter your account password.");
     setError("");
     setSubmitting(true);
     try {
-      await request("auth", { method: "POST", body: { username: studentId, password: credential } });
+      await request("auth", { method: "POST", body: { username: studentId, password } });
       await signIn();
     } catch (err) {
       setError(err.message);
@@ -96,12 +72,12 @@ export default function Login() {
             <div className="mobile-brand">
               <Brand />
             </div>
-            <p className="eyebrow">{isAdmin ? "Admin Access" : "Student Access"}</p>
+            <p className="eyebrow">Portal Access</p>
             <h2>Sign in to continue</h2>
 
             <form onSubmit={submit} className="login-form">
               <label>
-                {isAdmin ? "Admin ID" : "Student ID"}
+                University ID
                 <input
                   inputMode="text"
                   autoComplete="username"
@@ -111,39 +87,23 @@ export default function Login() {
                     const clean = e.target.value.replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
                     setStudentId(clean);
                     setPassword("");
-                    setDateOfBirth("");
                     setError("");
                   }}
-                  placeholder={isAdmin ? "Enter Admin ID" : "Enter Your Registration Number"}
+                  placeholder="Enter Your Registration Number"
                 />
               </label>
 
-              <div
-                className="credential-state"
-                key={requiresPassword ? "password-mode" : "dob-calendar-mode"}
-              >
-                {requiresPassword ? (
-                  <label>
-                    Password
-                    <PasswordInput
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                      placeholder="Enter account password"
-                      autoComplete="current-password"
-                      required
-                    />
-                  </label>
-                ) : (
-                  <label className="date-login-field">
-                    Date of Birth
-                    <DatePicker
-                      label="REGISTERED DOB"
-                      value={dateOfBirth}
-                      onChange={setDateOfBirth}
-                    />
-                  </label>
-                )}
-              </div>
+              <label>
+                Password
+                <PasswordInput
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter account password"
+                  autoComplete="current-password"
+                  required
+                />
+                <small className="field-help-text">First time here? Use the one-time password you were given.</small>
+              </label>
 
               {error && <p className="form-error">{error}</p>}
 

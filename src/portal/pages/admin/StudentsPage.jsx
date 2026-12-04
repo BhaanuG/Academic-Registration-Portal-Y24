@@ -283,7 +283,7 @@ export default function StudentsPage({
                     <button
                       type="button"
                       aria-label="Reset password"
-                      title="Reset Password to Date of Birth"
+                      title="Issue One-Time Password"
                       className="admin-action-icon-btn"
                       onClick={() => onResetPassword(record)}
                     >

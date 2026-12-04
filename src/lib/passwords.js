@@ -2,27 +2,29 @@ import crypto from 'node:crypto'
 import { promisify } from 'node:util'
 
 const scrypt = promisify(crypto.scrypt)
-export const sha256 = (value) => crypto.createHash('sha256').update(String(value)).digest('hex')
 
-// scrypt runs over the SHA-256 hex so the old database's unsalted SHA-256
-// hashes can be upgraded during migration without knowing the passwords.
-export async function hashLegacySha256(sha256Hex) {
+export async function hashPassword(password) {
   const salt = crypto.randomBytes(16).toString('hex')
-  return `${salt}:${(await scrypt(sha256Hex, salt, 32)).toString('hex')}`
+  return `${salt}:${(await scrypt(password, salt, 32)).toString('hex')}`
 }
 
-export const hashPassword = (password) => hashLegacySha256(sha256(password))
+// Compared against when the account does not exist, so response time does not reveal that.
+const NO_ACCOUNT = `${'0'.repeat(32)}:${'0'.repeat(64)}`
 
 export async function verifyPassword(password, stored) {
-  const [salt, hash] = String(stored || '').split(':')
-  if (!salt || !hash) return false
-  const actual = await scrypt(sha256(password), salt, 32)
-  const expected = Buffer.from(hash, 'hex')
-  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected)
+  const [salt, hash] = (stored || NO_ACCOUNT).split(':')
+  return crypto.timingSafeEqual(await scrypt(password, salt, 32), Buffer.from(hash, 'hex'))
 }
 
-/** Students sign in with their date of birth until they choose a password. */
-export async function verifyCredential(account, input) {
-  if (account.passwordHash) return verifyPassword(input, account.passwordHash)
-  return Boolean(account.dateOfBirth) && input === account.dateOfBirth
+// No 0/O, 1/I/L: these get read aloud and typed from paper. About 49 bits.
+const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
+const oneTimePassword = () => Array.from({ length: 10 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join('')
+
+/** A random password the owner must replace at first sign-in, and the fields that store it. */
+export async function issueOneTimePassword() {
+  const password = oneTimePassword()
+  return {
+    password,
+    fields: { passwordHash: await hashPassword(password), mustChangePassword: true },
+  }
 }

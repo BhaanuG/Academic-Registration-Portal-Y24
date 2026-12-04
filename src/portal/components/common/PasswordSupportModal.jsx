@@ -3,9 +3,9 @@ import OverlayPortal from "./OverlayPortal";
 
 const SUPPORT_TEMPLATE = `Hi,
 
-My name is [Your Name], and my Student ID is [Your Student ID]. I am a student at KL University. While trying to log in to the Academic Registration Portal, I tried using both 01 January 2007 and my official Date of Birth as recorded in the university records, but I was unable to sign in.
+My name is [Your Name], and my Student ID is [Your Student ID]. I am a student at KL University and I cannot sign in to the Academic Registration Portal.
 
-My actual Date of Birth is [Your DOB]. Kindly assist me in updating or resetting my password.
+Kindly verify my identity and issue a new one-time password.
 
 Thank you.`;
 
@@ -47,9 +47,9 @@ export default function PasswordSupportModal({ onClose }) {
               </p>
 
               <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
-                <span className="text-slate-600">Step 1 · Credential Verification</span>
+                <span className="text-slate-600">Step 1 · First Sign-In</span>
                 <strong className="font-semibold text-slate-900">
-                  Try 01 January 2007, then your official DOB
+                  Use your one-time password
                 </strong>
               </div>
 

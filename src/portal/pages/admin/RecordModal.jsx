@@ -128,7 +128,7 @@ export default function RecordModal({
 
           {active === "Students" && (
             <p className="admin-form-note">
-              Default password corresponds to the student’s Date of Birth (YYYY-MM-DD). University email is automatically generated from the 10-digit Student ID.
+              New students get a one-time password, shown once after saving. University email is automatically generated from the 10-digit Student ID.
             </p>
           )}
 

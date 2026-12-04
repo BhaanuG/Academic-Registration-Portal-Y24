@@ -173,13 +173,17 @@ export default function Admin() {
     setFormError("");
     try {
       const isNew = editing === "new";
-      const { doc } = await request(isNew ? resource : `${resource}?id=${encodeURIComponent(editing.id)}`, {
+      const { doc, oneTimePassword } = await request(isNew ? resource : `${resource}?id=${encodeURIComponent(editing.id)}`, {
         method: isNew ? "POST" : "PUT",
         body: normalizeForm(form, fields[active]),
       });
       replaceRecord(resource, doc);
       setEditing(null);
-      setStatus("Record saved.");
+      setStatus(
+        oneTimePassword
+          ? `Record saved. One-time password for ${doc.username}: ${oneTimePassword} (shown only now).`
+          : "Record saved.",
+      );
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -199,14 +203,14 @@ export default function Admin() {
   };
 
   const resetPassword = async (record) => {
-    if (!window.confirm(`Reset ${record.name}'s password to their date of birth?`)) return;
+    if (!window.confirm(`Replace ${record.name}'s password with a new one-time password?`)) return;
     try {
-      const { doc } = await request("auth", {
+      const { doc, oneTimePassword } = await request("auth", {
         method: "PATCH",
-        body: { studentId: record.username, dateOfBirth: record.dateOfBirth },
+        body: { studentId: record.username },
       });
       replaceRecord("students", doc);
-      setStatus(`Password for ${record.name} (${record.username}) was reset to their date of birth.`);
+      setStatus(`One-time password for ${record.name} (${record.username}): ${oneTimePassword} (shown only now).`);
     } catch (err) {
       setStatus(err.message);
     }
@@ -353,7 +357,6 @@ export default function Admin() {
           {active === "Reset-Password" && (
             <AdminResetPasswordPage
               students={data.students}
-              onReset={(doc) => replaceRecord("students", doc)}
             />
           )}
 
