@@ -1,5 +1,4 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router";
 import {
   KeyRound,
   RefreshCw,
@@ -13,11 +12,9 @@ import {
 } from "lucide-react";
 import DatePicker from "../../components/common/DatePicker";
 import OverlayPortal from "../../components/common/OverlayPortal";
-import { readLocalRecord, writeLocalRecord, subscribeToStore } from "../../services/api";
-import { findStudentById, updateStudentRecord, updateStudentPasswordInSql } from "../../services/studentData";
-import { sha256 } from "../../services/authService";
+import { request } from "../../services/request";
 
-export default function AdminResetPasswordPage() {
+export default function AdminResetPasswordPage({ students, onReset }) {
   const [identifier, setIdentifier] = useState("");
   const [matchedAccount, setMatchedAccount] = useState(null);
   const [isSearching, setIsSearching] = useState(false);
@@ -30,45 +27,6 @@ export default function AdminResetPasswordPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
-  const [showLoginLookupModal, setShowLoginLookupModal] = useState(false);
-  const [lookupId, setLookupId] = useState("");
-  const [lookupServerDob, setLookupServerDob] = useState(null);
-  const [lookupServerCred, setLookupServerCred] = useState(null);
-  const [, setStoreTick] = useState(0);
-
-  useEffect(() => {
-    return subscribeToStore(() => setStoreTick((t) => t + 1));
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    const clean = lookupId.trim();
-    if (clean.length !== 10) {
-      setLookupServerDob(null);
-      setLookupServerCred(null);
-      return;
-    }
-    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(clean)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active) setLookupServerDob(data?.dateOfBirth || null);
-      })
-      .catch(() => {
-        if (active) setLookupServerDob(null);
-      });
-    fetch(`/portal-api/auth?checkCred=${encodeURIComponent(clean)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active) setLookupServerCred(data?.cred || null);
-      })
-      .catch(() => {
-        if (active) setLookupServerCred(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [lookupId]);
-
   // Perform search / lookup when identifier changes
   useEffect(() => {
     const cleanId = identifier.trim();
@@ -83,15 +41,9 @@ export default function AdminResetPasswordPage() {
     setIsSearching(true);
     setNotFound(false);
 
-    // Look up student from live store first, then database
-    const localStudents = readLocalRecord("klef-admin-students", []);
-    let found = localStudents.find(
+        const found = students.find(
       (s) => s.username === cleanId || s.universityEmail?.toLowerCase() === cleanId.toLowerCase()
     );
-
-    if (!found) {
-      found = findStudentById(cleanId);
-    }
 
     if (found) {
       setMatchedAccount({
@@ -102,17 +54,17 @@ export default function AdminResetPasswordPage() {
         email: found.universityEmail || `${found.username}@kluniversity.in`,
         department: found.department || "Computer Science & Engineering",
         cluster: found.cluster || "Cluster 2",
-        dateOfBirth: found.dateOfBirth || "2007-01-01",
-        counselor: found.counselor?.name || "Dr. S. Srinivasa Rao",
+        dateOfBirth: found.dateOfBirth || "",
+        counselor: found.counselor?.name,
       });
-      setDobPassword(found.dateOfBirth || "2007-01-01");
+      setDobPassword(found.dateOfBirth || "");
       setIsSearching(false);
     } else {
       setMatchedAccount(null);
       setNotFound(true);
       setIsSearching(false);
     }
-  }, [identifier]);
+  }, [identifier, students.length]); // length: also re-run once the list has loaded
 
   const canSubmit = Boolean(matchedAccount && dobPassword);
 
@@ -131,44 +83,22 @@ export default function AdminResetPasswordPage() {
     const targetId = matchedAccount.identifier;
 
     try {
-      // Update student record's DOB in live admin list
-      const localData = readLocalRecord("klef-admin-students", []);
-      const updated = localData.map((s) =>
-        s.username === targetId ? { ...s, dateOfBirth: dobPassword } : s
-      );
-      writeLocalRecord("klef-admin-students", updated);
-
-      // Synchronize directly into central database store and clear custom password hash so DOB login is used
-      updateStudentRecord(targetId, { dateOfBirth: dobPassword, passwordHash: null });
-      updateStudentPasswordInSql(targetId, null);
-      const pwMap = readLocalRecord("klef-student-passwords", {});
-      if (pwMap && typeof pwMap === "object" && targetId in pwMap) {
-        delete pwMap[targetId];
-        writeLocalRecord("klef-student-passwords", pwMap);
-      }
-      writeLocalRecord(`klef-demo-dob-${targetId}`, dobPassword);
-      writeLocalRecord(`klef-admin-cred-${targetId}`, null);
-
-      // Persist DOB reset on server so it survives refreshes and works across tabs
-      const patchRes = await fetch("/portal-api/auth", {
+      const { doc } = await request("auth", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId: targetId, dateOfBirth: dobPassword }),
+        body: { studentId: targetId, dateOfBirth: dobPassword },
       });
-      if (!patchRes.ok) {
-        throw new Error("Server rejected DOB reset. Please log out and sign back in as Admin.");
-      }
+      onReset(doc);
 
       setMessage({
         type: "success",
         title: "Password Reset Completed",
         text: `Credential updated for ${matchedAccount.name} (${targetId}) in portal database. Student can now log in with the updated Date of Birth (${dobPassword}).`,
       });
-    } catch {
+    } catch (err) {
       setMessage({
         type: "error",
         title: "Reset Operation Failed",
-        text: "Error while resetting student record in database.",
+        text: err.message,
       });
     } finally {
       setIsSubmitting(false);
@@ -378,117 +308,6 @@ export default function AdminResetPasswordPage() {
                   <KeyRound size={16} />
                   <span>Confirm &amp; Overwrite Password</span>
                 </button>
-              </div>
-            </div>
-          </div>
-        </OverlayPortal>
-      )}
-
-      <div className="mt-32 pb-12 flex justify-center">
-        <button
-          type="button"
-          className="primary-btn"
-          onClick={() => {
-            setLookupId("");
-            setShowLoginLookupModal(true);
-          }}
-        >
-          Login to Student ID
-        </button>
-      </div>
-
-      {showLoginLookupModal && (
-        <OverlayPortal>
-          <div
-            className="admin-confirm-overlay fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4"
-            onClick={() => setShowLoginLookupModal(false)}
-          >
-            <div
-              className="admin-confirm-modal w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="admin-confirm-header">
-                <div className="admin-confirm-icon">
-                  <KeyRound size={24} />
-                </div>
-                <div>
-                  <h2>Login to Student ID</h2>
-                </div>
-              </div>
-
-              <div className="admin-confirm-body">
-                <div className="mb-4">
-                  <label className="block text-xs font-bold text-slate-600 uppercase mb-1">
-                    Student ID
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={10}
-                    value={lookupId}
-                    onChange={(e) => setLookupId(e.target.value.replace(/\D/g, ""))}
-                    placeholder="Enter 10-digit Student ID"
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    autoFocus
-                  />
-                </div>
-
-                {lookupId.length === 10 && (() => {
-                  const found = findStudentById(lookupId);
-                  if (!found) {
-                    return (
-                      <p className="text-sm text-red-600 font-medium">
-                        No student found with ID {lookupId}.
-                      </p>
-                    );
-                  }
-                  const customCred = lookupServerCred || readLocalRecord(`klef-admin-cred-${lookupId}`, null);
-                  const displayCred = (!lookupServerDob && customCred)
-                    ? customCred
-                    : (lookupServerDob || found.dateOfBirth || "2007-01-01");
-                  const credLabel = (!lookupServerDob && customCred) ? "Password" : "Date of Birth";
-
-                  return (
-                    <div className="admin-confirm-summary-box">
-                      <div className="admin-confirm-row">
-                        <span>Student Name:</span>
-                        <strong>{found.name}</strong>
-                      </div>
-                      <div className="admin-confirm-row">
-                        <span>Roll Number:</span>
-                        <strong>{found.username}</strong>
-                      </div>
-                      <div className="admin-confirm-row">
-                        <span>Specialization:</span>
-                        <strong>{found.specialization || "—"}</strong>
-                      </div>
-                      <div className="admin-confirm-row">
-                        <span>Gender:</span>
-                        <strong>{found.gender || "—"}</strong>
-                      </div>
-                      <div className="admin-confirm-row">
-                        <span>Mobile Number:</span>
-                        <strong>{found.mobileNumber || "—"}</strong>
-                      </div>
-                      <div className="admin-confirm-row">
-                        <span>Current Password ({credLabel}):</span>
-                        <strong className="font-mono text-amber-800">{displayCred}</strong>
-                      </div>
-                    </div>
-                  );
-                })()}
-              </div>
-
-              <div className="admin-confirm-actions">
-                <button
-                  type="button"
-                  className="secondary-btn"
-                  onClick={() => setShowLoginLookupModal(false)}
-                >
-                  Close
-                </button>
-                <Link to="/KLEF/3-2/GBS.php" className="primary-btn">
-                  Go to Login
-                </Link>
               </div>
             </div>
           </div>

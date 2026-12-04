@@ -1,18 +1,15 @@
 import { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { LogOut } from "lucide-react";
 import { useAuth } from "../../hooks/useAuth";
-import { clearInMemoryStore } from "../../services/api";
 import OverlayPortal from "../common/OverlayPortal";
 
 export default function PortalFooter({ returnTo }) {
   const { studentId, signOut } = useAuth();
-  const location = useLocation();
   const navigate = useNavigate();
   const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
-  const isAdminRoute = location.pathname.startsWith("/KLEF/3-2/Admin/");
-  const isLoggedIn = Boolean(studentId) || isAdminRoute;
+  const isLoggedIn = Boolean(studentId);
 
   const handlePortalClick = () => {
     if (isLoggedIn) {
@@ -24,13 +21,7 @@ export default function PortalFooter({ returnTo }) {
 
   const handleConfirmLogout = () => {
     setShowLogoutConfirm(false);
-    if (studentId) {
-      signOut();
-    }
-    if (isAdminRoute) {
-      clearInMemoryStore();
-    }
-    navigate("/KLEF/3-2/GBS.php");
+    signOut();
   };
 
   return (

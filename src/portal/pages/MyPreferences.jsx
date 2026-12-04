@@ -1,7 +1,7 @@
 import { useRef, useState, useMemo } from "react";
 import { toPng } from "html-to-image";
 import PageHeading from "../components/common/PageHeading";
-import { buckets, componentNames, faculty, getSubSectionFaculty, sectionBase, sectionFor } from "../services/academicData";
+import { buckets, componentNames, faculty, sectionBase, sectionFor } from "../services/academicData";
 import { CheckCircle2, Download, Layers, ShieldCheck, AlertCircle } from "lucide-react";
 
 export default function MyPreference({ selections, prefs, cluster }) {
@@ -91,12 +91,9 @@ export default function MyPreference({ selections, prefs, cluster }) {
       const key = `${subject.code}-${component}-L${rank + 1}-R${subR}`;
       const subCode = prefs[key];
       if (!subCode) return null;
-      const subLetter = subCode.slice(-1);
-      const fPerson = getSubSectionFaculty(subject.code, baseSec, subLetter, component);
       return {
         subRank: subR,
-        subCode,
-        faculty: fPerson,
+        subCode: `S - ${baseSec}${subCode}`,
       };
     }).filter(Boolean);
 
@@ -116,8 +113,6 @@ export default function MyPreference({ selections, prefs, cluster }) {
               <span className="sub-chip-code">{item.subCode}</span>
               <span className="sub-chip-rank">Pref {item.subRank}</span>
             </div>
-            <strong>{item.faculty ? item.faculty.name : "Faculty Member"}</strong>
-            <span className="sub-chip-empid">{item.faculty ? `ID · ${item.faculty.id}` : ""}</span>
           </div>
         ))}
       </div>

@@ -46,8 +46,7 @@ export const fields = {
     ["facultyName", "Faculty Name", "text", true],
     ["section", "Section (e.g., S - 1)", "text", true],
     ["component", "Component", "multiselect", true, false, ["L", "T", "P", "S"]],
-    ["courseCode", "Course Code", "text", true],
-    ["courseName", "Course Name", "text", true],
+    ["courseCode", "Course Codes (comma separated)", "text", true],
   ],
   Buckets: [
     ["code", "Bucket Code (e.g. C0, C1)", "text", true],

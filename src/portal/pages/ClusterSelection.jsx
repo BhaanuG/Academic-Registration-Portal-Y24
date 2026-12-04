@@ -3,7 +3,7 @@ import PageHeading from "../components/common/PageHeading";
 import { findStudentById } from "../services/studentData";
 import { ArrowLeft, Check, Info, Lock } from "lucide-react";
 
-export default function ClusterSelection({ studentId, cluster, setCluster, goTo }) {
+export default function ClusterSelection({ studentId, cluster, goTo }) {
   const student = useMemo(() => findStudentById(studentId), [studentId]);
   const specialization = student?.specialization && student.specialization.trim()
     ? student.specialization
@@ -138,7 +138,6 @@ export default function ClusterSelection({ studentId, cluster, setCluster, goTo 
           type="button"
           className="primary-btn"
           onClick={() => {
-            setCluster(pending);
             goTo("subjects");
           }}
         >

@@ -1,9 +1,8 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import { findStudentById } from "../services/studentData";
-import { getStudentCluster } from "../services/studentService";
 import { buckets } from "../services/academicData";
-import { loadStudentSelections } from "../services/subjectService";
+import { getRegistration } from "../services/registrationService";
 
 export default function Overview({ studentId, goTo }) {
   // Retrieve student record dynamically from database dataset
@@ -12,7 +11,7 @@ export default function Overview({ studentId, goTo }) {
     if (record) return record;
     return {
       name: "Student",
-      username: studentId || "2400030009",
+      username: studentId || "",
       universityEmail: `${studentId}@kluniversity.in`,
       department: "CSE-2",
       specialization: "",
@@ -30,9 +29,9 @@ export default function Overview({ studentId, goTo }) {
   }, [studentId]);
 
   // Read actual student cluster state
-  const cluster = useMemo(() => getStudentCluster(studentId) || student.cluster || "Cluster 2", [studentId, student]);
+  const cluster = useMemo(() => student.cluster || "Cluster 2", [studentId, student]);
   const selections = useMemo(() => {
-    return loadStudentSelections(studentId) || {};
+    return getRegistration(studentId).selections;
   }, [studentId]);
 
   // Compute curriculum stats

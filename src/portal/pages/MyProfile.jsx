@@ -1,16 +1,10 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
 import DatePicker from "../components/common/DatePicker";
 import { passwordsMatch } from "../utils/validation";
 import { findStudentById } from "../services/studentData";
-import {
-  setStudentCustomPassword,
-  getStudentCustomPasswordHash,
-  verifyStudentCredential,
-  hasCustomPassword,
-  DEFAULT_STUDENT_DOB,
-} from "../services/authService";
+import { request } from "../services/request";
 import { CheckCircle2, User, KeyRound, AlertCircle, Shield } from "lucide-react";
 
 export default function Profile({ studentId }) {
@@ -26,7 +20,7 @@ export default function Profile({ studentId }) {
       batch: "2024-2028",
       year: "3rd Year",
       gender: "—",
-      dateOfBirth: DEFAULT_STUDENT_DOB,
+      dateOfBirth: "",
       residencyStatus: "—",
       parentName: "—",
       parentPhoneNumber: "—",
@@ -49,29 +43,7 @@ export default function Profile({ studentId }) {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  const [serverDobReset, setServerDobReset] = useState(null);
-
-  useEffect(() => {
-    let active = true;
-    if (!studentId) return;
-    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active) setServerDobReset(data?.dateOfBirth || null);
-      })
-      .catch(() => {
-        if (active) setServerDobReset(null);
-      });
-    return () => {
-      active = false;
-    };
-  }, [studentId, passwordStatus]);
-
-  // Check whether the student has already customized their password
-  const isCustomized = useMemo(() => {
-    if (serverDobReset) return false;
-    return hasCustomPassword(studentId);
-  }, [studentId, passwordStatus, serverDobReset]);
+  const [isCustomized, setIsCustomized] = useState(Boolean(student.hasPassword));
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
@@ -80,21 +52,6 @@ export default function Profile({ studentId }) {
     setPasswordMessage("");
 
     try {
-      const hasCustom = !serverDobReset && (Boolean(getStudentCustomPasswordHash(studentId)) || isCustomized);
-
-      // Verify current password credential via secure SHA-256 hash check
-      const isValid = await verifyStudentCredential(studentId, currentPassword, hasCustom);
-      if (!isValid) {
-        setPasswordStatus("error");
-        setPasswordMessage(
-          hasCustom
-            ? "Current password entered is incorrect."
-            : "Current password does not match default credential (YYYY-MM-DD, e.g. 2007-01-01)."
-        );
-        setIsUpdating(false);
-        return;
-      }
-
       if (!passwordsMatch(newPassword, confirmPassword)) {
         setPasswordStatus("error");
         setPasswordMessage("New passwords do not match.");
@@ -109,19 +66,20 @@ export default function Profile({ studentId }) {
         return;
       }
 
-      // Store hashed password securely and update student record in database
-      await setStudentCustomPassword(studentId, newPassword);
+      await request("auth", { method: "PUT", body: { currentPassword, newPassword } });
+      student.hasPassword = true;
+      setIsCustomized(true);
 
       setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
       setPasswordStatus("success");
       setPasswordMessage(
-        "Password updated successfully !, Use your new password on your next login"
+        "Password updated successfully! Use your new password on your next login"
       );
     } catch (err) {
       setPasswordStatus("error");
-      setPasswordMessage("Failed to update password. Please try again.");
+      setPasswordMessage(err.message);
     } finally {
       setIsUpdating(false);
     }
@@ -279,7 +237,7 @@ export default function Profile({ studentId }) {
                 <small className="field-help-text">
                   {isCustomized
                     ? "Enter your existing password"
-                    : "Select your default initial credential date (01 Jan 2007)"}
+                    : "Select your registered date of birth"}
                 </small>
               </div>
 

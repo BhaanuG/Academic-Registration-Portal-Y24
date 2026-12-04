@@ -18,6 +18,8 @@ import {
 } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
 
+const PAGE_SIZE = 25;
+
 export default function StudentsPage({
   records,
   onRefresh,
@@ -94,6 +96,12 @@ export default function StudentsPage({
 
     return result;
   }, [records, searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter]);
+
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [searchQuery, sortBy, sortOrder, clusterFilter, residencyFilter]);
+  const lastPage = Math.max(0, Math.ceil(filteredAndSorted.length / PAGE_SIZE) - 1);
+  const currentPage = Math.min(page, lastPage);
+  const visible = filteredAndSorted.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE);
 
   const toggleSort = (field) => {
     if (sortBy === field) {
@@ -219,7 +227,7 @@ export default function StudentsPage({
             </tr>
           </thead>
           <tbody>
-            {filteredAndSorted.map((record) => (
+            {visible.map((record) => (
               <tr
                 key={record.id}
                 className={`admin-table-row ${selectedStudent?.id === record.id ? "row-selected" : ""}`}
@@ -248,8 +256,8 @@ export default function StudentsPage({
                 </td>
                 <td onClick={() => setSelectedStudent(record)} className="clickable-cell">
                   <div className="counselor-cell-info">
-                    <strong>{record.counselor?.name || "Dr. S. Srinivasa Rao"}</strong>
-                    <small>ID: {record.counselor?.employeeId || "KLEF0864"}</small>
+                    <strong>{record.counselor?.name || "—"}</strong>
+                    <small>ID: {record.counselor?.employeeId || "—"}</small>
                   </div>
                 </td>
                 <td className="text-right">
@@ -313,6 +321,18 @@ export default function StudentsPage({
           </tbody>
         </table>
       </div>
+
+      {lastPage > 0 && (
+        <nav className="flex items-center justify-center gap-3 py-4" aria-label="Student list pages">
+          <button type="button" className="secondary-btn btn-sm" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>
+            Previous
+          </button>
+          <span className="text-sm text-slate-600">Page {currentPage + 1} of {lastPage + 1}</span>
+          <button type="button" className="secondary-btn btn-sm" disabled={currentPage === lastPage} onClick={() => setPage(currentPage + 1)}>
+            Next
+          </button>
+        </nav>
+      )}
 
       {/* Centered Student Detail Modal */}
       {selectedStudent && (

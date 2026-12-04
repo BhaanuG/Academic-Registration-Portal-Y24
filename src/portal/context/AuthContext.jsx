@@ -1,122 +1,73 @@
-import { createContext, useEffect, useMemo, useState } from "react";
-import { clearSession, createSession, getAuthenticatedStudent } from "../services/authService";
-import { hydrateStudents } from "../services/studentData";
+import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { request } from "../services/request";
+import { hydrateStudent } from "../services/studentData";
 import { hydrateAcademicData } from "../services/academicData";
-import { writeLocalRecord } from "../services/api";
+import { flushRegistration, hydrateRegistration } from "../services/registrationService";
 
 export const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [studentId, setStudentId] = useState(getAuthenticatedStudent);
+  const [user, setUser] = useState(null);
+  const [status, setStatus] = useState("loading"); // loading | ready | error
   const [showGuidelines, setShowGuidelines] = useState(false);
-  const [dataReady, setDataReady] = useState(false);
-  const [authChecked, setAuthChecked] = useState(() => Boolean(getAuthenticatedStudent()));
 
-  useEffect(() => {
-    if (authChecked && (!studentId || dataReady)) return;
-    const timer = setTimeout(() => {
-      setAuthChecked(true);
-      setDataReady(true);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [authChecked, studentId, dataReady]);
-
-  useEffect(() => {
-    if (studentId) {
-      setAuthChecked(true);
-      return;
+  // Pages only render once this succeeds, so they never see (or save) empty data.
+  const load = useCallback(async () => {
+    setStatus("loading");
+    try {
+      const data = await request("auth");
+      hydrateStudent(data.student);
+      hydrateAcademicData({ faculty: data.faculty || [], buckets: data.buckets || [] });
+      hydrateRegistration(data.student?.username, data.registration);
+      setUser(data.user);
+      setStatus("ready");
+    } catch {
+      setStatus("error");
     }
-    let active = true;
-    fetch("/portal-api/auth")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active && data?.user?.username) {
-          createSession(data.user.username, data.user.role);
-          setStudentId(data.user.username);
-        }
-      })
-      .catch(() => { })
-      .finally(() => {
-        if (active) setAuthChecked(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [studentId]);
+  }, []);
 
   useEffect(() => {
-    if (!studentId) {
-      setDataReady(false);
-      return;
-    }
-    let active = true;
-    setDataReady(false);
-    fetch("/portal-api/auth?bootstrap=1")
-      .then((r) => (r.ok ? r.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        if (data.students?.length) {
-          hydrateStudents(data.students);
-          writeLocalRecord("klef-admin-students", data.students, true);
-        }
-        if (data.faculty?.length || data.buckets?.length) {
-          hydrateAcademicData({ faculty: data.faculty || [], buckets: data.buckets || [] });
-          if (data.faculty?.length) writeLocalRecord("klef-admin-faculty", data.faculty, true);
-          if (data.buckets?.length) {
-            writeLocalRecord("klef-admin-buckets", data.buckets, true);
-            const courses = data.buckets.flatMap((b) =>
-              (b.subjects || []).map((s) => ({
-                ...s,
-                id: s.code,
-                courseCode: s.code,
-                bucket: b.id,
-                active: true,
-              }))
-            );
-            writeLocalRecord("klef-admin-courses", courses, true);
-          }
-        }
-      })
-      .catch(() => { })
-      .finally(() => {
-        if (active) setAuthChecked(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [studentId]);
+    load();
+  }, [load]);
 
   const value = useMemo(
     () => ({
-      studentId,
+      studentId: user?.username || null,
+      user,
       showGuidelines,
-      dismissGuidelines() {
-        setShowGuidelines(false);
-      },
-      signIn(nextStudentId) {
-        createSession(nextStudentId);
-        setStudentId(nextStudentId);
+      dismissGuidelines: () => setShowGuidelines(false),
+      async signIn() {
         setShowGuidelines(true);
+        await load();
       },
-      signOut() {
-        fetch("/portal-api/auth", { method: "DELETE" }).catch(() => { });
-        clearSession();
-        setStudentId(null);
+      async signOut() {
+        await flushRegistration();
+        await request("auth", { method: "DELETE" });
+        hydrateStudent(null);
+        hydrateRegistration(null);
+        setUser(null);
         setShowGuidelines(false);
       },
     }),
-    [studentId, showGuidelines],
+    [user, showGuidelines, load],
   );
 
   return (
     <AuthContext.Provider value={value}>
-      {(!authChecked || (studentId && !dataReady)) ? (
-        <div className="min-h-dvh flex flex-col items-center justify-center bg-slate-50 gap-2">
-          <div className="text-xl font-black tracking-[0.22em] text-slate-900">K L E F</div>
-          <div className="text-sm font-serif text-slate-500">Preparing Your Academic Workspace...</div>
-        </div>
-      ) : (
+      {status === "ready" ? (
         children
+      ) : (
+        <div className="min-h-dvh flex flex-col items-center justify-center bg-slate-50 gap-2" role="status">
+          <div className="text-xl font-black tracking-[0.22em] text-slate-900">K L E F</div>
+          {status === "loading" ? (
+            <div className="text-sm font-serif text-slate-500">Preparing Your Academic Workspace...</div>
+          ) : (
+            <>
+              <div className="text-sm font-serif text-slate-600">The portal could not be reached.</div>
+              <button type="button" className="primary-btn" onClick={load}>Try again</button>
+            </>
+          )}
+        </div>
       )}
     </AuthContext.Provider>
   );

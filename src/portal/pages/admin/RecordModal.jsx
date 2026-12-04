@@ -2,6 +2,9 @@ import { useEffect } from "react";
 import { Save, X } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
 
+// Records are keyed by this field, so it is fixed once created.
+const idFieldByPage = { Students: "username", Faculty: "employeeId", Buckets: "code", Courses: "courseCode" };
+
 export default function RecordModal({
   editing,
   active,
@@ -11,8 +14,12 @@ export default function RecordModal({
   setForm,
   buckets,
   onSave,
+  error,
+  saving,
   onClose,
 }) {
+  const idField = idFieldByPage[active];
+
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === "Escape") {
@@ -102,8 +109,8 @@ export default function RecordModal({
                   <input
                     type={type}
                     required={required}
-                    disabled={readOnly}
-                    value={form[key] || ""}
+                    disabled={readOnly || (editing !== "new" && key === idField)}
+                    value={form[key] ?? ""}
                     maxLength={key === "username" ? 10 : undefined}
                     onChange={(e) => {
                       const value = key === "username" ? e.target.value.replace(/\D/g, "") : e.target.value;
@@ -125,11 +132,13 @@ export default function RecordModal({
             </p>
           )}
 
+          {error && <p className="form-error" role="alert">{error}</p>}
+
           <footer>
             <button type="button" className="secondary-btn" onClick={onClose}>
               Cancel
             </button>
-            <button className="primary-btn" type="submit">
+            <button className="primary-btn" type="submit" disabled={saving}>
               <Save size={16} />
               <span>Save Record</span>
             </button>

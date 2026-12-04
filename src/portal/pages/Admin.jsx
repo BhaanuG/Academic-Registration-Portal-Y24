@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate, useParams } from "react-router";
+import { Navigate, useNavigate, useParams } from "react-router";
 import {
   BookOpen,
   Boxes,
@@ -23,10 +23,8 @@ import CoursesPage from "./admin/CoursesPage";
 import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
-import { getAllStudents, hydrateStudents, updateStudentRecord, deleteStudentRecord, updateStudentPasswordInSql } from "../services/studentData";
-import { hydrateAcademicData } from "../services/academicData";
-import { readLocalRecord, writeLocalRecord, clearInMemoryStore, subscribeToStore } from "../services/api";
-import { sha256 } from "../services/authService";
+import { useAuth } from "../hooks/useAuth";
+import { request } from "../services/request";
 import {
   adminNavigation,
   resources,
@@ -51,17 +49,20 @@ export default function Admin() {
   const navigate = useNavigate();
   const cleanPageName = pageName.replace(/\.php$/i, "");
   const active = adminNavigation.some(([key]) => key === cleanPageName) ? cleanPageName : "Dashboard";
-  const [admin, setAdmin] = useState(null);
-  const [records, setRecords] = useState([]);
-  const [buckets, setBuckets] = useState([]);
+  const { user, signOut } = useAuth();
+  const isAdmin = user?.role === "admin";
+  const admin = user;
+  const [data, setData] = useState({ students: [], faculty: [], buckets: [], courses: [] });
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
+  const [formError, setFormError] = useState("");
+  const [saving, setSaving] = useState(false);
   const [status, setStatus] = useState("");
-  const [loadingRecords, setLoadingRecords] = useState(false);
+  const [loadingRecords, setLoadingRecords] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [summary, setSummary] = useState({ students: [], faculty: [], buckets: [], courses: [] });
   const resource = resources[active];
+  const records = data[resource] || [];
 
   useEffect(() => {
     document.documentElement.classList.add("admin-no-scrollbar");
@@ -70,188 +71,35 @@ export default function Admin() {
     };
   }, []);
 
-  useEffect(() => {
-    return subscribeToStore((key) => {
-      if (key && key.startsWith("klef-admin-")) {
-        const currentResource = resources[active];
-        if (currentResource && key === `klef-admin-${currentResource}`) {
-          setRecords(readLocalRecord(key, []));
-        }
-        loadSummary();
-      }
-    });
-  }, [active]);
-
-  useEffect(() => {
-    let activeFlag = true;
-    Promise.all([
-      fetch("/portal-api/students").then((r) => (r.ok ? r.json() : null)),
-      fetch("/portal-api/faculty").then((r) => (r.ok ? r.json() : null)),
-      fetch("/portal-api/buckets").then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([sData, fData, bData]) => {
-        if (!activeFlag) return;
-        if (sData?.docs?.length) {
-          hydrateStudents(sData.docs);
-          writeLocalRecord("klef-admin-students", sData.docs);
-          setRecords(sData.docs);
-        }
-        if (fData?.docs?.length || bData?.docs?.length) {
-          hydrateAcademicData({
-            faculty: fData?.docs,
-            buckets: bData?.docs,
-          });
-        }
-        loadSummary();
-      })
-      .catch(() => {});
-    return () => {
-      activeFlag = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    // Development-only demonstration administrator verification
-    const role = readLocalRecord("klef-demo-role", "admin");
-    const demoAdmin = {
-      id: "admin-gbs",
-      name: "G. Bhaanu Sai",
-      email: "Bhaanugali@gmail.com",
-      role: "admin",
-      department: "Central Administration",
-      phone: "+91 88973 37687",
-    };
-    setAdmin(demoAdmin);
-  }, [navigate]);
-
   const load = async () => {
-    if (!resource) return;
     setLoadingRecords(true);
     try {
-      const localKey = `klef-admin-${resource}`;
-      if (resource === "students") {
-        const freshStudents = getAllStudents();
-        writeLocalRecord(localKey, freshStudents);
-        setRecords(freshStudents);
-        return;
-      }
-      const localData = readLocalRecord(localKey, null);
-      if (localData) {
-        setRecords(localData);
-      } else {
-        let initial = [];
-        if (resource === "faculty") {
-          const { faculty: defaultFaculty, buckets: defaultBuckets, sectionFor } = require("../services/academicData");
-          const allCourses = defaultBuckets.flatMap((b) => b.subjects);
-          initial = defaultFaculty.flatMap((f, i) => {
-            const subjectName = f.subjects[0] || "Core Course";
-            const matchedCourse = allCourses.find((c) => c.name === subjectName);
-            const courseCode = matchedCourse?.code || "TBA";
-            return ["Cluster 1", "Cluster 2"].map((clusterLabel, cIdx) => ({
-              id: `fac-${i + 1}-c${cIdx + 1}`,
-              employeeId: f.id,
-              facultyName: f.name,
-              designation: f.designation,
-              department: f.department,
-              section: sectionFor(courseCode, f.id, f.components[0] || "L", clusterLabel),
-              component: f.components,
-              courseCode,
-              courseName: subjectName,
-              updatedAt: new Date().toISOString(),
-            }));
-          });
-        } else if (resource === "buckets") {
-          const { buckets: defaultBuckets } = require("../services/academicData");
-          initial = defaultBuckets.map((b, i) => ({
-            id: `bucket-${b.id}`,
-            code: b.id,
-            shortName: b.short,
-            title: b.title,
-            sortOrder: i + 1,
-            active: true,
-            updatedAt: new Date().toISOString(),
-          }));
-        } else if (resource === "courses") {
-          const { buckets: defaultBuckets } = require("../services/academicData");
-          initial = defaultBuckets.flatMap((b) =>
-            b.subjects.map((s, idx) => ({
-              id: `course-${b.id}-${idx}`,
-              bucket: b.id,
-              courseCode: s.code,
-              name: s.name,
-              credits: s.credits,
-              lectureHours: s.ltps[0],
-              tutorialHours: s.ltps[1],
-              practicalHours: s.ltps[2],
-              skillHours: s.ltps[3],
-              components: s.components,
-              description: s.description || "",
-              prerequisite: s.prerequisite || "",
-              active: true,
-              updatedAt: new Date().toISOString(),
-            })),
-          );
-        }
-        writeLocalRecord(localKey, initial);
-        setRecords(initial);
-      }
+      const keys = Object.values(resources);
+      const lists = await Promise.all(keys.map((key) => request(key)));
+      setData(Object.fromEntries(keys.map((key, i) => [key, lists[i].docs])));
+    } catch (err) {
+      setStatus(err.message);
     } finally {
       setLoadingRecords(false);
     }
   };
 
-  const loadBuckets = async () => {
-    try {
-      const localBuckets = readLocalRecord("klef-admin-buckets", null);
-      if (localBuckets) {
-        setBuckets(localBuckets);
-      } else {
-        const { buckets: defaultBuckets } = require("../services/academicData");
-        const initBuckets = defaultBuckets.map((b, i) => ({
-          id: `bucket-${b.id}`,
-          code: b.id,
-          shortName: b.short,
-          title: b.title,
-          sortOrder: i + 1,
-          active: true,
-        }));
-        setBuckets(initBuckets);
-      }
-    } catch {
-      // fallback
-    }
-  };
-
-  const loadSummary = async () => {
-    try {
-      const getFallback = (key, defaultArr) => {
-        const local = readLocalRecord(`klef-admin-${key}`, null);
-        return local || defaultArr;
-      };
-
-      const { faculty: defaultFaculty, buckets: defaultBuckets } = require("../services/academicData");
-
-      setSummary({
-        students: getFallback("students", getAllStudents()),
-        faculty: getFallback("faculty", defaultFaculty),
-        buckets: getFallback("buckets", defaultBuckets),
-        courses: getFallback("courses", defaultBuckets.flatMap((b) => b.subjects)),
-      });
-    } catch {
-      // fallback
-    }
-  };
+  useEffect(() => {
+    if (isAdmin) load();
+  }, [isAdmin]);
 
   useEffect(() => {
     setStatus("");
     setQuery("");
-    if (active === "Dashboard") {
-      loadSummary();
-    } else {
-      load();
-    }
-    loadBuckets();
   }, [active]);
+
+  const replaceRecord = (key, doc) =>
+    setData((all) => ({
+      ...all,
+      [key]: all[key].some((r) => r.id === doc.id)
+        ? all[key].map((r) => (r.id === doc.id ? doc : r))
+        : [doc, ...all[key]],
+    }));
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -280,6 +128,7 @@ export default function Admin() {
       initial[key] = type === "number" ? 0 : type === "checkbox" ? true : "";
     });
     setForm(initial);
+    setFormError("");
     setEditing("new");
   };
 
@@ -314,81 +163,56 @@ export default function Admin() {
       }
     });
     setForm(initial);
+    setFormError("");
     setEditing(record);
   };
 
-  const save = async () => {
-    const formData = normalizeForm(form, fields[active]);
-    const localKey = `klef-admin-${resource}`;
-    let currentList = readLocalRecord(localKey, null) || records;
-
-    if (editing === "new") {
-      const newRec = { id: `local-${Date.now()}`, ...formData, updatedAt: new Date().toISOString() };
-      currentList = [newRec, ...currentList];
-    } else {
-      const updatedRec = { ...editing, ...formData, updatedAt: new Date().toISOString() };
-      currentList = currentList.map((r) => (r.id === editing.id ? updatedRec : r));
-
-      // If updating a student record, synchronize immediately to the central student database
-      if (resource === "students") {
-        const studentId = updatedRec.username || updatedRec.studentId || updatedRec.id;
-        updateStudentRecord(studentId, updatedRec);
-      }
+  const save = async (event) => {
+    event.preventDefault();
+    setSaving(true);
+    setFormError("");
+    try {
+      const isNew = editing === "new";
+      const { doc } = await request(isNew ? resource : `${resource}?id=${encodeURIComponent(editing.id)}`, {
+        method: isNew ? "POST" : "PUT",
+        body: normalizeForm(form, fields[active]),
+      });
+      replaceRecord(resource, doc);
+      setEditing(null);
+      setStatus("Record saved.");
+    } catch (err) {
+      setFormError(err.message);
+    } finally {
+      setSaving(false);
     }
-
-    writeLocalRecord(localKey, currentList);
-    setRecords(currentList);
-    setEditing(null);
-    setStatus("Record saved and synchronized to portal database.");
   };
 
   const remove = async (record) => {
     if (!window.confirm("Are you sure you want to delete this record?")) return;
-    const localKey = `klef-admin-${resource}`;
-    const updatedList = records.filter((r) => r.id !== record.id);
-
-    // If deleting a student record, synchronize immediately to the central student database
-    if (resource === "students") {
-      const studentId = record.username || record.studentId || record.id;
-      deleteStudentRecord(studentId);
+    try {
+      await request(`${resource}?id=${encodeURIComponent(record.id)}`, { method: "DELETE" });
+      setData((all) => ({ ...all, [resource]: all[resource].filter((r) => r.id !== record.id) }));
+      setStatus("Record deleted.");
+    } catch (err) {
+      setStatus(err.message);
     }
-
-    writeLocalRecord(localKey, updatedList);
-    setRecords(updatedList);
-    setStatus("Record deleted and removed from portal database.");
   };
 
   const resetPassword = async (record) => {
-    const targetDob = record.dateOfBirth || "2007-01-01";
-    const studentId = record.username || record.studentId || record.id;
+    if (!window.confirm(`Reset ${record.name}'s password to their date of birth?`)) return;
     try {
-      const { updateStudentRecord } = require("../services/studentData");
-      updateStudentRecord(studentId, { dateOfBirth: targetDob, passwordHash: null });
-      updateStudentPasswordInSql(studentId, null);
-      const pwMap = readLocalRecord("klef-student-passwords", {});
-      if (pwMap && typeof pwMap === "object" && studentId in pwMap) {
-        delete pwMap[studentId];
-        writeLocalRecord("klef-student-passwords", pwMap);
-      }
-      writeLocalRecord(`klef-demo-dob-${studentId}`, targetDob);
-      writeLocalRecord(`klef-admin-cred-${studentId}`, null);
-      await fetch("/portal-api/auth", {
+      const { doc } = await request("auth", {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId, dateOfBirth: targetDob }),
+        body: { studentId: record.username, dateOfBirth: record.dateOfBirth },
       });
-      setStatus(`Password for ${record.name} (${studentId}) successfully reset to Date of Birth (${targetDob}).`);
-    } catch {
-      setStatus(`Failed to reset password for ${record.name}.`);
+      replaceRecord("students", doc);
+      setStatus(`Password for ${record.name} (${record.username}) was reset to their date of birth.`);
+    } catch (err) {
+      setStatus(err.message);
     }
   };
 
-  const logout = async () => {
-    clearInMemoryStore();
-    navigate("/");
-  };
-
-  if (!admin) return <main className="admin-loading">Verifying administrator access…</main>;
+  if (!isAdmin) return <Navigate to="/KLEF/3-2/GBS.php" replace />;
 
   return (
     <div className="app-shell page-shell-admin">
@@ -423,7 +247,7 @@ export default function Admin() {
               </div>
             </div>
 
-            <button type="button" className="signout-button" onClick={logout} title="Sign out" aria-label="Sign out">
+            <button type="button" className="signout-button" onClick={signOut} title="Sign out" aria-label="Sign out">
               <LogOut size={16} />
             </button>
           </div>
@@ -458,7 +282,7 @@ export default function Admin() {
         <div className="page-transition" key={active}>
           {active === "Dashboard" && (
             <AdminDashboard
-              summary={summary}
+              summary={data}
               onNavigate={(key) => navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${key}.php`)}
               onQuickCreate={handleQuickCreate}
             />
@@ -473,7 +297,7 @@ export default function Admin() {
               loading={loadingRecords}
               status={status}
               onRefresh={load}
-              onAdd={beginCreate}
+              onAdd={() => beginCreate()}
               onEdit={beginEdit}
               onDelete={remove}
               onResetPassword={resetPassword}
@@ -489,7 +313,7 @@ export default function Admin() {
               loading={loadingRecords}
               status={status}
               onRefresh={load}
-              onAdd={beginCreate}
+              onAdd={() => beginCreate()}
               onEdit={beginEdit}
               onDelete={remove}
             />
@@ -497,6 +321,7 @@ export default function Admin() {
 
           {active === "Buckets" && (
             <BucketsPage
+              courses={data.courses}
               records={records}
               filtered={filtered}
               query={query}
@@ -504,7 +329,7 @@ export default function Admin() {
               loading={loadingRecords}
               status={status}
               onRefresh={load}
-              onAdd={beginCreate}
+              onAdd={() => beginCreate()}
               onEdit={beginEdit}
               onDelete={remove}
             />
@@ -519,14 +344,17 @@ export default function Admin() {
               loading={loadingRecords}
               status={status}
               onRefresh={load}
-              onAdd={beginCreate}
+              onAdd={() => beginCreate()}
               onEdit={beginEdit}
               onDelete={remove}
             />
           )}
 
           {active === "Reset-Password" && (
-            <AdminResetPasswordPage />
+            <AdminResetPasswordPage
+              students={data.students}
+              onReset={(doc) => replaceRecord("students", doc)}
+            />
           )}
 
           {active === "My-Profile" && (
@@ -543,8 +371,10 @@ export default function Admin() {
           fields={fields[active]}
           form={form}
           setForm={setForm}
-          buckets={buckets}
+          buckets={data.buckets}
           onSave={save}
+          error={formError}
+          saving={saving}
           onClose={() => setEditing(null)}
         />
       )}

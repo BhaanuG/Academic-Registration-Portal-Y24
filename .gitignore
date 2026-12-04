@@ -21,3 +21,7 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Any credential file, whatever it is called
+*.env
+!.env.example

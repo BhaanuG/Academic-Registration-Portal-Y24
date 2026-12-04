@@ -1,6 +1,7 @@
 import { useState } from "react";
 import PageHeading from "../../components/common/PageHeading";
 import PasswordInput from "../../components/common/PasswordInput";
+import { request } from "../../services/request";
 import { User, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function AdminProfilePage({ admin }) {
@@ -31,25 +32,15 @@ export default function AdminProfilePage({ admin }) {
     }
     setIsUpdating(true);
     try {
-      const res = await fetch("/portal-api/auth", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "changeAdminPassword", currentPassword, newPassword }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) {
-        setStatus("error");
-        setMessage(data?.message || "Failed to update password.");
-      } else {
-        setCurrentPassword("");
-        setNewPassword("");
-        setConfirmPassword("");
-        setStatus("success");
-        setMessage("Password updated successfully! Use your new password on your next login.");
-      }
-    } catch {
+      await request("auth", { method: "PUT", body: { currentPassword, newPassword } });
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      setStatus("success");
+      setMessage("Password updated successfully! Use your new password on your next login.");
+    } catch (err) {
       setStatus("error");
-      setMessage("Failed to update password. Please try again.");
+      setMessage(err.message);
     } finally {
       setIsUpdating(false);
     }

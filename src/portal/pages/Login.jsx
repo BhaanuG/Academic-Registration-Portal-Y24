@@ -1,159 +1,74 @@
-import { useState, useMemo, useEffect } from "react";
-import { Link, useNavigate } from "react-router";
-import { subscribeToStore } from "../services/api";
+import { useState, useEffect } from "react";
+import { useNavigate } from "react-router";
 import Brand from "../components/common/Brand";
 import DatePicker from "../components/common/DatePicker";
 import PasswordInput from "../components/common/PasswordInput";
 import PortalFooter from "../components/layout/PortalFooter";
 import { useAuth } from "../hooks/useAuth";
-import {
-  createSession,
-  rememberDateOfBirth,
-  hasCustomPassword,
-  verifyAdminPassword,
-  verifyStudentCredential,
-  isAdministratorId,
-  DEFAULT_STUDENT_DOB,
-} from "../services/authService";
-import { findStudentById, hydrateStudents } from "../services/studentData";
-import { getLastRoute } from "../services/studentService";
+import { request } from "../services/request";
+import { findStudentById } from "../services/studentData";
+import { getRegistration } from "../services/registrationService";
 import { portalPath } from "../utils/routes";
 import { isValidStudentId } from "../utils/validation";
 import PasswordSupportModal from "../components/common/PasswordSupportModal";
 
 export default function Login() {
   const navigate = useNavigate();
-  const { studentId: authedId, signIn } = useAuth();
+  const { user, signIn } = useAuth();
   const [studentId, setStudentId] = useState("");
 
+  // Already signed in, or just signed in: resume where the user left off.
   useEffect(() => {
-    if (!authedId) return;
-    if (authedId === "8897337687") {
-      navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php", { replace: true });
-    } else {
-      navigate(portalPath(authedId, "Student", "overview"), { replace: true });
-    }
-  }, [authedId, navigate]);
+    if (!user) return;
+    const destination =
+      user.role === "admin"
+        ? "/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php"
+        : getRegistration(user.username).lastRoute ||
+          portalPath(user.username, findStudentById(user.username)?.name, "overview");
+    navigate(destination, { replace: true });
+  }, [user, navigate]);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
   const [showPasswordSupport, setShowPasswordSupport] = useState(false);
-  const [storeVersion, setStoreVersion] = useState(0);
+
+  // Which credential field this ID uses; the server decides.
+  const [account, setAccount] = useState(null);
+  const isAdmin = account?.role === "admin";
+  const requiresPassword = Boolean(account?.usesPassword);
 
   useEffect(() => {
-    return subscribeToStore((key) => {
-      if (key === "klef-student-passwords" || key === "klef-student-db-overrides") {
-        setStoreVersion((v) => v + 1);
-      }
-    });
-  }, []);
-
-  const isFull10Digits = studentId.length === 10;
-  const [serverRole, setServerRole] = useState(null);
-  const isAdmin = isFull10Digits && serverRole === "admin";
-  const [serverDobReset, setServerDobReset] = useState(null);
-
-  useEffect(() => {
+    setAccount(null);
+    if (!isValidStudentId(studentId)) return;
     let active = true;
-    if (!isFull10Digits) {
-      setServerRole(null);
-      setServerDobReset(null);
-      return;
-    }
-    fetch(`/portal-api/auth?checkId=${encodeURIComponent(studentId)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active) setServerRole(data?.role || null);
-      })
-      .catch(() => {
-        if (active) setServerRole(null);
-      });
-    fetch(`/portal-api/auth?checkDob=${encodeURIComponent(studentId)}`)
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (active) setServerDobReset(data?.dateOfBirth || null);
-      })
-      .catch(() => {
-        if (active) setServerDobReset(null);
-      });
+    request(`auth?checkId=${studentId}`)
+      .then((data) => active && setAccount(data))
+      .catch((err) => active && setError(err.message));
     return () => {
       active = false;
     };
-  }, [studentId, isFull10Digits]);
-
-  const studentHasCustomPassword = useMemo(() => {
-    if (!isFull10Digits || isAdmin) return false;
-    if (serverDobReset) return false;
-    return hasCustomPassword(studentId);
-  }, [studentId, isFull10Digits, isAdmin, serverDobReset, storeVersion]);
-
-  // Determine credential input mode dynamically:
-  // 1. Admin ID: password field
-  // 2. Student ID with changed custom password: password field
-  // 3. Student ID with default credentials: DOB calendar picker
-  const requiresPassword = isAdmin || studentHasCustomPassword;
+  }, [studentId]);
 
   const submit = async (event) => {
     event.preventDefault();
-    if (!isAdmin && !isValidStudentId(studentId)) {
+    if (!isValidStudentId(studentId)) {
       return setError("University ID must contain exactly 10 digits.");
     }
-
-    if (isAdmin) {
-      if (!password) return setError("Enter the administrator password.");
-      const authRes = await fetch("/portal-api/auth", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username: studentId, password }),
-      }).catch(() => null);
-      if (!authRes || !authRes.ok) {
-        return setError("The administrator password entered is incorrect.");
-      }
-
-      setError("");
-      createSession(studentId, "admin");
-      signIn(studentId);
-      navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php");
-      return;
-    }
-
-    const cred = studentHasCustomPassword ? password : dateOfBirth;
-    if (!cred) {
+    const credential = requiresPassword ? password : dateOfBirth;
+    if (!credential) {
       return setError(
-        studentHasCustomPassword
-          ? "Enter your account password."
-          : "Select your date of birth using the calendar."
+        requiresPassword ? "Enter your account password." : "Select your date of birth using the calendar."
       );
     }
-
-    const authRes = await fetch("/portal-api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ username: studentId, password: cred }),
-    }).catch(() => null);
-    const authData = authRes ? await authRes.json().catch(() => null) : null;
-    if (!authRes || !authRes.ok || !authData?.user) {
-      return setError(
-        authData?.message ||
-          (studentHasCustomPassword
-            ? "Incorrect password. Please enter the password configured in your profile."
-            : "The entered Date of Birth does not match university records.")
-      );
-    }
-
     setError("");
-    hydrateStudents([authData.user]);
-    createSession(studentId, "student");
-    const formattedRouteName = (authData.user.name || "Student").trim().replace(/\s+/g, "-");
-    if (dateOfBirth) rememberDateOfBirth(studentId, dateOfBirth);
-    signIn(studentId);
-
-    // Resume exactly where the student left off if they have a saved session/route
-    const savedRoute = getLastRoute(studentId);
-    if (savedRoute && savedRoute.startsWith(`/KLEF/3-2/${studentId}/`)) {
-      navigate(savedRoute);
-    } else {
-      navigate(portalPath(studentId, formattedRouteName, "overview"));
+    setSubmitting(true);
+    try {
+      await request("auth", { method: "POST", body: { username: studentId, password: credential } });
+      await signIn();
+    } catch (err) {
+      setError(err.message);
+      setSubmitting(false);
     }
   };
 
@@ -232,8 +147,8 @@ export default function Login() {
 
               {error && <p className="form-error">{error}</p>}
 
-              <button className="primary-btn wide" type="submit">
-                Sign in
+              <button className="primary-btn wide" type="submit" disabled={submitting}>
+                {submitting ? "Signing in…" : "Sign in"}
               </button>
             </form>
 

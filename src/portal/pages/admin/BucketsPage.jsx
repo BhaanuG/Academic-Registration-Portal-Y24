@@ -14,10 +14,10 @@ import {
   Eye,
   EyeOff,
 } from "lucide-react";
-import { buckets as defaultBuckets } from "../../services/academicData";
 import OverlayPortal from "../../components/common/OverlayPortal";
 
 export default function BucketsPage({
+  courses,
   records,
   onRefresh,
   onAdd,
@@ -47,11 +47,11 @@ export default function BucketsPage({
   // Map bucket code to associated curriculum courses
   const bucketCoursesMap = useMemo(() => {
     const map = {};
-    defaultBuckets.forEach((b) => {
-      map[b.id] = b.subjects || [];
+    courses.forEach((c) => {
+      (map[c.bucket] ||= []).push({ ...c, code: c.courseCode });
     });
     return map;
-  }, []);
+  }, [courses]);
 
   const filteredAndSorted = useMemo(() => {
     let result = [...records];

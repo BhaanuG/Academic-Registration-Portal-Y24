@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import PageHeading from "../components/common/PageHeading";
 import PreferenceSelect from "../components/academic/PreferenceSelect";
-import { buckets, componentNames, faculty, getSubSectionFaculty, sectionBase, sectionFor } from "../services/academicData";
+import { buckets, componentNames, faculty, sectionBase, sectionFor } from "../services/academicData";
 import { RotateCcw, AlertTriangle, CheckCircle2, X, Download, FileText, Users } from "lucide-react";
 import OverlayPortal from "../components/common/OverlayPortal";
 import {
@@ -401,9 +401,6 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                                       const availableLetters = letters.filter(
                                         (letter) => !otherSubVals.includes(letter),
                                       );
-                                      const assignedFac = currentSubVal && baseSec
-                                        ? getSubSectionFaculty(subject.code, baseSec, currentSubVal, component)
-                                        : null;
 
                                       return (
                                         <tr key={rankLabel}>
@@ -424,32 +421,26 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                                             >
                                               <option value="">Select sub-section</option>
                                               {availableLetters.map((letter) => {
-                                                const optFac = baseSec
-                                                  ? getSubSectionFaculty(subject.code, baseSec, letter, component)
-                                                  : null;
                                                 return (
                                                   <option key={letter} value={letter}>
-                                                    S - {baseSec}{letter}{optFac ? ` • ${optFac.name} • ${optFac.id}` : ""}
+                                                    S - {baseSec}{letter}
                                                   </option>
                                                 );
                                               })}
                                               {currentSubVal &&
                                                 !availableLetters.includes(currentSubVal) && (() => {
-                                                  const curFac = baseSec
-                                                    ? getSubSectionFaculty(subject.code, baseSec, currentSubVal, component)
-                                                    : null;
                                                   return (
                                                     <option value={currentSubVal}>
-                                                      S - {baseSec}{currentSubVal}{curFac ? ` • ${curFac.name} • ${curFac.id}` : ""}
+                                                      S - {baseSec}{currentSubVal}
                                                     </option>
                                                   );
                                                 })()}
                                             </select>
                                           </td>
                                           <td className="faculty-col">
-                                            {assignedFac ? (
+                                            {currentSubVal ? (
                                               <span className="faculty-name-assigned">
-                                                {assignedFac.name}
+                                                Assigned by department
                                               </span>
                                             ) : (
                                               <span className="faculty-pending">

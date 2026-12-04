@@ -49,7 +49,7 @@ export default function FacultyPage({
   const courseOptions = useMemo(() => {
     const set = new Set();
     records.forEach((r) => {
-      if (r.courseCode) set.add(r.courseCode);
+      r.courseCode.split(", ").forEach((code) => set.add(code));
     });
     return Array.from(set).sort();
   }, [records]);
@@ -78,7 +78,7 @@ export default function FacultyPage({
     }
 
     if (courseFilter !== "all") {
-      result = result.filter((f) => f.courseCode === courseFilter);
+      result = result.filter((f) => f.courseCode.split(", ").includes(courseFilter));
     }
 
     result.sort((a, b) => {

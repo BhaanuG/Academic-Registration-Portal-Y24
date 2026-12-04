@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
-import { buckets, initialSelections } from "../services/academicData";
+import { buckets } from "../services/academicData";
 import {
   BookOpen,
   Check,
