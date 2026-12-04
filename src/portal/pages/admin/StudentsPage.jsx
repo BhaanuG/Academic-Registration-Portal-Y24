@@ -464,19 +464,7 @@ export default function StudentsPage({
                   </div>
                 )}
 
-                <div className="drawer-actions">
-                  <button
-                    type="button"
-                    className="primary-btn w-full flex items-center justify-center gap-2"
-                    onClick={() => {
-                      onEdit(selectedStudent);
-                      setSelectedStudent(null);
-                    }}
-                  >
-                    <Pencil size={15} />
-                    <span>Edit Profile Details</span>
-                  </button>
-                </div>
+
               </div>
             </aside>
           </div>

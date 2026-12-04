@@ -380,20 +380,8 @@ export default function FacultyPage({
                   <h3>Allocation Information</h3>
                   <dl className="drawer-dl">
                     <div>
-                      <dt>Assigned Course</dt>
-                      <dd>{selectedFaculty.courseCode ? `${selectedFaculty.courseCode} - ${selectedFaculty.courseName}` : selectedFaculty.courseName}</dd>
-                    </div>
-                    <div>
                       <dt>Class Section</dt>
-                      <dd>Section {selectedFaculty.section?.toString().startsWith("S-") || selectedFaculty.section?.toString().startsWith("S") ? selectedFaculty.section : `S-${selectedFaculty.section}`}</dd>
-                    </div>
-                    <div>
-                      <dt>Components</dt>
-                      <dd>
-                        {(Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
-                          .filter(Boolean)
-                          .join(", ") || "L"}
-                      </dd>
+                      <dd>{selectedFaculty.section || "—"}</dd>
                     </div>
                     <div>
                       <dt>Department</dt>
@@ -402,18 +390,23 @@ export default function FacultyPage({
                   </dl>
                 </div>
 
-                <div className="drawer-actions">
-                  <button
-                    type="button"
-                    className="primary-btn w-full flex items-center justify-center gap-2"
-                    onClick={() => {
-                      onEdit(selectedFaculty);
-                      setSelectedFaculty(null);
-                    }}
-                  >
-                    <Pencil size={15} />
-                    <span>Edit Faculty Allocation</span>
-                  </button>
+                <div className="drawer-section">
+                  <h3>Assigned Courses &amp; Components</h3>
+                  <dl className="drawer-dl">
+                    {(Array.isArray(selectedFaculty.subjects) && selectedFaculty.subjects.length > 0
+                      ? selectedFaculty.subjects
+                      : [selectedFaculty.courseCode ? `${selectedFaculty.courseCode} · ${selectedFaculty.courseName}` : selectedFaculty.courseName].filter(Boolean)
+                    ).map((subj, i) => (
+                      <div key={`${subj}-${i}`}>
+                        <dt>{subj}</dt>
+                        <dd>
+                          {(Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
+                            .filter(Boolean)
+                            .join(", ") || "L"}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
                 </div>
               </div>
             </aside>
