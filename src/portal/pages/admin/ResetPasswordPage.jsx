@@ -10,7 +10,9 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
+import { useAutoClear } from "../../hooks/useAutoClear";
 import { request } from "../../services/request";
+import StudentLoginDialog from "./StudentLoginDialog";
 
 export default function AdminResetPasswordPage({ students }) {
   const [identifier, setIdentifier] = useState("");
@@ -22,6 +24,8 @@ export default function AdminResetPasswordPage({ students }) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [message, setMessage] = useState(null);
   const [showConfirmModal, setShowConfirmModal] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  useAutoClear(message, () => setMessage(null));
   // Perform search / lookup when identifier changes
   useEffect(() => {
     const cleanId = identifier.trim();
@@ -216,6 +220,21 @@ export default function AdminResetPasswordPage({ students }) {
           </div>
         </form>
       </div>
+
+      {/* Kept below the fold on purpose: it shows a student's password. */}
+      <div className="mt-[90vh] flex flex-col items-center gap-2 pb-6">
+        <button type="button" className="secondary-btn" disabled={!matchedAccount} onClick={() => setShowLogin(true)}>
+          <KeyRound size={16} />
+          <span>Login with Student ID</span>
+        </button>
+        {!matchedAccount && <span className="admin-field-helper">Enter a Student ID at the top of this page first.</span>}
+      </div>
+      {showLogin && matchedAccount && (
+        <StudentLoginDialog
+          student={students.find((s) => s.username === matchedAccount.identifier)}
+          onClose={() => setShowLogin(false)}
+        />
+      )}
 
       {/* Confirmation Modal */}
       {showConfirmModal && matchedAccount && (

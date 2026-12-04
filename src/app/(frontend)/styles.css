@@ -74,9 +74,19 @@
   }
 }
 
+/* No up/down scroll bars. Wide tables keep their sideways bar, the only hint that there is more. */
 * {
-  scrollbar-width: thin;
+  scrollbar-width: none;
   scrollbar-color: #a9b5c3 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 0;
+}
+
+.admin-table-container,
+.my-preferences-table-wrap {
+  scrollbar-width: thin;
 }
 
 .brand {

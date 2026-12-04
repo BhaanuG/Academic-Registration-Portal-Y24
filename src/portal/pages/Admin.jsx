@@ -26,6 +26,7 @@ import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
 import { useAuth } from "../hooks/useAuth";
+import { useAutoClear } from "../hooks/useAutoClear";
 import { HOME } from "../utils/routes";
 import { request } from "../services/request";
 import {
@@ -66,6 +67,9 @@ export default function Admin() {
   const [loadingRecords, setLoadingRecords] = useState(true);
   const [menuOpen, setMenuOpen] = useState(false);
   const resource = resources[active];
+  // An admin's new password is random and shown only once, so that message stays until they leave the page.
+  useAutoClear(resource === "admins" && /^(Record saved\. )?Password for/.test(status) ? "" : status, () => setStatus(""));
+  useAutoClear(formError, () => setFormError(""));
   const records = data[resource] || [];
 
   useEffect(() => {

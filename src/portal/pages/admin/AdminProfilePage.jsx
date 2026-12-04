@@ -1,7 +1,10 @@
 import { useState } from "react";
 import PageHeading from "../../components/common/PageHeading";
 import PasswordInput from "../../components/common/PasswordInput";
+import PasswordRules from "../../components/common/PasswordRules";
+import { useAutoClear } from "../../hooks/useAutoClear";
 import { request } from "../../services/request";
+import { weakPassword } from "../../utils/validation";
 import { User, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function AdminProfilePage({ admin }) {
@@ -11,6 +14,7 @@ export default function AdminProfilePage({ admin }) {
   const [status, setStatus] = useState("");
   const [message, setMessage] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+  useAutoClear(message, () => setMessage(""));
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
@@ -21,9 +25,10 @@ export default function AdminProfilePage({ admin }) {
       setMessage("New passwords do not match.");
       return;
     }
-    if (newPassword.length < 8) {
+    const problem = weakPassword(newPassword);
+    if (problem) {
       setStatus("error");
-      setMessage("New password must be at least 8 characters.");
+      setMessage(problem);
       return;
     }
     setIsUpdating(true);
@@ -112,6 +117,7 @@ export default function AdminProfilePage({ admin }) {
               placeholder="Minimum 8 characters"
               required
             />
+            <PasswordRules password={newPassword} />
           </div>
           <div className="field-block">
             <span className="field-label">Confirm New Password</span>

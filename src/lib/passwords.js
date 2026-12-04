@@ -36,6 +36,12 @@ export async function issueFirstPassword(mobileNumber) {
 
 const lastTenDigits = (mobileNumber) => String(mobileNumber || '').replace(/\D/g, '').slice(-10)
 
+/** The student's password if it is still their mobile number. One they chose cannot be read back: null. */
+export async function currentNumberPassword(student) {
+  const number = lastTenDigits(student.mobileNumber)
+  return number.length === 10 && student.passwordHash && (await verifyPassword(number, student.passwordHash)) ? number : null
+}
+
 /**
  * When a student's mobile number changes, the password follows it, unless the student chose their own.
  * Returns the new password with the update that stores it, or null if the password stays.
@@ -43,7 +49,7 @@ const lastTenDigits = (mobileNumber) => String(mobileNumber || '').replace(/\D/g
 export async function passwordForNewNumber(student, mobileNumber) {
   const [before, after] = [lastTenDigits(student.mobileNumber), lastTenDigits(mobileNumber)]
   if (after.length !== 10 || after === before) return null
-  if (before.length === 10 && student.passwordHash && !(await verifyPassword(before, student.passwordHash))) return null
+  if (before.length === 10 && student.passwordHash && !(await currentNumberPassword(student))) return null
   const { password, fields } = await issueFirstPassword(after)
   // Matching the old hash: a password the student chooses at this very moment wins.
   return { password, update: { filter: { _id: student._id, passwordHash: student.passwordHash }, update: { $set: fields } } }

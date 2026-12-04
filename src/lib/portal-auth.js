@@ -49,10 +49,10 @@ export async function getAccount() {
   const session = readToken((await cookies()).get(COOKIE)?.value)
   if (!session) return null
   const db = await getDb()
-  await limitAccount(db, session)
-  const account = await db
-    .collection(accountCollection(session.role))
-    .findOne({ _id: session.username })
+  const [account] = await Promise.all([
+    db.collection(accountCollection(session.role)).findOne({ _id: session.username }),
+    limitAccount(db, session),
+  ])
   if (!account?.passwordHash || session.credential !== sign(account.passwordHash)) return null
   return { ...account, role: session.role }
 }

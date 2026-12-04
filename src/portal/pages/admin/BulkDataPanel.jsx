@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { AlertCircle, Download, Upload } from "lucide-react";
+import { useAutoClear } from "../../hooks/useAutoClear";
 import { request } from "../../services/request";
 import { bulkExports, downloadExport } from "./bulkExport";
 import { bulkImports, importFile } from "./bulkImport";
@@ -22,6 +23,8 @@ export default function BulkDataPanel({ onImported }) {
   const [replace, setReplace] = useState(false);
   const [result, setResult] = useState(null); // { message, problems?, failed? }
   const [history, setHistory] = useState([]);
+  // Progress stays while working, and the list of wrong rows stays so it can be worked through.
+  useAutoClear(busy || result?.problems ? null : result, () => setResult(null));
 
   const loadHistory = () => request("imports").then(({ docs }) => setHistory(docs), () => {});
   useEffect(() => {

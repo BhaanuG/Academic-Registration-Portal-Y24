@@ -1,7 +1,9 @@
 import { useState, useMemo } from "react";
 import PageHeading from "../components/common/PageHeading";
 import PasswordInput from "../components/common/PasswordInput";
-import { passwordsMatch } from "../utils/validation";
+import PasswordRules from "../components/common/PasswordRules";
+import { useAutoClear } from "../hooks/useAutoClear";
+import { passwordsMatch, weakPassword } from "../utils/validation";
 import { findStudentById } from "../services/studentData";
 import { request } from "../services/request";
 import { CheckCircle2, User, KeyRound, AlertCircle, Shield } from "lucide-react";
@@ -41,6 +43,7 @@ export default function Profile({ studentId }) {
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [isUpdating, setIsUpdating] = useState(false);
+  useAutoClear(passwordMessage, () => setPasswordMessage(""));
 
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
@@ -56,9 +59,10 @@ export default function Profile({ studentId }) {
         return;
       }
 
-      if (newPassword.length < 8) {
+      const problem = weakPassword(newPassword);
+      if (problem) {
         setPasswordStatus("error");
-        setPasswordMessage("New password must be at least 8 characters.");
+        setPasswordMessage(problem);
         setIsUpdating(false);
         return;
       }
@@ -207,7 +211,7 @@ export default function Profile({ studentId }) {
             </div>
 
             <p className="security-desc">
-              Ensure your account is protected with a secure password containing at least 8 characters.
+              Ensure your account is protected with a strong password.
             </p>
 
             <form className="security-form" onSubmit={handlePasswordSubmit}>
@@ -234,6 +238,7 @@ export default function Profile({ studentId }) {
                   placeholder="Enter new secure password"
                   required
                 />
+                <PasswordRules password={newPassword} />
               </div>
 
               {/* Confirm New Password Field */}

@@ -1,7 +1,8 @@
-import { createContext, useCallback, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { request } from "../services/request";
 import { hydrateStudent } from "../services/studentData";
 import { hydrateAcademicData } from "../services/academicData";
+import { HOME } from "../utils/routes";
 import { flushRegistration, hydrateRegistration } from "../services/registrationService";
 
 export const AuthContext = createContext(null);
@@ -12,19 +13,26 @@ export function AuthProvider({ children }) {
   const [showGuidelines, setShowGuidelines] = useState(false);
 
   // Pages only render once this succeeds, so they never see (or save) empty data.
+  const open = useCallback((data) => {
+    hydrateStudent(data.student);
+    hydrateAcademicData({ faculty: data.faculty || [], buckets: data.buckets || [] });
+    hydrateRegistration(data.student?.username, data.registration);
+    setUser(data.user);
+    setStatus("ready");
+  }, []);
+
+  const signedIn = useRef(false);
   const load = useCallback(async () => {
-    setStatus("loading");
+    // Only the sign-in page can be shown before we know who this is.
+    const onSignInPage = ["/", HOME].includes(window.location.pathname);
+    setStatus(onSignInPage ? "ready" : "loading");
     try {
       const data = await request("auth");
-      hydrateStudent(data.student);
-      hydrateAcademicData({ faculty: data.faculty || [], buckets: data.buckets || [] });
-      hydrateRegistration(data.student?.username, data.registration);
-      setUser(data.user);
-      setStatus("ready");
+      if (!signedIn.current) open(data); // else the sign-in form was quicker than this check
     } catch {
-      setStatus("error");
+      if (!onSignInPage) setStatus("error");
     }
-  }, []);
+  }, [open]);
 
   useEffect(() => {
     load();
@@ -36,20 +44,22 @@ export function AuthProvider({ children }) {
       user,
       showGuidelines,
       dismissGuidelines: () => setShowGuidelines(false),
-      async signIn() {
+      signIn(data) {
+        signedIn.current = true;
         setShowGuidelines(true);
-        await load();
+        open(data);
       },
       async signOut() {
         if (!(await flushRegistration()) && !window.confirm("Your latest changes could not be saved. Sign out and lose them?")) return;
         await request("auth", { method: "DELETE" });
+        signedIn.current = false;
         hydrateStudent(null);
         hydrateRegistration(null);
         setUser(null);
         setShowGuidelines(false);
       },
     }),
-    [user, showGuidelines, load],
+    [user, showGuidelines, open],
   );
 
   return (

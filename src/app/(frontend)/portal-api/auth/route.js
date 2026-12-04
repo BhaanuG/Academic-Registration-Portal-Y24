@@ -4,6 +4,7 @@ import { hashPassword, issueFirstPassword, verifyPassword } from '@/lib/password
 import { accountCollection, endSession, getAccount, requireAccount, startSession } from '@/lib/portal-auth'
 import { limitPasswordCheck } from '@/lib/rate-limit'
 import { cleanRegistration, toAdminRow } from '@/lib/records'
+import { weakPassword } from '@/portal/utils/validation'
 
 const isId = (value) => typeof value === 'string' && /^\d{10}$/.test(value)
 const publicUser = (a) => ({
@@ -13,22 +14,19 @@ const publicUser = (a) => ({
   ...(a.role === 'admin' && { email: a.email }),
 })
 
-export const GET = handler(async () => {
-  const account = await getAccount()
-  if (!account) return { user: null }
+/** Everything the portal needs to open for this account. */
+async function openPortal(db, account) {
   if (account.role === 'admin') return { user: publicUser(account) }
 
-  const db = await getDb()
-  const [catalogue, everything, registration] = await Promise.all([
+  const [{ visible, everything }, registration] = await Promise.all([
     loadCatalogue(db),
-    loadCatalogue(db, { withHidden: true }),
     db.collection('registrations').findOne({ _id: account._id }),
   ])
   const { role, ...student } = account
   return {
     user: publicUser(account),
     student: toAdminRow.students(student),
-    ...catalogue,
+    ...visible,
     registration: {
       // Choices whose course or lecturer has since been removed show as pending, to be chosen again.
       ...cleanRegistration(registration, everything, registration || {}),
@@ -36,6 +34,11 @@ export const GET = handler(async () => {
       version: { writer: registration?.writer ?? null, seq: registration?.seq ?? null },
     },
   }
+}
+
+export const GET = handler(async () => {
+  const account = await getAccount()
+  return account ? openPortal(await getDb(), account) : { user: null }
 })
 
 export const POST = handler(async (request) => {
@@ -47,35 +50,36 @@ export const POST = handler(async (request) => {
   }
 
   const db = await getDb()
-  const clearAttempts = await limitPasswordCheck(db, request, username)
-
-  const admin = await db.collection('admins').findOne({ _id: username })
+  const [clearAttempts, admin, student] = await Promise.all([
+    limitPasswordCheck(db, request, username),
+    db.collection('admins').findOne({ _id: username }),
+    db.collection('students').findOne({ _id: username }),
+  ])
   const role = admin ? 'admin' : 'student'
-  const account = admin || (await db.collection('students').findOne({ _id: username }))
+  const account = admin || student
   const valid = await verifyPassword(password, account?.passwordHash)
   if (!account?.passwordHash || !valid) {
     throw new HttpError(401, 'The ID or password entered is incorrect.')
   }
 
-  await clearAttempts()
+  clearAttempts()
   await startSession(role, username, account.passwordHash)
-  return { user: publicUser({ ...account, role }) }
+  return openPortal(db, { ...account, role })
 })
 
 /** Change your own password (optional, from My Profile). */
 export const PUT = handler(async (request) => {
   const account = await requireAccount()
   const { currentPassword, newPassword } = (await request.json().catch(() => null)) || {}
-  if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 200) {
-    throw new HttpError(400, 'New password must be at least 8 characters.')
-  }
+  const problem = typeof newPassword === 'string' && newPassword.length <= 200 ? weakPassword(newPassword) : 'Enter a new password.'
+  if (problem) throw new HttpError(400, problem)
   const db = await getDb()
   if (typeof currentPassword !== 'string') throw new HttpError(400, 'Enter your current password.')
   const clearAttempts = await limitPasswordCheck(db, request, account._id)
   if (!(await verifyPassword(currentPassword, account.passwordHash))) {
     throw new HttpError(400, 'The current password entered is incorrect.')
   }
-  await clearAttempts()
+  clearAttempts()
   if (await verifyPassword(newPassword, account.passwordHash)) {
     throw new HttpError(400, 'Choose a password different from the current one.')
   }

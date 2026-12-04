@@ -4,6 +4,7 @@ import Brand from "../components/common/Brand";
 import PasswordInput from "../components/common/PasswordInput";
 import PortalFooter from "../components/layout/PortalFooter";
 import { useAuth } from "../hooks/useAuth";
+import { useAutoClear } from "../hooks/useAutoClear";
 import { request } from "../services/request";
 import { findStudentById } from "../services/studentData";
 import { getRegistration } from "../services/registrationService";
@@ -29,6 +30,7 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  useAutoClear(error, () => setError(""));
   const [showPasswordSupport, setShowPasswordSupport] = useState(false);
 
   const submit = async (event) => {
@@ -40,8 +42,7 @@ export default function Login() {
     setError("");
     setSubmitting(true);
     try {
-      await request("auth", { method: "POST", body: { username: studentId, password } });
-      await signIn();
+      signIn(await request("auth", { method: "POST", body: { username: studentId, password } }));
     } catch (err) {
       setError(err.message);
       setSubmitting(false);

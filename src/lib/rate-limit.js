@@ -1,3 +1,4 @@
+import { after } from 'next/server'
 import { HttpError } from './db'
 
 const MINUTE = 60 * 1000
@@ -23,12 +24,15 @@ export async function hit(db, { key, windowMs = MINUTE, max, message }) {
 export const limitAccount = (db, { role, username }) =>
   hit(db, { key: `api|${role}|${username}`, max: 300, message: 'Too many requests. Please wait a minute.' })
 
-/** Sign-in and password checks. Call the returned function once the password proved correct. */
+/**
+ * Sign-in and password checks. Call the returned function once the password proved correct.
+ * Counters that do not depend on each other are updated together: every trip to the database counts.
+ */
 export async function limitPasswordCheck(db, request, username) {
   const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
   await hit(db, { key: `login|${ip}`, max: 1000, message: 'The portal is busy on this network. Please wait a minute.' })
   // Failures across all accounts: stops one address trying common passwords on everyone.
-  const failures = await hit(db, {
+  const failureCount = hit(db, {
     key: `fail|${ip}`,
     windowMs: 60 * MINUTE,
     max: 300,
@@ -36,12 +40,13 @@ export async function limitPasswordCheck(db, request, username) {
   })
   // Per account and network address, so nobody can lock a student out from elsewhere. Someone on
   // the same address still can, slowly, since refused attempts do not reach the daily limit.
-  const short = await hit(db, {
+  const shortCount = hit(db, {
     key: `fail|${ip}|${username}`,
     windowMs: 5 * MINUTE,
     max: 10,
     message: 'Too many attempts. Try again in 5 minutes.',
   })
+  const [failures, short] = await Promise.all([failureCount, shortCount])
   const daily = await hit(db, {
     key: `fail|${ip}|${username}`,
     windowMs: 24 * 60 * MINUTE,
@@ -49,9 +54,12 @@ export async function limitPasswordCheck(db, request, username) {
     message: 'Too many attempts today. Try again tomorrow or contact the administrator.',
   })
   const counters = db.collection('rate_limits')
+  // Cleared after the answer is sent, so the student does not wait for it.
   return () =>
-    Promise.all([
-      counters.updateOne({ _id: failures }, { $inc: { count: -1 } }),
-      counters.deleteMany({ _id: { $in: [short, daily] } }),
-    ])
+    after(() =>
+      Promise.all([
+        counters.updateOne({ _id: failures }, { $inc: { count: -1 } }),
+        counters.deleteMany({ _id: { $in: [short, daily] } }),
+      ]),
+    )
 }

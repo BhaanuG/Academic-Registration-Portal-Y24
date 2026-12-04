@@ -202,12 +202,12 @@ test('a session is tied to the credential it was opened with', async () => {
 test('password change signs out other devices', async () => {
   const [b, otherDevice] = [await signIn(B, 'pass-of-b'), await signIn(B, 'pass-of-b')]
   const change = async (currentPassword, newPassword) => (await b('PUT', 'auth', { currentPassword, newPassword })).status
-  assert.equal(await change('wrong', 'brand-new-pass'), 400)
-  assert.equal(await change(undefined, 'brand-new-pass'), 400)
+  assert.equal(await change('wrong', 'Brand-new-1'), 400)
+  assert.equal(await change(undefined, 'Brand-new-1'), 400)
   assert.equal(await change('pass-of-b', 'short'), 400)
   assert.equal(await change('pass-of-b', 'pass-of-b'), 400)
-  assert.equal(await change('pass-of-b', '20070101'), 200) // only length is checked
-  assert.equal(await change('20070101', 'brand-new-pass'), 200)
+  for (const weak of ['20070101', 'alllowercase1!', 'ALLUPPERCASE1!', 'NoNumber!', 'NoSymbol123', 'Ab1!']) assert.equal(await change('pass-of-b', weak), 400, weak)
+  assert.equal(await change('pass-of-b', 'Brand-new-1'), 200)
   assert.equal((await b('GET', 'auth')).user.username, B)
   assert.equal((await otherDevice('GET', 'auth')).user, null)
   assert.equal((await client()('POST', 'auth', { username: B, password: 'pass-of-b' })).status, 401)
@@ -215,19 +215,19 @@ test('password change signs out other devices', async () => {
 
 test('a reset gives a working password that the owner may change', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
-  const before = await signIn(B, 'brand-new-pass')
+  const before = await signIn(B, 'Brand-new-1')
   const { firstPassword, doc } = await admin('PATCH', 'auth', { studentId: B })
   assert.match(firstPassword, /^[2-9A-HJKMNP-Z]{10}$/)
   assert.ok(!JSON.stringify(doc).includes('passwordHash'))
   assert.equal((await before('GET', 'auth')).user, null)
-  assert.equal((await client()('POST', 'auth', { username: B, password: 'brand-new-pass' })).status, 401)
+  assert.equal((await client()('POST', 'auth', { username: B, password: 'Brand-new-1' })).status, 401)
 
   const b = await signIn(B, firstPassword)
   assert.equal((await b('GET', 'auth')).student.username, B)
   assert.equal((await (await openTab(b))({ selections: { C0: 'X2' } })).status, 200)
   await signIn(B, firstPassword) // it keeps working
-  assert.equal((await b('PUT', 'auth', { newPassword: 'my-own-pass' })).status, 400)
-  assert.equal((await b('PUT', 'auth', { currentPassword: firstPassword, newPassword: 'my-own-pass' })).status, 200)
+  assert.equal((await b('PUT', 'auth', { newPassword: 'My-own-pass1' })).status, 400)
+  assert.equal((await b('PUT', 'auth', { currentPassword: firstPassword, newPassword: 'My-own-pass1' })).status, 200)
   assert.equal((await client()('POST', 'auth', { username: B, password: firstPassword })).status, 401)
 })
 
@@ -258,7 +258,7 @@ test('admin changes persist and reach students', async () => {
   assert.equal(created.firstPassword, '9876543210')
   const added = await signIn('2400000009', created.firstPassword)
   assert.equal((await added('PUT', 'auth', { currentPassword: '9876543210', newPassword: '9876543210' })).status, 400)
-  assert.equal((await added('PUT', 'auth', { currentPassword: '9876543210', newPassword: 'added-pass' })).status, 200)
+  assert.equal((await added('PUT', 'auth', { currentPassword: '9876543210', newPassword: 'Added-pass1' })).status, 200)
   assert.equal((await client()('POST', 'auth', { username: '2400000009', password: '9876543210' })).status, 401)
   assert.equal((await (await openTab(added))({ selections: { C0: 'X2' } })).status, 200)
   assert.ok((await list('registrations')).some((r) => r._id === '2400000009'))
@@ -270,6 +270,23 @@ test('admin changes persist and reach students', async () => {
   assert.equal((await admin('DELETE', 'students?id=2400000009')).status, 200)
   assert.equal((await added('GET', 'auth')).user, null)
   assert.ok(!(await list('registrations')).some((r) => r._id === '2400000009'))
+})
+
+test('admins see a password only while it is the mobile number', async () => {
+  const admin = await signIn(ADMIN, 'admin-pass')
+  const id = '2400000060'
+  await admin('POST', 'students', { username: id, name: 'Look Up', dateOfBirth: '2006-01-01', cluster: 'Cluster 1', mobileNumber: '+91 90000 66666' })
+  assert.equal((await admin('GET', `students?id=${id}`)).password, '9000066666')
+  const student = client()
+  const opened = await student('POST', 'auth', { username: id, password: '9000066666' })
+  assert.deepEqual([opened.student.username, opened.buckets.length > 0, opened.registration.selections], [id, true, {}]) // one request opens the portal
+  assert.equal((await student('GET', `students?id=${id}`)).status, 403)
+  assert.equal((await student('PUT', 'auth', { currentPassword: '9000066666', newPassword: 'Secret-77' })).status, 200)
+  assert.equal((await admin('GET', `students?id=${id}`)).password, null)
+  assert.equal((await admin('PATCH', 'auth', { studentId: id })).firstPassword, '9000066666')
+  assert.equal((await admin('GET', `students?id=${id}`)).password, '9000066666')
+  assert.equal((await admin('GET', 'students?id=2400000999')).status, 404)
+  await admin('DELETE', `students?id=${id}`)
 })
 
 test('bulk exports match what students chose', async () => {
@@ -362,10 +379,10 @@ test('bulk import overwrites by ID, never duplicates, and is logged', async () =
   const row = (await admin('GET', 'students')).docs.find((s) => s.id === '2400000050')
   assert.equal((await admin('PUT', 'students?id=2400000050', { ...row, mobileNumber: '9000022222' })).firstPassword, '9000022222')
   const own = await signIn('2400000050', '9000022222')
-  await own('PUT', 'auth', { currentPassword: '9000022222', newPassword: 'chosen-pass' })
+  await own('PUT', 'auth', { currentPassword: '9000022222', newPassword: 'Chosen-pass1' })
   await save('students', number('9000033333'))
   assert.equal((await admin('PUT', 'students?id=2400000050', { ...row, mobileNumber: '9000044444' })).firstPassword, undefined)
-  await signIn('2400000050', 'chosen-pass')
+  await signIn('2400000050', 'Chosen-pass1')
 
   // All problems are listed with their rows, and nothing is saved.
   const good = { username: '2400000051', name: 'X', dateOfBirth: '2006-01-01', cluster: 'Cluster 1', mobileNumber: '9876543210' }

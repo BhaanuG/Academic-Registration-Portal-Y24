@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { issueFirstPassword, passwordForNewNumber } from '@/lib/passwords'
+import { currentNumberPassword, issueFirstPassword, passwordForNewNumber } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
@@ -40,7 +40,7 @@ async function readRecord(request, db, resource) {
   return { ...record, updatedAt: new Date() }
 }
 
-export const GET = handler(async (_request, { params }) => {
+export const GET = handler(async (request, { params }) => {
   const { resource } = await params
   if (resource === 'registrations') {
     await requireAccount('admin')
@@ -59,6 +59,12 @@ export const GET = handler(async (_request, { params }) => {
   }
   await adminResource(params)
   const db = await getDb()
+  const studentId = resource === 'students' && new URL(request.url).searchParams.get('id')
+  if (studentId) {
+    const student = await db.collection('students').findOne({ _id: studentId })
+    if (!student) throw new HttpError(404, 'Student record not found.')
+    return { password: await currentNumberPassword(student) }
+  }
   const docs = await db.collection(resource).find().sort({ sortOrder: 1, _id: 1 }).toArray()
   return { docs: await rows(db, resource, docs) }
 })
@@ -266,11 +272,11 @@ async function saveRegistration(request) {
 
   const db = await getDb()
   const registrations = db.collection('registrations')
-  const [catalogue, saved] = await Promise.all([
-    loadCatalogue(db, { withHidden: true }),
+  const [{ everything }, saved] = await Promise.all([
+    loadCatalogue(db),
     registrations.findOne({ _id: account._id }),
   ])
-  const registration = cleanRegistration(body, catalogue, saved || {})
+  const registration = cleanRegistration(body, everything, saved || {})
   const route = typeof body.lastRoute === 'string' ? body.lastRoute.slice(0, 300) : ''
   registration.lastRoute = route.startsWith(`/3-2/${account._id}/`) ? route : null
 
