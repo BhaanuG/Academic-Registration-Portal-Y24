@@ -13,7 +13,19 @@ export function AuthProvider({ children }) {
   const [authChecked, setAuthChecked] = useState(() => Boolean(getAuthenticatedStudent()));
 
   useEffect(() => {
-    if (studentId) return;
+    if (authChecked && (!studentId || dataReady)) return;
+    const timer = setTimeout(() => {
+      setAuthChecked(true);
+      setDataReady(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [authChecked, studentId, dataReady]);
+
+  useEffect(() => {
+    if (studentId) {
+      setAuthChecked(true);
+      return;
+    }
     let active = true;
     fetch("/portal-api/auth")
       .then((res) => (res.ok ? res.json() : null))
