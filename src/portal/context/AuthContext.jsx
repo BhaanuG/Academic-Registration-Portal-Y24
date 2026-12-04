@@ -51,23 +51,20 @@ export function AuthProvider({ children }) {
     }
     let active = true;
     setDataReady(false);
-    Promise.all([
-      fetch("/portal-api/students").then((r) => (r.ok ? r.json() : null)),
-      fetch("/portal-api/faculty").then((r) => (r.ok ? r.json() : null)),
-      fetch("/portal-api/buckets").then((r) => (r.ok ? r.json() : null)),
-    ])
-      .then(([sData, fData, bData]) => {
-        if (!active) return;
-        if (sData?.docs?.length) {
-          hydrateStudents(sData.docs);
-          writeLocalRecord("klef-admin-students", sData.docs, true);
+    fetch("/portal-api/auth?bootstrap=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (data.students?.length) {
+          hydrateStudents(data.students);
+          writeLocalRecord("klef-admin-students", data.students, true);
         }
-        if (fData?.docs?.length || bData?.docs?.length) {
-          hydrateAcademicData({ faculty: fData?.docs || [], buckets: bData?.docs || [] });
-          if (fData?.docs?.length) writeLocalRecord("klef-admin-faculty", fData.docs, true);
-          if (bData?.docs?.length) {
-            writeLocalRecord("klef-admin-buckets", bData.docs, true);
-            const courses = bData.docs.flatMap((b) =>
+        if (data.faculty?.length || data.buckets?.length) {
+          hydrateAcademicData({ faculty: data.faculty || [], buckets: data.buckets || [] });
+          if (data.faculty?.length) writeLocalRecord("klef-admin-faculty", data.faculty, true);
+          if (data.buckets?.length) {
+            writeLocalRecord("klef-admin-buckets", data.buckets, true);
+            const courses = data.buckets.flatMap((b) =>
               (b.subjects || []).map((s) => ({
                 ...s,
                 id: s.code,

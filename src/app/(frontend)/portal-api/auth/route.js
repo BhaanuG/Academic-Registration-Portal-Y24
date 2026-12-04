@@ -139,6 +139,53 @@ export async function GET(request) {
     return NextResponse.json({ ok: true, entries: safeEntries })
   }
   if (!user) return error('Not signed in.', 401)
+  if (searchParams.get('bootstrap') === '1') {
+    const client = getTursoClient()
+    if (!client) return error('Database not configured.', 500)
+    const [sRes, fRes, bRes] = await Promise.all([
+      user.role === 'admin'
+        ? client.execute('SELECT * FROM students')
+        : client.execute({ sql: 'SELECT * FROM students WHERE username = ?', args: [user.username] }),
+      client.execute('SELECT * FROM faculty'),
+      client.execute('SELECT * FROM buckets'),
+    ])
+    const students = sRes.rows.map((r) => ({
+      id: `student-${r.username}`,
+      username: r.username,
+      name: r.name,
+      department: r.department,
+      specialization: r.specialization,
+      cluster: r.cluster,
+      batch: r.batch,
+      year: r.year,
+      gender: r.gender,
+      dateOfBirth: r.date_of_birth,
+      residencyStatus: r.residency_status,
+      parentName: r.parent_name,
+      parentPhoneNumber: r.parent_phone,
+      universityEmail: r.university_email,
+      mobileNumber: r.mobile_number,
+      passwordHash: r.password_hash,
+      counselor: (() => { try { return JSON.parse(String(r.counselor_json || '{}')) } catch { return {} } })(),
+    }))
+    const faculty = fRes.rows.map((r) => ({
+      id: r.id,
+      employeeId: r.id,
+      facultyName: r.name,
+      designation: r.designation,
+      department: r.department,
+      section: r.section,
+      component: (() => { try { return JSON.parse(String(r.components_json || '[]')) } catch { return [] } })(),
+      subjects: (() => { try { return JSON.parse(String(r.subjects_json || '[]')) } catch { return [] } })(),
+    }))
+    const buckets = bRes.rows.map((r) => ({
+      id: r.id,
+      short: r.short,
+      title: r.title,
+      subjects: (() => { try { return JSON.parse(String(r.subjects_json || '[]')) } catch { return [] } })(),
+    }))
+    return NextResponse.json({ ok: true, students, faculty, buckets })
+  }
   return NextResponse.json({ ok: true, user })
 }
 
