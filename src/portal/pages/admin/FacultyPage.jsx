@@ -393,7 +393,7 @@ export default function FacultyPage({
 
                 <div className="drawer-section">
                   <h3>Assigned Courses &amp; Components</h3>
-                  <dl className="drawer-dl">
+                  <div className="divide-y divide-slate-100">
                     {(() => {
                       const codes = String(selectedFaculty.courseCode || "")
                         .split(",")
@@ -414,13 +414,15 @@ export default function FacultyPage({
                         .filter(Boolean)
                         .join(", ") || "L";
                       return rows.map((label, i) => (
-                        <div key={`${label}-${i}`}>
-                          <dt>{label}</dt>
-                          <dd>{comps}</dd>
+                        <div key={`${label}-${i}`} className="grid grid-cols-[1fr_auto] items-center gap-4 py-2 text-sm">
+                          <span className="font-medium text-slate-800">{label}</span>
+                          <span className="font-mono text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-0.5 rounded">
+                            {comps}
+                          </span>
                         </div>
                       ));
                     })()}
-                  </dl>
+                  </div>
                 </div>
               </div>
             </aside>
