@@ -3,7 +3,7 @@ import { Save, X } from "lucide-react";
 import OverlayPortal from "../../components/common/OverlayPortal";
 
 // Records are keyed by this field, so it is fixed once created.
-const idFieldByPage = { Students: "username", Faculty: "employeeId", Buckets: "code", Courses: "courseCode" };
+const idFieldByPage = { Students: "username", Faculty: "employeeId", Buckets: "code", Courses: "courseCode", Admins: "username" };
 
 export default function RecordModal({
   editing,

@@ -344,6 +344,36 @@ test('bulk import adds and updates without touching the rest', async () => {
   await admin('DELETE', 'students?id=2400000050')
 })
 
+test('admins can manage admin accounts but not lock themselves out', async () => {
+  const admin = await signIn(ADMIN, 'admin-pass')
+  const NEW = '9000000003'
+  const body = { username: NEW, name: 'Second', email: 's@example.com', passwordHash: 'x' }
+  assert.equal((await admin('POST', 'admins', { ...body, username: 'abc' })).status, 400)
+  assert.equal((await admin('POST', 'admins', { ...body, username: A })).status, 409) // a student
+  const { firstPassword, doc } = await admin('POST', 'admins', body)
+  assert.match(firstPassword, /^[2-9A-HJKMNP-Z]{10}$/)
+  assert.deepEqual([doc.username, doc.email], [NEW, 's@example.com'])
+  assert.ok(!JSON.stringify(await admin('GET', 'admins')).includes('passwordHash'))
+  const second = await signIn(NEW, firstPassword)
+  assert.deepEqual((await second('GET', 'auth')).user, { username: NEW, name: 'Second', role: 'admin', email: 's@example.com' })
+  assert.equal((await admin('PUT', `admins?id=${NEW}`, { ...body, name: 'Renamed' })).doc.name, 'Renamed')
+  assert.equal((await second('GET', 'auth')).user.name, 'Renamed') // editing keeps the password
+
+  const reset = await admin('PATCH', 'auth', { adminId: NEW })
+  assert.equal((await second('GET', 'auth')).user, null)
+  const again = await signIn(NEW, reset.firstPassword)
+  assert.equal((await admin('PATCH', 'auth', { adminId: ADMIN })).status, 400)
+  assert.equal((await admin('PATCH', 'auth', { adminId: { $ne: 1 } })).status, 404)
+  assert.equal((await admin('DELETE', `admins?id=${ADMIN}`)).status, 400)
+  assert.equal((await admin('PATCH', 'admins', { records: [{ row: 2, record: body }] })).status, 404)
+  const student = await signIn(A, 'pass-of-a')
+  for (const [method, path, data] of [['GET', 'admins'], ['POST', 'admins', body], ['DELETE', `admins?id=${NEW}`], ['PATCH', 'auth', { adminId: NEW }]]) {
+    assert.equal((await student(method, path, data)).status, 403, `${method} ${path}`)
+  }
+  assert.equal((await admin('DELETE', `admins?id=${NEW}`)).status, 200)
+  assert.equal((await again('GET', 'auth')).user, null)
+})
+
 test('password guessing is rate limited', async () => {
   const api = client()
   // Trying one password on everyone.

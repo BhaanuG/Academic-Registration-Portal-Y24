@@ -10,6 +10,7 @@ const publicUser = (a) => ({
   username: a._id,
   name: a.name,
   role: a.role,
+  ...(a.role === 'admin' && { email: a.email }),
 })
 
 export const GET = handler(async () => {
@@ -88,10 +89,19 @@ export const PUT = handler(async (request) => {
   return {}
 })
 
-/** Admin: put a student back on their first password. */
+/** Admin: put a student back on their first password, or give another admin a new random one. */
 export const PATCH = handler(async (request) => {
-  await requireAccount('admin')
+  const account = await requireAccount('admin')
   const body = await request.json().catch(() => null)
+  if (body?.adminId !== undefined) {
+    if (body.adminId === account._id) throw new HttpError(400, 'Change your own password in My Profile.')
+    const { password, fields } = await issueFirstPassword()
+    const admin = await (await getDb())
+      .collection('admins')
+      .findOneAndUpdate({ _id: String(body.adminId) }, { $set: fields }, { returnDocument: 'after' })
+    if (!admin) throw new HttpError(404, 'Admin account not found.')
+    return { doc: toAdminRow.admins(admin), firstPassword: password }
+  }
   if (!isId(body?.studentId)) throw new HttpError(400, 'Enter a valid 10-digit Student ID.')
   const students = (await getDb()).collection('students')
   const current = await students.findOne({ _id: body.studentId })

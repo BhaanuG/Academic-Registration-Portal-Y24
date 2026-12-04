@@ -61,6 +61,11 @@ export const parse = {
       ),
     }
   },
+  admins: (body) => ({
+    _id: id(body.username, 'Admin ID', /^\d{10}$/),
+    name: required(body.name, 'Name'),
+    email: text(body.email),
+  }),
   // Takes one or more comma-separated course codes; names come from the catalogue.
   faculty: (body) => ({
     _id: id(body.employeeId, 'EMP ID'),
@@ -99,6 +104,7 @@ export const toAdminRow = {
     id: _id,
     username: _id,
   }),
+  admins: (a) => ({ id: a._id, username: a._id, name: a.name, email: a.email, updatedAt: a.updatedAt }),
   faculty: (f, courseNames = {}) => ({
     id: f._id,
     employeeId: f._id,

@@ -5,10 +5,6 @@ import { request } from "../../services/request";
 import { User, KeyRound, CheckCircle2, AlertCircle } from "lucide-react";
 
 export default function AdminProfilePage({ admin }) {
-  const name = admin?.name || "G. Bhaanu Sai";
-  const email = admin?.email || "Bhaanugali@gmail.com";
-  const phone = admin?.phone || "+91 88973 37687";
-
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -69,17 +65,17 @@ export default function AdminProfilePage({ admin }) {
         <div className="flex flex-col gap-4">
           <div className="field-block">
             <span className="field-label">Name</span>
-            <input disabled value={name} readOnly className="field-input readonly font-bold text-slate-900" />
+            <input disabled value={admin.name} readOnly className="field-input readonly font-bold text-slate-900" />
           </div>
 
           <div className="field-block">
             <span className="field-label">Email</span>
-            <input disabled value={email} readOnly className="field-input readonly font-semibold text-slate-900" />
+            <input disabled value={admin.email || "—"} readOnly className="field-input readonly font-semibold text-slate-900" />
           </div>
 
           <div className="field-block">
-            <span className="field-label">Phone</span>
-            <input disabled value={phone} readOnly className="field-input readonly font-semibold text-slate-900" />
+            <span className="field-label">Admin ID</span>
+            <input disabled value={admin.username} readOnly className="field-input readonly font-semibold text-slate-900" />
           </div>
         </div>
       </section>

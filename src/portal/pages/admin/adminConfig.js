@@ -5,6 +5,7 @@ export const adminNavigation = [
   ["Buckets", "Course Buckets"],
   ["Courses", "Course Catalog"],
   ["Reset-Password", "Reset Password"],
+  ["Admins", "Admin Accounts"],
   ["My-Profile", "My Profile"],
 ];
 
@@ -13,6 +14,7 @@ export const resources = {
   Faculty: "faculty",
   Buckets: "buckets",
   Courses: "courses",
+  Admins: "admins",
 };
 
 export const singularLabels = {
@@ -20,9 +22,15 @@ export const singularLabels = {
   Faculty: "faculty member",
   Buckets: "course bucket",
   Courses: "course",
+  Admins: "admin account",
 };
 
 export const fields = {
+  Admins: [
+    ["name", "Name", "text", true],
+    ["username", "Admin ID (10 digits, such as a mobile number)", "text", true],
+    ["email", "Email", "email"],
+  ],
   Students: [
     ["name", "Student Name", "text", true],
     ["username", "Student ID (10 digits)", "text", true],

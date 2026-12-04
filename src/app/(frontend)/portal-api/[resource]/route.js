@@ -5,7 +5,7 @@ import { issueFirstPassword } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
-const RESOURCES = ['students', 'faculty', 'buckets', 'courses']
+const RESOURCES = ['students', 'faculty', 'buckets', 'courses', 'admins']
 
 async function adminResource(params) {
   const { resource } = await params
@@ -57,13 +57,14 @@ export const POST = handler(async (request, { params }) => {
   const db = await getDb()
   const record = await readRecord(request, db, resource)
   let firstPassword
-  if (resource === 'students') {
-    if (await db.collection('admins').findOne({ _id: record._id })) {
+  if (resource === 'students' || resource === 'admins') {
+    // Both kinds of account sign in with the same form, so an ID can only be one of them.
+    if (await db.collection(resource === 'students' ? 'admins' : 'students').findOne({ _id: record._id })) {
       throw new HttpError(409, `${record._id} already exists.`)
     }
-    const issued = await issueFirstPassword(record.mobileNumber)
+    const issued = await issueFirstPassword(record.mobileNumber) // admins have no number here: always random
     firstPassword = issued.password
-    Object.assign(record, issued.fields, { department: 'CSE-2', year: '3rd Year' })
+    Object.assign(record, issued.fields, resource === 'students' && { department: 'CSE-2', year: '3rd Year' })
   }
   if (resource === 'courses') record.sortOrder = 1000 // after the migrated courses
   try {
@@ -96,6 +97,7 @@ export const PUT = handler(async (request, { params }) => {
  */
 export const PATCH = handler(async (request, { params }) => {
   const resource = await adminResource(params)
+  if (resource === 'admins') throw new HttpError(404, 'Unknown resource.')
   const { records, dryRun } = (await request.json().catch(() => null)) || {}
   if (!Array.isArray(records) || !records.length || records.length > 5000) {
     throw new HttpError(400, 'Import between 1 and 5000 rows at a time.')
@@ -161,6 +163,10 @@ export const PATCH = handler(async (request, { params }) => {
 export const DELETE = handler(async (request, { params }) => {
   const resource = await adminResource(params)
   const id = new URL(request.url).searchParams.get('id') || ''
+  // Also means the last admin can never be removed.
+  if (resource === 'admins' && (await requireAccount('admin'))._id === id) {
+    throw new HttpError(400, 'You cannot delete the account you are signed in with.')
+  }
   const db = await getDb()
   if (resource === 'buckets' && (await db.collection('courses').findOne({ bucket: id }))) {
     throw new HttpError(409, 'Move or delete the courses in this bucket first.')

@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   ShieldCheck,
+  UserCog,
   UserRound,
   X,
   ChevronRight,
@@ -20,6 +21,7 @@ import StudentsPage from "./admin/StudentsPage";
 import FacultyPage from "./admin/FacultyPage";
 import BucketsPage from "./admin/BucketsPage";
 import CoursesPage from "./admin/CoursesPage";
+import AdminsPage from "./admin/AdminsPage";
 import AdminProfilePage from "./admin/AdminProfilePage";
 import AdminResetPasswordPage from "./admin/ResetPasswordPage";
 import RecordModal from "./admin/RecordModal";
@@ -42,6 +44,7 @@ const iconMap = {
   Buckets: Boxes,
   Courses: BookOpen,
   "Reset-Password": KeyRound,
+  Admins: UserCog,
   "My-Profile": ShieldCheck,
 };
 
@@ -53,7 +56,7 @@ export default function Admin() {
   const { user, signOut } = useAuth();
   const isAdmin = user?.role === "admin";
   const admin = user;
-  const [data, setData] = useState({ students: [], faculty: [], buckets: [], courses: [] });
+  const [data, setData] = useState({ students: [], faculty: [], buckets: [], courses: [], admins: [] });
   const [query, setQuery] = useState("");
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState({});
@@ -204,13 +207,14 @@ export default function Admin() {
   };
 
   const resetPassword = async (record) => {
-    if (!window.confirm(`Replace ${record.name}'s password with their mobile number?`)) return;
+    const isAdminRecord = resource === "admins";
+    if (!window.confirm(`Replace ${record.name}'s password with ${isAdminRecord ? "a new random one" : "their mobile number"}?`)) return;
     try {
       const { doc, firstPassword } = await request("auth", {
         method: "PATCH",
-        body: { studentId: record.username },
+        body: isAdminRecord ? { adminId: record.username } : { studentId: record.username },
       });
-      replaceRecord("students", doc);
+      replaceRecord(resource, doc);
       setStatus(`Password for ${record.name} (${record.username}): ${firstPassword}.`);
     } catch (err) {
       setStatus(err.message);
@@ -353,6 +357,19 @@ export default function Admin() {
               onAdd={() => beginCreate()}
               onEdit={beginEdit}
               onDelete={remove}
+            />
+          )}
+
+          {active === "Admins" && (
+            <AdminsPage
+              records={records}
+              ownId={admin.username}
+              loading={loadingRecords}
+              status={status}
+              onAdd={() => beginCreate()}
+              onEdit={beginEdit}
+              onDelete={remove}
+              onResetPassword={resetPassword}
             />
           )}
 
