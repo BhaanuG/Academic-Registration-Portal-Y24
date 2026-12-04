@@ -19,17 +19,15 @@ const defaultTitle = "KLEF Academic Registration Portal"
 const title = makeSiteSettings.title ?? defaultTitle
 const description =
   makeSiteSettings.description ??
-  "Built with Next.js and Tailwind CSS"
+  "KL University CSE-2: choose your semester subjects and faculty preferences."
 const favicon = "/favicon.png"
-const socialImage = makeSiteSettings.openGraph?.image
+const socialImage = makeSiteSettings.openGraph?.image ?? "/assets/share-preview.png"
 const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
 )
 
 export const metadata = {
-  metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-  ),
+  metadataBase: new URL("https://y24cse2registrations.klef.me"),
   title,
   description,
   robots:

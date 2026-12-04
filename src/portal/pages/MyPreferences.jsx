@@ -140,7 +140,9 @@ export default function MyPreference({ selections, prefs, cluster }) {
 
       <div className="my-preferences-container">
         <div className="my-preferences-table-wrap" ref={tableRef}>
-
+          <div className="summary-print-header">
+            <img src="/assets/cse2-logo.png" width="1200" height="231" alt="KL University, CSE-2" style={{ width: 230, height: "auto" }} />
+          </div>
           <table className="summary-table">
             <thead>
               <tr>

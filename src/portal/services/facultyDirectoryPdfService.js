@@ -1,14 +1,14 @@
 /**
  * Shared Faculty Directory PDF Exporter
  * Styled with official platform branding:
- * - KLEF University Logo
+ * - CSE-2 department logo
  * - Platform Amber / Warm Golden-Orange headers
  * - Clean metadata, striped tables and pagination
  */
 
 async function getLogoBase64() {
   try {
-    const response = await fetch("/assets/klef-logo.png");
+    const response = await fetch("/assets/cse2-logo.png");
     const blob = await response.blob();
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -51,16 +51,15 @@ export async function exportMyFacultyDirectoryPdf({
   doc.setFillColor(252, 211, 77); // Amber 300
   doc.rect(0, 31.5, 210, 0.5, "F");
 
-  // Add University Logo if available
+  // Add department logo if available
   if (logoDataUrl) {
     try {
-      // 1024 x 427 aspect ratio ~ 2.4 : 1
-      doc.addImage(logoDataUrl, "PNG", 14, 7, 44, 18.5);
+      doc.addImage(logoDataUrl, "PNG", 14, 11.5, 64, 12.3);
     } catch {}
   }
 
   // Header Title & Academic Metadata (positioned neatly beside logo)
-  const textLeft = logoDataUrl ? 64 : 14;
+  const textLeft = logoDataUrl ? 84 : 14;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor(146, 64, 14); // Deep Amber 800
@@ -195,15 +194,15 @@ export async function exportEntireFacultyDirectoryPdf({
   doc.setFillColor(252, 211, 77); // Amber 300
   doc.rect(0, 31.5, 210, 0.5, "F");
 
-  // Add University Logo if available
+  // Add department logo if available
   if (logoDataUrl) {
     try {
-      doc.addImage(logoDataUrl, "PNG", 14, 7, 44, 18.5);
+      doc.addImage(logoDataUrl, "PNG", 14, 11.5, 64, 12.3);
     } catch {}
   }
 
   // Header Title & Academic Metadata
-  const textLeft = logoDataUrl ? 64 : 14;
+  const textLeft = logoDataUrl ? 84 : 14;
   doc.setFont("helvetica", "bold");
   doc.setFontSize(13);
   doc.setTextColor(146, 64, 14); // Deep Amber 800

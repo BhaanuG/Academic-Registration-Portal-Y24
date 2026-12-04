@@ -301,9 +301,21 @@
   margin-top: 0;
 }
 
-.mobile-brand {
-  display: none;
-  margin-bottom: 50px;
+.login-dept-logo {
+  width: min(100%, 320px);
+  height: auto;
+  margin-bottom: 32px;
+}
+
+@media (max-height: 760px) {
+  .login-panel {
+    padding-block: 24px;
+  }
+
+  .login-dept-logo {
+    width: min(100%, 240px);
+    margin-bottom: 18px;
+  }
 }
 
 .login-form {
@@ -3724,10 +3736,6 @@ dd {
   .login-panel {
     min-height: calc(100vh - 110px);
     padding: 30px 22px;
-  }
-
-  .mobile-brand {
-    display: block;
   }
 
   .password-card {

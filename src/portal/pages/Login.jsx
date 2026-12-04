@@ -49,7 +49,7 @@ export default function Login() {
   };
 
   return (
-    <div className="login-page !h-dvh !min-h-0 !overflow-hidden">
+    <div className="login-page">
       <main className="login-shell">
         <section className="login-context">
           <Brand />
@@ -69,9 +69,7 @@ export default function Login() {
 
         <section className="login-panel">
           <div className="login-form-wrap">
-            <div className="mobile-brand">
-              <Brand />
-            </div>
+            <img className="login-dept-logo" src="/assets/cse2-logo.png" width="1200" height="231" alt="KL University, CSE-2, Computer Science and Engineering" />
             <p className="eyebrow">Portal Access</p>
             <h2>Sign in to continue</h2>
 
