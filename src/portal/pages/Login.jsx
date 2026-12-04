@@ -70,6 +70,10 @@ export default function Login() {
 
         <section className="login-panel">
           <div className="login-form-wrap">
+            {/* The left side with the logo is hidden on small screens. */}
+            <div className="mobile-brand">
+              <Brand />
+            </div>
             <p className="eyebrow">Portal Access</p>
             <h2>Sign in to continue</h2>
 

@@ -311,9 +311,8 @@
   margin-top: 0;
 }
 
-.login-dept-logo {
-  width: min(100%, 320px);
-  height: auto;
+.mobile-brand {
+  display: none;
   margin-bottom: 32px;
 }
 
@@ -322,8 +321,7 @@
     padding-block: 24px;
   }
 
-  .login-dept-logo {
-    width: min(100%, 240px);
+  .mobile-brand {
     margin-bottom: 18px;
   }
 }
@@ -3741,6 +3739,10 @@ dd {
 
   .login-context {
     display: none;
+  }
+
+  .mobile-brand {
+    display: block;
   }
 
   .login-panel {

@@ -136,15 +136,15 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Total | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| All text files | 125 | 28,441 | 79,212 | 858,793 |
-| Without the generated `package-lock.json` | 124 | 25,196 | 73,488 | 748,345 |
+| All text files | 125 | 28,427 | 79,181 | 857,947 |
+| Without the generated `package-lock.json` | 124 | 25,182 | 73,457 | 747,499 |
 
 ### By area
 
 | Area | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| Pages and components (`src/portal`) | 50 | 8,141 | 24,943 | 313,852 |
-| Styles (`src/app/**/*.css`) | 18 | 13,459 | 27,215 | 269,223 |
+| Pages and components (`src/portal`) | 50 | 8,125 | 24,913 | 313,024 |
+| Styles (`src/app/**/*.css`) | 18 | 13,461 | 27,214 | 269,205 |
 | API and page shell (`src/app`) | 8 | 617 | 3,301 | 27,259 |
 | Server library (`src/lib`) | 8 | 594 | 2,773 | 22,920 |
 | Tests (`tests`) | 1 | 511 | 3,443 | 30,265 |
@@ -157,9 +157,9 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Type | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| `.jsx` | 42 | 7,473 | 21,504 | 286,833 |
+| `.jsx` | 42 | 7,457 | 21,474 | 286,005 |
 | `.js` | 25 | 1,888 | 9,541 | 77,423 |
-| `.css` | 18 | 13,459 | 27,215 | 269,223 |
+| `.css` | 18 | 13,461 | 27,214 | 269,205 |
 | `.md` | 12 | 1,213 | 9,198 | 59,351 |
 | `no extension` | 10 | 227 | 916 | 9,935 |
 | `.json` | 9 | 3,355 | 5,923 | 112,838 |
@@ -219,7 +219,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `src/app/(frontend)/page.jsx` | 5 | 13 | 105 |
 | `src/app/(frontend)/portal-api/[resource]/route.js` | 317 | 2,102 | 16,242 |
 | `src/app/(frontend)/portal-api/auth/route.js` | 124 | 712 | 5,778 |
-| `src/app/(frontend)/styles.css` | 6,230 | 11,785 | 112,122 |
+| `src/app/(frontend)/styles.css` | 6,232 | 11,784 | 112,104 |
 | `src/app/(frontend)/styles/academic-overview.css` | 253 | 644 | 6,184 |
 | `src/app/(frontend)/styles/admin-dashboard.css` | 211 | 551 | 5,660 |
 | `src/app/(frontend)/styles/admin-faculty-buckets.css` | 55 | 103 | 1,295 |
@@ -268,7 +268,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `src/portal/pages/Developer.jsx` | 155 | 1,252 | 10,929 |
 | `src/portal/pages/FacultyDirectory.jsx` | 427 | 1,174 | 16,136 |
 | `src/portal/pages/FacultyPreferences.jsx` | 734 | 1,892 | 31,235 |
-| `src/portal/pages/Login.jsx` | 133 | 407 | 5,121 |
+| `src/portal/pages/Login.jsx` | 136 | 412 | 5,120 |
 | `src/portal/pages/MyPreferences.jsx` | 224 | 655 | 8,571 |
 | `src/portal/pages/MyProfile.jsx` | 273 | 809 | 11,110 |
 | `src/portal/pages/SubjectSelection.jsx` | 429 | 1,071 | 16,355 |
@@ -279,11 +279,11 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `src/portal/pages/admin/BulkDataPanel.jsx` | 175 | 749 | 8,249 |
 | `src/portal/pages/admin/CoursesPage.jsx` | 463 | 1,080 | 16,513 |
 | `src/portal/pages/admin/DashboardPage.jsx` | 204 | 473 | 7,238 |
-| `src/portal/pages/admin/FacultyPage.jsx` | 426 | 989 | 15,701 |
+| `src/portal/pages/admin/FacultyPage.jsx` | 419 | 979 | 15,393 |
 | `src/portal/pages/admin/RecordModal.jsx` | 152 | 446 | 5,611 |
 | `src/portal/pages/admin/ResetPasswordPage.jsx` | 299 | 743 | 10,828 |
 | `src/portal/pages/admin/StudentLoginDialog.jsx` | 142 | 514 | 6,095 |
-| `src/portal/pages/admin/StudentsPage.jsx` | 488 | 1,125 | 18,021 |
+| `src/portal/pages/admin/StudentsPage.jsx` | 476 | 1,100 | 17,502 |
 | `src/portal/pages/admin/adminConfig.js` | 111 | 452 | 3,939 |
 | `src/portal/pages/admin/bulkExport.js` | 109 | 601 | 5,512 |
 | `src/portal/pages/admin/bulkImport.js` | 107 | 705 | 5,386 |
