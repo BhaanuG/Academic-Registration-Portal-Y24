@@ -6144,3 +6144,40 @@ html:has(.admin-shell) body::-webkit-scrollbar,
   width: 0 !important;
   height: 0 !important;
 }
+
+/* Responsive safeguards: prevent overlapping across mobile, tablet, and desktop */
+.portal-shell,
+.portal-main,
+.plain-section {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-table-container,
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-confirm-modal,
+.modal-card,
+.guidelines-modal {
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+}
+
+@media (max-width: 768px) {
+  .profile-layout,
+  .profile-fields-grid,
+  .overview-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  .login-shell {
+    grid-template-columns: 1fr !important;
+    padding: 16px !important;
+    gap: 16px !important;
+  }
+}

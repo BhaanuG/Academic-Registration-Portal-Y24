@@ -35,7 +35,7 @@ export function AuthProvider({ children }) {
           setStudentId(data.user.username);
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setAuthChecked(true);
       });
@@ -77,7 +77,7 @@ export function AuthProvider({ children }) {
           }
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setAuthChecked(true);
       });
@@ -99,7 +99,7 @@ export function AuthProvider({ children }) {
         setShowGuidelines(true);
       },
       signOut() {
-        fetch("/portal-api/auth", { method: "DELETE" }).catch(() => {});
+        fetch("/portal-api/auth", { method: "DELETE" }).catch(() => { });
         clearSession();
         setStudentId(null);
         setShowGuidelines(false);
