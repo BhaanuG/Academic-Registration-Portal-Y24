@@ -9,6 +9,7 @@ export const AuthContext = createContext(null);
 export function AuthProvider({ children }) {
   const [studentId, setStudentId] = useState(getAuthenticatedStudent);
   const [showGuidelines, setShowGuidelines] = useState(false);
+  const [dataReady, setDataReady] = useState(false);
 
   useEffect(() => {
     if (studentId) return;
@@ -21,15 +22,22 @@ export function AuthProvider({ children }) {
           setStudentId(data.user.username);
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setDataReady(true);
+      });
     return () => {
       active = false;
     };
   }, [studentId]);
 
   useEffect(() => {
-    if (!studentId) return;
+    if (!studentId) {
+      setDataReady(false);
+      return;
+    }
     let active = true;
+    setDataReady(false);
     Promise.all([
       fetch("/portal-api/students").then((r) => (r.ok ? r.json() : null)),
       fetch("/portal-api/faculty").then((r) => (r.ok ? r.json() : null)),
@@ -59,7 +67,10 @@ export function AuthProvider({ children }) {
           }
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setDataReady(true);
+      });
     return () => {
       active = false;
     };
@@ -87,5 +98,15 @@ export function AuthProvider({ children }) {
     [studentId, showGuidelines],
   );
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+  return (
+    <AuthContext.Provider value={value}>
+      {studentId && !dataReady ? (
+        <div className="min-h-dvh flex items-center justify-center bg-slate-50 text-sm font-medium text-slate-600">
+          Loading portal data...
+        </div>
+      ) : (
+        children
+      )}
+    </AuthContext.Provider>
+  );
 }
