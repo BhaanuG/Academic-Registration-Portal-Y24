@@ -70,7 +70,6 @@ export default function Login() {
 
         <section className="login-panel">
           <div className="login-form-wrap">
-            <img className="login-dept-logo" src="/assets/cse2-logo.png" width="1200" height="231" alt="KL University, CSE-2, Computer Science and Engineering" />
             <p className="eyebrow">Portal Access</p>
             <h2>Sign in to continue</h2>
 
