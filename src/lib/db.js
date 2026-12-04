@@ -15,7 +15,7 @@ export async function getDb() {
         // The only secondary index: drops expired rate-limit counters.
         await client
           .db(process.env.MONGODB_DB || 'academic_registration')
-          .collection('login_attempts')
+          .collection('rate_limits')
           .createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 })
         return client
       })

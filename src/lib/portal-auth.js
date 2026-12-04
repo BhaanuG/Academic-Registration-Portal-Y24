@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { cookies } from 'next/headers'
 import { getDb, HttpError } from './db'
+import { limitAccount } from './rate-limit'
 
 const COOKIE = 'klef_portal_session'
 const MAX_AGE = 60 * 60 * 8
@@ -47,7 +48,9 @@ export const accountCollection = (role) => (role === 'admin' ? 'admins' : 'stude
 export async function getAccount() {
   const session = readToken((await cookies()).get(COOKIE)?.value)
   if (!session) return null
-  const account = await (await getDb())
+  const db = await getDb()
+  await limitAccount(db, session)
+  const account = await db
     .collection(accountCollection(session.role))
     .findOne({ _id: session.username })
   if (!account?.passwordHash || session.credential !== sign(account.passwordHash)) return null

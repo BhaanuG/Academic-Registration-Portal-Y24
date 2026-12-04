@@ -2,16 +2,8 @@ import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
 import { hashPassword, issueOneTimePassword, verifyPassword } from '@/lib/passwords'
 import { accountCollection, endSession, getAccount, requireAccount, startSession } from '@/lib/portal-auth'
+import { limitPasswordCheck } from '@/lib/rate-limit'
 import { toAdminRow } from '@/lib/records'
-
-const MINUTE = 60 * 1000
-const LIMITS = [
-  // Across all accounts: stops one address trying common passwords on everyone.
-  // High because a whole campus can share one address; only failures count.
-  { perAccount: false, windowMs: 60 * MINUTE, max: 300, message: 'Too many failed attempts from this network. Try again in an hour.' },
-  { perAccount: true, windowMs: 5 * MINUTE, max: 10, message: 'Too many attempts. Try again in 5 minutes.' },
-  { perAccount: true, windowMs: 24 * 60 * MINUTE, max: 50, message: 'Too many attempts today. Try again tomorrow or contact the administrator.' },
-]
 
 const isId = (value) => typeof value === 'string' && /^\d{10}$/.test(value)
 const publicUser = (a) => ({
@@ -20,29 +12,6 @@ const publicUser = (a) => ({
   role: a.role,
   mustChangePassword: Boolean(a.mustChangePassword),
 })
-
-// Counted in the database because serverless instances do not share memory. Per network
-// address, so nobody can lock a student out from elsewhere; someone on the same shared
-// address still can, slowly, since refused attempts do not reach the daily limit.
-async function countAttempt(db, request, username) {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'
-  const attempts = db.collection('login_attempts')
-  const ids = []
-  for (const { perAccount, windowMs, max, message } of LIMITS) {
-    const window = Math.floor(Date.now() / windowMs)
-    const _id = `${ip}|${perAccount ? username : '*'}|${windowMs}|${window}`
-    const { count } = await attempts.findOneAndUpdate(
-      { _id },
-      { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((window + 1) * windowMs) } },
-      { upsert: true, returnDocument: 'after' },
-    )
-    if (count > max) throw new HttpError(429, message)
-    ids.push(_id)
-  }
-  const [shared, ...own] = ids
-  return () =>
-    Promise.all([attempts.updateOne({ _id: shared }, { $inc: { count: -1 } }), attempts.deleteMany({ _id: { $in: own } })])
-}
 
 export const GET = handler(async () => {
   const account = await getAccount()
@@ -77,7 +46,7 @@ export const POST = handler(async (request) => {
   }
 
   const db = await getDb()
-  const clearAttempts = await countAttempt(db, request, username)
+  const clearAttempts = await limitPasswordCheck(db, request, username)
 
   const admin = await db.collection('admins').findOne({ _id: username })
   const role = admin ? 'admin' : 'student'
@@ -105,7 +74,7 @@ export const PUT = handler(async (request) => {
   const db = await getDb()
   if (!account.mustChangePassword) {
     if (typeof currentPassword !== 'string') throw new HttpError(400, 'Enter your current password.')
-    const clearAttempts = await countAttempt(db, request, account._id)
+    const clearAttempts = await limitPasswordCheck(db, request, account._id)
     if (!(await verifyPassword(currentPassword, account.passwordHash))) {
       throw new HttpError(400, 'The current password entered is incorrect.')
     }

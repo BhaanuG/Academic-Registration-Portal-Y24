@@ -81,7 +81,7 @@ async function send() {
     }
     setError(`Your latest changes are not saved. ${err.message}`);
     // Signed out, rejected or changed elsewhere: retrying cannot help.
-    if (err.status < 400 || err.status >= 500) timer = setTimeout(flushRegistration, RETRY_DELAY);
+    if (err.status < 400 || err.status === 429 || err.status >= 500) timer = setTimeout(flushRegistration, RETRY_DELAY);
   }
 }
 

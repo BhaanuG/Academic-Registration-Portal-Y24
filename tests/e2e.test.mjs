@@ -284,9 +284,20 @@ test('password guessing is rate limited', async () => {
     if (status === 429) blockedAt = i
   }
   assert.ok(blockedAt > 200, `blocked at ${blockedAt}`)
-  await db.collection('login_attempts').deleteMany({})
+  await db.collection('rate_limits').deleteMany({})
   // Trying many passwords on one account.
   const statuses = []
   for (let i = 0; i < 21; i++) statuses.push((await api('POST', 'auth', { username: '2488888888', password: 'guess' })).status)
   assert.ok(statuses.includes(429), statuses.join())
+})
+
+test('one account cannot flood the API, and others are unaffected', async () => {
+  await db.collection('rate_limits').deleteMany({})
+  const [a, c] = [await signIn(A, 'pass-of-a'), await signIn(C, 'custom-pass')]
+  // 650 is more than two one-minute windows allow, in case the minute turns mid-test.
+  const statuses = (await Promise.all(Array.from({ length: 650 }, () => a('GET', 'auth')))).map((r) => r.status)
+  const count = (status) => statuses.filter((s) => s === status).length
+  assert.ok(count(200) >= 300 && count(429) >= 50, `200: ${count(200)}, 429: ${count(429)}`)
+  assert.equal(count(200) + count(429), 650)
+  assert.equal((await c('GET', 'auth')).status, 200)
 })
