@@ -100,7 +100,7 @@ export default function Login() {
                   autoComplete="current-password"
                   required
                 />
-                <small className="field-help-text">First time here? Use the first password the department told you. You can change it in My Profile.</small>
+                
               </label>
 
               {error && <p className="form-error">{error}</p>}
