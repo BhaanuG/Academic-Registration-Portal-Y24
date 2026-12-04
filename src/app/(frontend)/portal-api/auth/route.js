@@ -1,11 +1,14 @@
 import fs from 'fs'
 import path from 'path'
+import crypto from 'crypto'
 import { createClient } from '@libsql/client'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
 import { getPortalUser, PORTAL_SESSION_COOKIE, signSessionToken } from '@/lib/portal-auth'
-import { findStudentById } from '@/portal/services/studentData'
-import { verifyStudentCredential, sha256 } from '@/portal/services/authService'
+
+function sha256(str) {
+  return crypto.createHash('sha256').update(String(str)).digest('hex')
+}
 
 const error = (message, status = 400) => NextResponse.json({ ok: false, message }, { status })
 
@@ -288,11 +291,10 @@ export async function POST(request) {
     isValidStudent = inputHash === (await sha256(String(overrideDob)))
   } else if (customHash) {
     isValidStudent = inputHash === String(customHash)
+  } else if (student.password_hash) {
+    isValidStudent = inputHash === String(student.password_hash)
   } else {
-    const dobHash = await sha256(String(student.date_of_birth || '2007-01-01'))
-    isValidStudent =
-      inputHash === dobHash ||
-      (Boolean(student.password_hash) && inputHash === String(student.password_hash))
+    isValidStudent = inputHash === (await sha256(String(student.date_of_birth || '2007-01-01')))
   }
   if (!isValidStudent) {
     const prev = loginAttempts.get(rateKey)
