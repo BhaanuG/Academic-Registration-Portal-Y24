@@ -38,14 +38,17 @@ export function exportRows(key, data) {
     return [
       [...studentHeader, "Status", "Buckets Pending", "Credits", ...buckets.map((b) => `${b.code} ${b.shortName}`), "Counselor", "Mobile Number"],
       ...data.students.map((s) => {
-        const chosen = buckets.map((b) => registrations.get(s.username)?.selections?.[b.code]);
+        // A course that has since been removed counts as pending: the student must choose again.
+        const chosen = buckets
+          .map((b) => registrations.get(s.username)?.selections?.[b.code])
+          .map((code) => (code === "NONE" || courses.has(code) ? code : ""));
         const pending = chosen.filter((code) => !code).length;
         return [
           ...student(s),
           pending === buckets.length ? "Not started" : pending ? "In progress" : "All courses chosen",
           pending,
           chosen.reduce((sum, code) => sum + (courses.get(code)?.credits || 0), 0),
-          ...chosen.map((code) => (code && courses.has(code) ? `${code} ${courses.get(code).name}` : code || "")),
+          ...chosen.map((code) => (courses.has(code) ? `${code} ${courses.get(code).name}` : code)),
           s.counselor?.name,
           s.mobileNumber,
         ];

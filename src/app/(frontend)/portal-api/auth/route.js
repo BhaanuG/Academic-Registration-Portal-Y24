@@ -3,7 +3,7 @@ import { loadCatalogue } from '@/lib/catalogue'
 import { hashPassword, issueFirstPassword, verifyPassword } from '@/lib/passwords'
 import { accountCollection, endSession, getAccount, requireAccount, startSession } from '@/lib/portal-auth'
 import { limitPasswordCheck } from '@/lib/rate-limit'
-import { toAdminRow } from '@/lib/records'
+import { cleanRegistration, toAdminRow } from '@/lib/records'
 
 const isId = (value) => typeof value === 'string' && /^\d{10}$/.test(value)
 const publicUser = (a) => ({
@@ -19,8 +19,9 @@ export const GET = handler(async () => {
   if (account.role === 'admin') return { user: publicUser(account) }
 
   const db = await getDb()
-  const [catalogue, registration] = await Promise.all([
+  const [catalogue, everything, registration] = await Promise.all([
     loadCatalogue(db),
+    loadCatalogue(db, { withHidden: true }),
     db.collection('registrations').findOne({ _id: account._id }),
   ])
   const { role, ...student } = account
@@ -29,8 +30,8 @@ export const GET = handler(async () => {
     student: toAdminRow.students(student),
     ...catalogue,
     registration: {
-      selections: registration?.selections || {},
-      preferences: registration?.preferences || {},
+      // Choices whose course or lecturer has since been removed show as pending, to be chosen again.
+      ...cleanRegistration(registration, everything, registration || {}),
       lastRoute: registration?.lastRoute || null,
       version: { writer: registration?.writer ?? null, seq: registration?.seq ?? null },
     },

@@ -300,6 +300,29 @@ test('bulk exports match what students chose', async () => {
   assert.equal(toCsv([['=1+1', '+91 98765 43210', 'a "b"', '-x', true]]), '﻿"\'=1+1","+91 98765 43210","a ""b""","\'-x","Yes"\r\n')
 })
 
+test('a removed lecturer or course must be chosen again', async () => {
+  const a = await signIn(A, 'pass-of-a')
+  const admin = await signIn(ADMIN, 'admin-pass')
+  const lecturer = { employeeId: 'F8', facultyName: 'Dr Eight', component: ['L'], courseCode: 'X1' }
+  const course = { courseCode: 'Y8', bucket: 'C1', name: 'Short-lived', credits: 1, components: ['L'], active: true }
+  await admin('POST', 'faculty', lecturer)
+  await admin('POST', 'courses', course)
+  await (await openTab(a))({
+    selections: { C0: 'X1', C1: 'Y8' },
+    preferences: { 'X1-L': ['F8', 'F1', 'F2'], 'X1-S-L1-R1': 'A', 'X1-S-L2-R1': 'B' },
+  })
+  await admin('DELETE', 'faculty?id=F8')
+  await admin('DELETE', 'courses?id=Y8')
+  const { registration } = await a('GET', 'auth')
+  assert.deepEqual(registration.selections, { C0: 'X1' })
+  assert.deepEqual(registration.preferences, { 'X1-L': ['', 'F1', 'F2'], 'X1-S-L2-R1': 'B' })
+  const data = {}
+  for (const list of ['students', 'buckets', 'courses', 'registrations']) data[list] = (await admin('GET', list)).docs
+  assert.equal(exportRows('registrations', data).find((r) => r[0] === A)[4], 'In progress')
+  // And the student can carry on from there.
+  assert.equal((await (await openTab(a))({ selections: { C0: 'X1' }, preferences: { 'X1-L': ['F3', 'F1', 'F2'] } })).status, 200)
+})
+
 test('bulk import overwrites by ID, never duplicates, and is logged', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
   const check = (list, records, replace = false) => admin('PATCH', list, { records, replace, dryRun: true })
