@@ -23,8 +23,17 @@ import PasswordSupportModal from "../components/common/PasswordSupportModal";
 
 export default function Login() {
   const navigate = useNavigate();
-  const { signIn } = useAuth();
+  const { studentId: authedId, signIn } = useAuth();
   const [studentId, setStudentId] = useState("");
+
+  useEffect(() => {
+    if (!authedId) return;
+    if (authedId === "8897337687") {
+      navigate("/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php", { replace: true });
+    } else {
+      navigate(portalPath(authedId, "Student", "overview"), { replace: true });
+    }
+  }, [authedId, navigate]);
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
