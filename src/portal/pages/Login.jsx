@@ -21,7 +21,7 @@ export default function Login() {
     if (!user) return;
     const destination =
       user.role === "admin"
-        ? "/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php"
+        ? "/3-2/Admin/G-Bhaanu-Sai/Dashboard.php"
         : getRegistration(user.username).lastRoute ||
           portalPath(user.username, findStudentById(user.username)?.name, "overview");
     navigate(destination, { replace: true });

@@ -20,7 +20,7 @@ export default function AdminsPage({ records, ownId, loading, status, onAdd, onE
       {status && <div className="admin-status-toast" role="status"><span>{status}</span></div>}
 
       <div className="admin-table-container">
-        <table className="admin-data-table">
+        <table className="admin-data-table !min-w-[560px]">
           <thead>
             <tr>
               <th>Name</th>

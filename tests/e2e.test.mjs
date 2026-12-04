@@ -158,8 +158,8 @@ test('a stale tab cannot overwrite newer choices', async () => {
   assert.deepEqual(await stored(), { C0: 'X2' })
   // Only moving between pages does not make other open pages out of date.
   const [tab1, tab2] = [await openTab(phone), await openTab(phone)]
-  assert.equal((await tab1({ selections: { C0: 'X2' }, lastRoute: `/KLEF/3-2/${B}/x/My-Profile.php` })).status, 200)
-  assert.equal((await phone('GET', 'auth')).registration.lastRoute, `/KLEF/3-2/${B}/x/My-Profile.php`)
+  assert.equal((await tab1({ selections: { C0: 'X2' }, lastRoute: `/3-2/${B}/x/My-Profile.php` })).status, 200)
+  assert.equal((await phone('GET', 'auth')).registration.lastRoute, `/3-2/${B}/x/My-Profile.php`)
   assert.equal((await tab2({ selections: { C0: 'X1' } })).status, 200)
   // Version fields cannot smuggle in query operators.
   assert.equal((await savePhone({}, { base: { writer: { $ne: 1 }, seq: 1 } })).status, 400)
@@ -174,7 +174,7 @@ test('hiding a course keeps existing choices but allows no new ones', async () =
   await (await openTab(b))({ selections: { C0: 'X2' } })
   const hide = (active) => db.collection('courses').updateOne({ _id: 'X1' }, { $set: { active } })
   await hide(false)
-  const kept = (await (await openTab(a))({ ...choice, lastRoute: `/KLEF/3-2/${A}/x/My-Profile.php` })).registration
+  const kept = (await (await openTab(a))({ ...choice, lastRoute: `/3-2/${A}/x/My-Profile.php` })).registration
   assert.deepEqual([kept.selections, kept.preferences], [choice.selections, choice.preferences])
   assert.deepEqual((await (await openTab(b))(choice)).registration.selections, {})
   await hide(true)

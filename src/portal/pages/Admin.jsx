@@ -143,7 +143,7 @@ export default function Admin() {
   };
 
   const handleQuickCreate = (targetResourceKey) => {
-    navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${targetResourceKey}.php`);
+    navigate(`/3-2/Admin/G-Bhaanu-Sai/${targetResourceKey}.php`);
     setTimeout(() => {
       beginCreate(targetResourceKey);
     }, 50);
@@ -282,7 +282,7 @@ export default function Admin() {
                 className={`nav-item-btn ${isActive ? "active" : ""}`}
                 onClick={() => {
                   setMenuOpen(false);
-                  navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${key}.php`);
+                  navigate(`/3-2/Admin/G-Bhaanu-Sai/${key}.php`);
                 }}
               >
                 <Icon size={16} className={isActive ? "text-blue-600" : "text-slate-400"} />
@@ -298,7 +298,7 @@ export default function Admin() {
           {active === "Dashboard" && (
             <AdminDashboard
               summary={data}
-              onNavigate={(key) => navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${key}.php`)}
+              onNavigate={(key) => navigate(`/3-2/Admin/G-Bhaanu-Sai/${key}.php`)}
               onQuickCreate={handleQuickCreate}
               onImported={load}
               ownId={admin.username}

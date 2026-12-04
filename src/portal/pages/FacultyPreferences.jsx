@@ -214,7 +214,7 @@ export default function Preferences({ studentId, selections, prefs, setPrefs, cl
                 You selected “None of the above” for this bucket. Return to Course Selection and
                 choose a course before entering faculty preferences.
               </p>
-              <Link to={studentId ? `/KLEF/3-2/${studentId}/Student/Subject-Selection.php` : HOME}>Back to Course Selection</Link>
+              <Link to={studentId ? `/3-2/${studentId}/Student/Subject-Selection.php` : HOME}>Back to Course Selection</Link>
             </div>
           ) : (
             <>

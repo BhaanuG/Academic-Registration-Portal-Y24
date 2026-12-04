@@ -28,7 +28,7 @@ export default function RegistrationGuidelinesModal({ specialization, onProceed 
           </div>
 
           {/* Body */}
-          <div className="max-h-[72vh] overflow-y-auto px-6 py-4 space-y-2 text-[13.5px] text-slate-700">
+          <div className="max-h-[min(72vh,calc(100dvh-200px))] overflow-y-auto px-6 py-4 space-y-2 text-[13.5px] text-slate-700">
             <div className="flex items-center gap-3 px-2 py-1">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-slate-300 text-xs font-semibold text-slate-600">
                 1

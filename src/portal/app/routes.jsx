@@ -112,6 +112,11 @@ function PortalRoute() {
   );
 }
 
+function WithoutPrefix() {
+  const { pathname } = useLocation();
+  return <Navigate to={pathname.replace(/^\/KLEF/i, "")} replace />;
+}
+
 function ScrollToTop() {
   const { pathname } = useLocation();
 
@@ -128,10 +133,11 @@ export function PortalRoutes() {
       <ScrollToTop />
       <Routes>
         <Route path={HOME} element={<Login />} />
-        <Route path="/KLEF/3-2/Developer/G-Bhaanu-Sai.php" element={<Developer />} />
-        <Route path="/KLEF/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
-        <Route path="/KLEF/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
-        {/* Includes "/" and the old home page address, /KLEF/3-2/GBS.php. */}
+        <Route path="/3-2/Developer/G-Bhaanu-Sai.php" element={<Developer />} />
+        <Route path="/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
+        <Route path="/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
+        {/* Addresses used to start with /KLEF: bookmarks and saved pages still work. */}
+        <Route path="/KLEF/*" element={<WithoutPrefix />} />
         <Route path="*" element={<Navigate to={HOME} replace />} />
       </Routes>
     </>

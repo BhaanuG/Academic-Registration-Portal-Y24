@@ -25,6 +25,6 @@ export function toTitleCase(str) {
 
 export function portalPath(studentId, studentName, page) {
   const formattedName = toTitleCase(studentName || "Student");
-  return `/KLEF/3-2/${encodeURIComponent(studentId)}/${encodeURIComponent(formattedName)}/${pageSegments[page]}`;
+  return `/3-2/${encodeURIComponent(studentId)}/${encodeURIComponent(formattedName)}/${pageSegments[page]}`;
 }
 

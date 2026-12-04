@@ -43,7 +43,8 @@ img, svg, canvas, video {
   }
 }
 
-@media (max-width: 768px) {
+/* Below this the menu items no longer fit side by side, so the menu button takes over. */
+@media (max-width: 960px) {
   .student-mobile-menu-btn {
     display: inline-flex !important;
     align-items: center;
@@ -64,28 +65,6 @@ img, svg, canvas, video {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-  }
-
-  .portal-title {
-    display: none !important;
-  }
-
-  .account-user-badge .account-info-text {
-    display: none !important;
-  }
-
-  .account-user-badge {
-    padding: 6px !important;
-  }
-
-  .signout-button span {
-    display: none !important;
-  }
-
-  .signout-button {
-    padding: 8px !important;
-    min-width: 36px;
-    justify-content: center;
   }
 
   /* Mobile Slide-down / Dropdown Navigation */
@@ -133,6 +112,38 @@ img, svg, canvas, video {
 
   .nav-item-btn::after {
     display: none !important;
+  }
+}
+
+/* Small laptops and landscape tablets: the same menu bar, a little closer together. */
+@media (min-width: 961px) and (max-width: 1080px) {
+  .nav-inner {
+    gap: 2px !important;
+    padding: 0 12px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .portal-title {
+    display: none !important;
+  }
+
+  .account-user-badge .account-info-text {
+    display: none !important;
+  }
+
+  .account-user-badge {
+    padding: 6px !important;
+  }
+
+  .signout-button span {
+    display: none !important;
+  }
+
+  .signout-button {
+    padding: 8px !important;
+    min-width: 36px;
+    justify-content: center;
   }
 
   .portal-breadcrumb-ribbon {
@@ -324,7 +335,12 @@ img, svg, canvas, video {
    -------------------------------------------------------------------------- */
 @media (max-width: 640px) {
   .curriculum-metrics-grid {
-    grid-template-columns: 1fr 1fr !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  .curriculum-metrics-grid .metric-box {
+    padding: 14px 8px !important;
   }
 
   .preference-subject-head {
@@ -335,13 +351,112 @@ img, svg, canvas, video {
     flex: 1 1 100% !important;
   }
 
+  .subject-selection-page .bucket-header-panel {
+    flex-wrap: wrap !important;
+    gap: 4px !important;
+  }
+
+  .subject-selection-page .bucket-header-left {
+    flex: 1 1 100% !important;
+  }
+
+  .admin-table-container table {
+    min-width: 820px;
+  }
+
+  .subcomponent-tables {
+    padding: 12px !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .subcomponent-table-wrap {
+    overflow-x: auto !important;
+  }
+
+  .table-caption {
+    flex-wrap: wrap;
+    gap: 2px 8px;
+  }
+
+  footer.portal-footer {
+    grid-template-columns: 1fr !important;
+    gap: 8px !important;
+    justify-items: center !important;
+    text-align: center !important;
+  }
+
+  footer.portal-footer > span {
+    justify-self: center !important;
+  }
+
+  .password-field input {
+    padding-right: 60px !important;
+    text-overflow: ellipsis;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   TABLETS AND PHONES
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .admin-filter-bar .admin-search-box {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+  }
+
+  .admin-filter-select {
+    width: 100% !important;
+  }
+}
+
+@media (max-width: 900px) {
   .subject-selection-page .bucket-nav-item {
     flex: 0 0 auto !important;
     height: auto !important;
   }
+}
 
-  .admin-filter-bar .admin-search-box {
-    flex: 0 0 auto !important;
-    min-height: 44px !important;
+/* The table scrolls sideways rather than squeezing every cell. */
+@media (max-width: 1000px) {
+  .summary-table {
+    min-width: 920px;
+  }
+}
+
+.pref-cell-sec,
+.pref-cell-rank,
+.sub-chip-code,
+.sub-chip-rank {
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   VERY LARGE SCREENS (2K and 4K): the same layout, scaled up to stay readable
+   -------------------------------------------------------------------------- */
+@media (min-width: 2200px) {
+  .topbar,
+  .main-nav,
+  .content,
+  .portal-footer,
+  .developer-reference-page,
+  .login-context > *,
+  .login-form-wrap {
+    zoom: 1.25;
+  }
+
+  .developer-reference-header {
+    max-width: none !important;
+  }
+}
+
+@media (min-width: 3000px) and (min-height: 1300px) {
+  .topbar,
+  .main-nav,
+  .content,
+  .portal-footer,
+  .developer-reference-page,
+  .login-context > *,
+  .login-form-wrap {
+    zoom: 1.75;
   }
 }

@@ -37,7 +37,7 @@ export default function PortalFooter({ returnTo }) {
           Koneru Lakshmaiah Education Foundation
         </a>
         <Link
-          to="/KLEF/3-2/Developer/G-Bhaanu-Sai.php"
+          to="/3-2/Developer/G-Bhaanu-Sai.php"
           state={{ from: returnTo || HOME }}
           className="footer-developer-highlight"
           title="View Developer Profile"

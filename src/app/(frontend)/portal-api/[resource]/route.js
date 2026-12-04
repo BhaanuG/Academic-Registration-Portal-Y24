@@ -272,7 +272,7 @@ async function saveRegistration(request) {
   ])
   const registration = cleanRegistration(body, catalogue, saved || {})
   const route = typeof body.lastRoute === 'string' ? body.lastRoute.slice(0, 300) : ''
-  registration.lastRoute = route.startsWith(`/KLEF/3-2/${account._id}/`) ? route : null
+  registration.lastRoute = route.startsWith(`/3-2/${account._id}/`) ? route : null
 
   // Moving between pages saves only the route. It must not create a new version, or a page
   // opened a moment earlier would look out of date.
