@@ -6,7 +6,7 @@ import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { after, before, test } from 'node:test'
 import { MongoClient } from 'mongodb'
-import { hashPassword, issueOneTimePassword } from '../src/lib/passwords.js'
+import { hashPassword } from '../src/lib/passwords.js'
 
 const uri = process.env.MONGODB_URI
 if (!uri) throw new Error('Set MONGODB_URI to a MongoDB server the test may create a temporary database on.')
@@ -203,38 +203,30 @@ test('password change signs out other devices', async () => {
   assert.equal(await change('wrong', 'brand-new-pass'), 400)
   assert.equal(await change(undefined, 'brand-new-pass'), 400)
   assert.equal(await change('pass-of-b', 'short'), 400)
-  assert.equal(await change('pass-of-b', '2007-01-01'), 400)
-  assert.equal(await change('pass-of-b', `${B}aa`), 400)
   assert.equal(await change('pass-of-b', 'pass-of-b'), 400)
-  assert.equal(await change('pass-of-b', 'brand-new-pass'), 200)
+  assert.equal(await change('pass-of-b', '20070101'), 200) // only length is checked
+  assert.equal(await change('20070101', 'brand-new-pass'), 200)
   assert.equal((await b('GET', 'auth')).user.username, B)
   assert.equal((await otherDevice('GET', 'auth')).user, null)
   assert.equal((await client()('POST', 'auth', { username: B, password: 'pass-of-b' })).status, 401)
 })
 
-test('a one-time password only allows choosing a new one', async () => {
+test('a reset gives a working password that the owner may change', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
   const before = await signIn(B, 'brand-new-pass')
-  const { oneTimePassword, doc } = await admin('PATCH', 'auth', { studentId: B })
-  assert.match(oneTimePassword, /^[2-9A-HJKMNP-Z]{10}$/)
+  const { firstPassword, doc } = await admin('PATCH', 'auth', { studentId: B })
+  assert.match(firstPassword, /^[2-9A-HJKMNP-Z]{10}$/)
   assert.ok(!JSON.stringify(doc).includes('passwordHash'))
   assert.equal((await before('GET', 'auth')).user, null)
   assert.equal((await client()('POST', 'auth', { username: B, password: 'brand-new-pass' })).status, 401)
 
-  const b = await signIn(B, oneTimePassword)
-  assert.deepEqual(Object.keys(await b('GET', 'auth')).sort(), ['ok', 'status', 'user'])
-  assert.equal((await b('PUT', 'registration', { studentId: B, selections: {} })).status, 403)
-  assert.equal((await b('PUT', 'auth', { newPassword: oneTimePassword })).status, 400)
-  assert.equal((await b('PUT', 'auth', { newPassword: 'my-own-pass' })).status, 200)
+  const b = await signIn(B, firstPassword)
   assert.equal((await b('GET', 'auth')).student.username, B)
-  assert.equal((await client()('POST', 'auth', { username: B, password: oneTimePassword })).status, 401)
-
-  // The same gate applies to admins.
-  const issued = await issueOneTimePassword()
-  await db.collection('admins').insertOne({ _id: '9000000002', name: 'New admin', ...issued.fields })
-  const pending = await signIn('9000000002', issued.password)
-  assert.equal((await pending('GET', 'students')).status, 403)
-  assert.equal((await pending('PATCH', 'auth', { studentId: A })).status, 403)
+  assert.equal((await (await openTab(b))({ selections: { C0: 'X2' } })).status, 200)
+  await signIn(B, firstPassword) // it keeps working
+  assert.equal((await b('PUT', 'auth', { newPassword: 'my-own-pass' })).status, 400)
+  assert.equal((await b('PUT', 'auth', { currentPassword: firstPassword, newPassword: 'my-own-pass' })).status, 200)
+  assert.equal((await client()('POST', 'auth', { username: B, password: firstPassword })).status, 401)
 })
 
 test('admin changes persist and reach students', async () => {
@@ -261,11 +253,10 @@ test('admin changes persist and reach students', async () => {
 
   const student = { username: '2400000009', name: 'New Student', dateOfBirth: '2006-09-09', cluster: 'Cluster 2', counselor: { name: 'Dr C' }, passwordHash: 'x' }
   const created = await admin('POST', 'students', { ...student, mobileNumber: '+91 98765 43210' })
-  assert.equal(created.oneTimePassword, '9876543210')
-  const added = await signIn('2400000009', created.oneTimePassword)
-  assert.equal((await added('GET', 'auth')).user.mustChangePassword, true)
-  assert.equal((await added('PUT', 'auth', { newPassword: '9876543210' })).status, 400)
-  assert.equal((await added('PUT', 'auth', { newPassword: 'added-pass' })).status, 200)
+  assert.equal(created.firstPassword, '9876543210')
+  const added = await signIn('2400000009', created.firstPassword)
+  assert.equal((await added('PUT', 'auth', { currentPassword: '9876543210', newPassword: '9876543210' })).status, 400)
+  assert.equal((await added('PUT', 'auth', { currentPassword: '9876543210', newPassword: 'added-pass' })).status, 200)
   assert.equal((await client()('POST', 'auth', { username: '2400000009', password: '9876543210' })).status, 401)
   assert.equal((await (await openTab(added))({ selections: { C0: 'X2' } })).status, 200)
   assert.ok((await list('registrations')).some((r) => r._id === '2400000009'))

@@ -57,10 +57,9 @@ export async function getAccount() {
   return { ...account, role: session.role }
 }
 
-export async function requireAccount(role, { allowPending = false } = {}) {
+export async function requireAccount(role) {
   const account = await getAccount()
   if (!account) throw new HttpError(401, 'Your session has expired. Please sign in again.')
-  if (account.mustChangePassword && !allowPending) throw new HttpError(403, 'Choose a new password first.')
   if (role && account.role !== role) throw new HttpError(403, 'You do not have access to this.')
   return account
 }

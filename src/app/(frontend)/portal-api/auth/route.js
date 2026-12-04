@@ -1,6 +1,6 @@
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { hashPassword, issueOneTimePassword, verifyPassword } from '@/lib/passwords'
+import { hashPassword, issueFirstPassword, verifyPassword } from '@/lib/passwords'
 import { accountCollection, endSession, getAccount, requireAccount, startSession } from '@/lib/portal-auth'
 import { limitPasswordCheck } from '@/lib/rate-limit'
 import { toAdminRow } from '@/lib/records'
@@ -10,13 +10,12 @@ const publicUser = (a) => ({
   username: a._id,
   name: a.name,
   role: a.role,
-  mustChangePassword: Boolean(a.mustChangePassword),
 })
 
 export const GET = handler(async () => {
   const account = await getAccount()
   if (!account) return { user: null }
-  if (account.role === 'admin' || account.mustChangePassword) return { user: publicUser(account) }
+  if (account.role === 'admin') return { user: publicUser(account) }
 
   const db = await getDb()
   const [catalogue, registration] = await Promise.all([
@@ -61,25 +60,20 @@ export const POST = handler(async (request) => {
   return { user: publicUser({ ...account, role }) }
 })
 
-/** Choose your own password. The first time, the one-time password just used to sign in is proof enough. */
+/** Change your own password (optional, from My Profile). */
 export const PUT = handler(async (request) => {
-  const account = await requireAccount(null, { allowPending: true })
+  const account = await requireAccount()
   const { currentPassword, newPassword } = (await request.json().catch(() => null)) || {}
   if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 200) {
     throw new HttpError(400, 'New password must be at least 8 characters.')
   }
-  if (newPassword.includes(account._id) || (account.mobileNumber && newPassword.includes(account.mobileNumber)) || /^[\d\s./-]+$/.test(newPassword)) {
-    throw new HttpError(400, 'Do not use your ID, phone number, a date or only numbers as your password.')
-  }
   const db = await getDb()
-  if (!account.mustChangePassword) {
-    if (typeof currentPassword !== 'string') throw new HttpError(400, 'Enter your current password.')
-    const clearAttempts = await limitPasswordCheck(db, request, account._id)
-    if (!(await verifyPassword(currentPassword, account.passwordHash))) {
-      throw new HttpError(400, 'The current password entered is incorrect.')
-    }
-    await clearAttempts()
+  if (typeof currentPassword !== 'string') throw new HttpError(400, 'Enter your current password.')
+  const clearAttempts = await limitPasswordCheck(db, request, account._id)
+  if (!(await verifyPassword(currentPassword, account.passwordHash))) {
+    throw new HttpError(400, 'The current password entered is incorrect.')
   }
+  await clearAttempts()
   if (await verifyPassword(newPassword, account.passwordHash)) {
     throw new HttpError(400, 'Choose a password different from the current one.')
   }
@@ -87,14 +81,14 @@ export const PUT = handler(async (request) => {
   // Matching the old hash means a reset that happened meanwhile wins.
   const { matchedCount } = await db.collection(accountCollection(account.role)).updateOne(
     { _id: account._id, passwordHash: account.passwordHash },
-    { $set: { passwordHash }, $unset: { mustChangePassword: '' } },
+    { $set: { passwordHash } },
   )
   if (!matchedCount) throw new HttpError(409, 'Your password was changed elsewhere. Please sign in again.')
   await startSession(account.role, account._id, passwordHash) // every other session is now signed out
   return {}
 })
 
-/** Admin: put a student back on their first password, which they must replace again. */
+/** Admin: put a student back on their first password. */
 export const PATCH = handler(async (request) => {
   await requireAccount('admin')
   const body = await request.json().catch(() => null)
@@ -102,10 +96,10 @@ export const PATCH = handler(async (request) => {
   const students = (await getDb()).collection('students')
   const current = await students.findOne({ _id: body.studentId })
   if (!current) throw new HttpError(404, 'Student record not found.')
-  const { password, fields } = await issueOneTimePassword(current.mobileNumber)
+  const { password, fields } = await issueFirstPassword(current.mobileNumber)
   const student = await students.findOneAndUpdate({ _id: body.studentId }, { $set: fields }, { returnDocument: 'after' })
   if (!student) throw new HttpError(404, 'Student record not found.')
-  return { doc: toAdminRow.students(student), oneTimePassword: password }
+  return { doc: toAdminRow.students(student), firstPassword: password }
 })
 
 export const DELETE = handler(async () => {

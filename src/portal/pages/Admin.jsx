@@ -174,15 +174,15 @@ export default function Admin() {
     setFormError("");
     try {
       const isNew = editing === "new";
-      const { doc, oneTimePassword } = await request(isNew ? resource : `${resource}?id=${encodeURIComponent(editing.id)}`, {
+      const { doc, firstPassword } = await request(isNew ? resource : `${resource}?id=${encodeURIComponent(editing.id)}`, {
         method: isNew ? "POST" : "PUT",
         body: normalizeForm(form, fields[active]),
       });
       replaceRecord(resource, doc);
       setEditing(null);
       setStatus(
-        oneTimePassword
-          ? `Record saved. One-time password for ${doc.username}: ${oneTimePassword}.`
+        firstPassword
+          ? `Record saved. Password for ${doc.username}: ${firstPassword}.`
           : "Record saved.",
       );
     } catch (err) {
@@ -206,12 +206,12 @@ export default function Admin() {
   const resetPassword = async (record) => {
     if (!window.confirm(`Replace ${record.name}'s password with their mobile number?`)) return;
     try {
-      const { doc, oneTimePassword } = await request("auth", {
+      const { doc, firstPassword } = await request("auth", {
         method: "PATCH",
         body: { studentId: record.username },
       });
       replaceRecord("students", doc);
-      setStatus(`One-time password for ${record.name} (${record.username}): ${oneTimePassword}.`);
+      setStatus(`Password for ${record.name} (${record.username}): ${firstPassword}.`);
     } catch (err) {
       setStatus(err.message);
     }

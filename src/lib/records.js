@@ -94,7 +94,7 @@ export const parse = {
 
 /** Stored document -> the row shape the admin screens use. Never includes hashes. */
 export const toAdminRow = {
-  students: ({ _id, passwordHash, mustChangePassword, ...s }) => ({
+  students: ({ _id, passwordHash, ...s }) => ({
     ...s,
     id: _id,
     username: _id,

@@ -14,7 +14,7 @@
 import { writeFileSync } from 'node:fs'
 import { createClient } from '@libsql/client'
 import { MongoClient } from 'mongodb'
-import { issueOneTimePassword } from '../src/lib/passwords.js'
+import { issueFirstPassword } from '../src/lib/passwords.js'
 import { cleanRegistration, toCatalogue } from '../src/lib/records.js'
 
 const write = process.argv.includes('--write')
@@ -114,7 +114,7 @@ try {
       out[name]
         .filter((account) => !existing.has(account._id))
         .map(async (account) => {
-          const { password, fields } = await issueOneTimePassword(account.mobileNumber)
+          const { password, fields } = await issueFirstPassword(account.mobileNumber)
           Object.assign(account, fields)
           issued.push([name === 'admins' ? 'admin' : 'student', account._id, account.name, account.universityEmail || '', password])
         }),
@@ -127,7 +127,7 @@ try {
       .map((row) => row.map((v) => `"${String(v).replaceAll('"', '""')}"`).join(','))
       .join('\n')
     writeFileSync(file, `${csv}\n`, { mode: 0o600, flag: 'wx' })
-    console.log(`${issued.length} one-time passwords written to ${file}`)
+    console.log(`${issued.length} first passwords written to ${file}`)
   }
 
   for (const [name, docs] of Object.entries(out)) {

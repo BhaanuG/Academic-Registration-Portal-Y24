@@ -75,14 +75,14 @@ export default function AdminResetPasswordPage({ students }) {
     const targetId = matchedAccount.identifier;
 
     try {
-      const { oneTimePassword } = await request("auth", {
+      const { firstPassword } = await request("auth", {
         method: "PATCH",
         body: { studentId: targetId },
       });
       setMessage({
         type: "success",
         title: "Password Reset Completed",
-        text: `One-time password for ${matchedAccount.name} (${targetId}): ${oneTimePassword}. The student must choose their own password when they use it.`,
+        text: `Password for ${matchedAccount.name} (${targetId}): ${firstPassword}. The student can change it in My Profile.`,
       });
     } catch (err) {
       setMessage({

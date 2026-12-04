@@ -1,6 +1,6 @@
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { issueOneTimePassword } from '@/lib/passwords'
+import { issueFirstPassword } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
@@ -55,13 +55,13 @@ export const POST = handler(async (request, { params }) => {
   const resource = await adminResource(params)
   const db = await getDb()
   const record = await readRecord(request, db, resource)
-  let oneTimePassword
+  let firstPassword
   if (resource === 'students') {
     if (await db.collection('admins').findOne({ _id: record._id })) {
       throw new HttpError(409, `${record._id} already exists.`)
     }
-    const issued = await issueOneTimePassword(record.mobileNumber)
-    oneTimePassword = issued.password
+    const issued = await issueFirstPassword(record.mobileNumber)
+    firstPassword = issued.password
     Object.assign(record, issued.fields, { department: 'CSE-2', year: '3rd Year' })
   }
   if (resource === 'courses') record.sortOrder = 1000 // after the migrated courses
@@ -71,7 +71,7 @@ export const POST = handler(async (request, { params }) => {
     if (err.code === 11000) throw new HttpError(409, `${record._id} already exists.`)
     throw err
   }
-  return { doc: (await rows(db, resource, [record]))[0], oneTimePassword }
+  return { doc: (await rows(db, resource, [record]))[0], firstPassword }
 })
 
 export const PUT = handler(async (request, { params }) => {

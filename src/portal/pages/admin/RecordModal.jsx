@@ -128,7 +128,7 @@ export default function RecordModal({
 
           {active === "Students" && (
             <p className="admin-form-note">
-              A new student’s first password is their mobile number, which they must change when they sign in. University email is automatically generated from the 10-digit Student ID.
+              A new student’s first password is their mobile number, which they can change in My Profile. University email is automatically generated from the 10-digit Student ID.
             </p>
           )}
 
