@@ -1,6 +1,7 @@
 import { BookOpen, Boxes, GraduationCap, UserRound, Plus, ArrowRight, ShieldCheck, Clock } from "lucide-react";
+import BulkDataPanel from "./BulkDataPanel";
 
-export default function AdminDashboard({ summary, onNavigate, onQuickCreate }) {
+export default function AdminDashboard({ summary, onNavigate, onQuickCreate, onImported }) {
   const statCards = [
     {
       key: "Students",
@@ -194,6 +195,8 @@ export default function AdminDashboard({ summary, onNavigate, onQuickCreate }) {
           </div>
         </aside>
       </div>
+
+      <BulkDataPanel onImported={onImported} />
     </section>
   );
 }

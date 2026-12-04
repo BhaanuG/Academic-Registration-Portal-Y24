@@ -7,6 +7,8 @@ import { spawn } from 'node:child_process'
 import { after, before, test } from 'node:test'
 import { MongoClient } from 'mongodb'
 import { hashPassword } from '../src/lib/passwords.js'
+import { bulkExports, exportRows, toCsv } from '../src/portal/pages/admin/bulkExport.js'
+import { parseCsv, toRecords } from '../src/portal/pages/admin/bulkImport.js'
 
 const uri = process.env.MONGODB_URI
 if (!uri) throw new Error('Set MONGODB_URI to a MongoDB server the test may create a temporary database on.')
@@ -268,6 +270,78 @@ test('admin changes persist and reach students', async () => {
   assert.equal((await admin('DELETE', 'students?id=2400000009')).status, 200)
   assert.equal((await added('GET', 'auth')).user, null)
   assert.ok(!(await list('registrations')).some((r) => r._id === '2400000009'))
+})
+
+test('bulk exports match what students chose', async () => {
+  const a = await signIn(A, 'pass-of-a')
+  await (await openTab(a))({
+    selections: { C0: 'X1', C1: 'NONE' },
+    preferences: { 'X1-L': ['F2', 'F1', ''], 'X1-S-L1-R1': 'B', 'X1-S-L1-R2': 'A' },
+  })
+  const admin = await signIn(ADMIN, 'admin-pass')
+  const data = {}
+  for (const list of ['students', 'faculty', 'buckets', 'courses', 'registrations']) data[list] = (await admin('GET', list)).docs
+  const table = (key) => {
+    const [header, ...rows] = exportRows(key, data)
+    for (const row of rows) assert.equal(row.length, header.length, key)
+    return rows.map((row) => Object.fromEntries(header.map((h, i) => [h, row[i]])))
+  }
+  for (const [key] of bulkExports) assert.ok(!toCsv(exportRows(key, data)).includes('passwordHash'))
+  const summary = table('registrations')
+  assert.equal(summary.length, data.students.length)
+  const mine = summary.find((r) => r['Student ID'] === A)
+  assert.deepEqual([mine.Status, mine.Credits, mine['C0 SDC'], mine['C1 PCC']], ['All courses chosen', 2, 'X1 Course X1', 'NONE'])
+  assert.equal(summary.find((r) => r['Student ID'] === NO_HASH).Status, 'Not started')
+  const prefs = table('preferences').filter((r) => r['Student ID'] === A)
+  assert.deepEqual(prefs.map((r) => [r.Component, r['1st Preference'], r['2nd Preference'], r['3rd Preference']]), [
+    ['Lecture (L)', 'Dr F2 (F2) S - 03', 'Dr F1 (F1) S - 02', ''],
+    ['Skill (S)', '03B > 03A', '', ''],
+  ])
+  assert.equal(toCsv([['=1+1', '+91 98765 43210', 'a "b"', '-x', true]]), '﻿"\'=1+1","+91 98765 43210","a ""b""","\'-x","Yes"\r\n')
+})
+
+test('bulk import adds and updates without touching the rest', async () => {
+  const admin = await signIn(ADMIN, 'admin-pass')
+  const patch = (list, records, dryRun = false) => admin('PATCH', list, { records, dryRun })
+  // Every export imports back as "no changes".
+  for (const active of ['Students', 'Faculty', 'Courses', 'Buckets']) {
+    const list = active.toLowerCase()
+    const { docs } = await admin('GET', list)
+    const first = toRecords(active, parseCsv(toCsv(exportRows(list, { [list]: docs }))))
+    assert.equal((await patch(list, first)).status, 200)
+    assert.equal((await patch(list, first)).unchanged, docs.length, active)
+  }
+
+  const records = toRecords('Students', parseCsv(
+    `student id;Student Name;Date of Birth;Mobile Number;Cluster Allocation;Counselor Name\r\n${C};"Semi; ""Colon""";;;;\r\n\r\n2400000050;New One;31/01/2006;98765 43210;Cluster 1;Dr Z\r\n`,
+  ))
+  assert.deepEqual(records.map((r) => r.row), [2, 4])
+  const before = await db.collection('students').findOne({ _id: C })
+  const dry = await patch('students', records, true)
+  assert.deepEqual([dry.created, dry.updated], [1, 1])
+  assert.equal(await db.collection('students').countDocuments({ _id: '2400000050' }), 0)
+  assert.equal((await patch('students', records)).created, 1)
+  const after = await db.collection('students').findOne({ _id: C })
+  assert.equal(after.name, 'Semi; "Colon"')
+  assert.deepEqual([after.passwordHash, after.dateOfBirth, after.cluster, after.counselor], [before.passwordHash, before.dateOfBirth, before.cluster, before.counselor])
+  const added = await (await signIn('2400000050', '9876543210'))('GET', 'auth')
+  assert.deepEqual([added.student.dateOfBirth, added.student.counselor.name], ['2006-01-31', 'Dr Z'])
+
+  // One bad row stops everything, and each problem names its row.
+  const good = { username: '2400000051', name: 'X', dateOfBirth: '2006-01-01', cluster: 'Cluster 1', mobileNumber: '9876543210' }
+  const bad = await patch('students', [
+    { row: 2, record: good }, { row: 3, record: good }, { row: 4, record: { ...good, username: '2400000052', mobileNumber: '' } },
+    { row: 5, record: { ...good, username: ADMIN } }, { row: 6, record: { ...good, username: { $ne: 1 } } }, { row: 7 }, null,
+  ])
+  assert.equal(bad.status, 400)
+  for (const row of [3, 4, 5, 6, 7]) assert.match(bad.message, new RegExp(`Row ${row}:`))
+  assert.equal(await db.collection('students').countDocuments({ _id: '2400000051' }), 0)
+  assert.match((await patch('faculty', [{ row: 2, record: { employeeId: 'F1', courseCode: 'NOPE' } }])).message, /Unknown course code: NOPE/)
+  assert.throws(() => toRecords('Students', parseCsv('Foo\n1')), /does not look like/)
+
+  assert.equal((await client()('PATCH', 'students', { records })).status, 401)
+  assert.equal((await (await signIn(A, 'pass-of-a'))('PATCH', 'students', { records })).status, 403)
+  await admin('DELETE', 'students?id=2400000050')
 })
 
 test('password guessing is rate limited', async () => {

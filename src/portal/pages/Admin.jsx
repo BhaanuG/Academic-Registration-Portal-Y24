@@ -290,6 +290,7 @@ export default function Admin() {
               summary={data}
               onNavigate={(key) => navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${key}.php`)}
               onQuickCreate={handleQuickCreate}
+              onImported={load}
             />
           )}
 
