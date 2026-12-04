@@ -15,7 +15,7 @@ import {
   isAdministratorId,
   DEFAULT_STUDENT_DOB,
 } from "../services/authService";
-import { findStudentById } from "../services/studentData";
+import { findStudentById, hydrateStudents } from "../services/studentData";
 import { getLastRoute } from "../services/studentService";
 import { portalPath } from "../utils/routes";
 import { isValidStudentId } from "../utils/validation";
@@ -133,6 +133,7 @@ export default function Login() {
     }
 
     setError("");
+    hydrateStudents([authData.user]);
     createSession(studentId, "student");
     const formattedRouteName = (authData.user.name || "Student").trim().replace(/\s+/g, "-");
     if (dateOfBirth) rememberDateOfBirth(studentId, dateOfBirth);

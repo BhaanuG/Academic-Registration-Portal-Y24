@@ -270,7 +270,10 @@ export async function POST(request) {
   }
 
   // Student authentication via Turso SQL
-  await loadPersistedStore()
+  if (!globalThis.__klefStoreLoaded) {
+    await loadPersistedStore()
+    globalThis.__klefStoreLoaded = true
+  }
   let student = null
   if (client) {
     try {
