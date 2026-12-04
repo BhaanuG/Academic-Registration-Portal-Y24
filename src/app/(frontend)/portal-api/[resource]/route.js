@@ -67,7 +67,10 @@ export async function GET(_request, { params }) {
       component: (() => { try { return JSON.parse(String(r.components_json || '[]')) } catch { return [] } })(),
       subjects: (() => { try { return JSON.parse(String(r.subjects_json || '[]')) } catch { return [] } })(),
     }))
-    return NextResponse.json({ ok: true, docs })
+    return NextResponse.json(
+      { ok: true, docs },
+      { headers: { 'Cache-Control': 'private, max-age=60' } }
+    )
   }
 
   if (resource === 'buckets' || resource === 'courses') {
@@ -78,7 +81,10 @@ export async function GET(_request, { params }) {
       title: r.title,
       subjects: (() => { try { return JSON.parse(String(r.subjects_json || '[]')) } catch { return [] } })(),
     }))
-    return NextResponse.json({ ok: true, docs })
+    return NextResponse.json(
+      { ok: true, docs },
+      { headers: { 'Cache-Control': 'private, max-age=60' } }
+    )
   }
 
   return NextResponse.json({ ok: true, docs: [] })
