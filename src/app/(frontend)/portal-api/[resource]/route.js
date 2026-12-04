@@ -1,7 +1,7 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getDb, handler, HttpError } from '@/lib/db'
 import { loadCatalogue } from '@/lib/catalogue'
-import { issueFirstPassword } from '@/lib/passwords'
+import { issueFirstPassword, passwordForNewNumber } from '@/lib/passwords'
 import { requireAccount } from '@/lib/portal-auth'
 import { cleanRegistration, InvalidRecord, parse, toAdminRow } from '@/lib/records'
 
@@ -46,6 +46,17 @@ export const GET = handler(async (_request, { params }) => {
     await requireAccount('admin')
     return { docs: await (await getDb()).collection('registrations').find().sort({ _id: 1 }).toArray() }
   }
+  if (resource === 'imports') {
+    await requireAccount('admin')
+    return { docs: await (await getDb()).collection('imports').find().sort({ at: -1 }).limit(50).toArray() }
+  }
+  if (resource === 'admins') {
+    // Open admin pages ask for this list every minute, which is also how we know who is online.
+    const account = await requireAccount('admin')
+    const admins = (await getDb()).collection('admins')
+    await admins.updateOne({ _id: account._id }, { $set: { lastActiveAt: new Date() } })
+    return { docs: (await admins.find().sort({ _id: 1 }).toArray()).map(toAdminRow.admins) }
+  }
   await adminResource(params)
   const db = await getDb()
   const docs = await db.collection(resource).find().sort({ sortOrder: 1, _id: 1 }).toArray()
@@ -86,43 +97,89 @@ export const PUT = handler(async (request, { params }) => {
   if (_id !== new URL(request.url).searchParams.get('id')) {
     throw new HttpError(400, 'IDs and codes cannot be changed. Create a new record instead.')
   }
-  const doc = await db.collection(resource).findOneAndUpdate({ _id }, { $set: fields }, { returnDocument: 'after' })
-  if (!doc) throw new HttpError(404, 'Record not found. It may have been deleted.')
-  return { doc: (await rows(db, resource, [doc]))[0] }
+  const before = await db.collection(resource).findOneAndUpdate({ _id }, { $set: fields }, { returnDocument: 'before' })
+  if (!before) throw new HttpError(404, 'Record not found. It may have been deleted.')
+  let firstPassword
+  const renewed = resource === 'students' && (await passwordForNewNumber(before, fields.mobileNumber))
+  if (renewed) {
+    const { matchedCount } = await db.collection('students').updateOne(renewed.update.filter, renewed.update.update)
+    if (matchedCount) firstPassword = renewed.password
+  }
+  return { doc: (await rows(db, resource, [{ ...before, ...fields }]))[0], firstPassword }
 })
 
+const IMPORT_ID = { students: 'username', faculty: 'employeeId', buckets: 'code', courses: 'courseCode' }
+const isText = (value, max) => typeof value === 'string' && value.length > 0 && value.length <= max
+
 /**
- * Bulk import: adds or updates many records. Each one holds only the fields to set; the rest keep
- * their stored value. Any problem rejects the whole request. `dryRun` checks and counts only.
+ * Bulk import, in up to three kinds of request for one file:
+ *   { records, replace, dryRun: true }  checks the whole file and reports what would happen
+ *   { records, log }                    saves a part of it: a known ID is overwritten, a new one added
+ *   { keep, expected, log }             "replace the whole list": deletes every record not in `keep`
+ * A record holds only the fields to set; the others keep their stored value.
  */
 export const PATCH = handler(async (request, { params }) => {
-  const resource = await adminResource(params)
-  if (resource === 'admins') throw new HttpError(404, 'Unknown resource.')
-  const { records, dryRun } = (await request.json().catch(() => null)) || {}
+  const { resource } = await params
+  const idField = Object.hasOwn(IMPORT_ID, resource) && IMPORT_ID[resource]
+  if (!idField) throw new HttpError(404, 'Unknown resource.')
+  const account = await requireAccount('admin')
+  const body = (await request.json().catch(() => null)) || {}
+  const { log, dryRun } = body
+  if (!dryRun && !(isText(log?.id, 64) && isText(log.file, 200) && Number.isSafeInteger(log.total))) {
+    throw new HttpError(400, 'The import details are missing.')
+  }
+  const db = await getDb()
+  const list = db.collection(resource)
+  const saveLog = (counts) =>
+    db.collection('imports').updateOne(
+      { _id: log.id, adminId: account._id },
+      { $setOnInsert: { adminName: account.name, resource, file: log.file, total: log.total, at: new Date() }, $inc: counts },
+      { upsert: true },
+    )
+
+  /** Records that are not in the file, or an error if they cannot go. */
+  const findExtra = async (ids) => {
+    const extra = (await list.distinct('_id')).filter((_id) => !ids.has(_id))
+    const used = resource === 'buckets' ? await db.collection('courses').distinct('bucket', { bucket: { $in: extra } }) : []
+    if (used.length) throw new HttpError(400, `These buckets are not in the file but still have courses: ${used.join(', ')}. Move or delete those courses first.`)
+    return extra
+  }
+
+  if (body.keep) {
+    if (!Array.isArray(body.keep) || !body.keep.length || !body.keep.every((v) => isText(v, 20))) throw new HttpError(400, 'Nothing to keep.')
+    const extra = await findExtra(new Set(body.keep))
+    if (extra.length !== body.expected) throw new HttpError(409, 'The list changed while importing, so nothing was deleted. Import the file again.')
+    await list.deleteMany({ _id: { $in: extra } })
+    if (resource === 'students') await db.collection('registrations').deleteMany({ _id: { $in: extra } })
+    await saveLog({ removed: extra.length })
+    return { removed: extra.length }
+  }
+
+  const { records } = body
   if (!Array.isArray(records) || !records.length || records.length > 5000) {
     throw new HttpError(400, 'Import between 1 and 5000 rows at a time.')
   }
-  const db = await getDb()
-  const idField = { students: 'username', faculty: 'employeeId', buckets: 'code', courses: 'courseCode' }[resource]
-  const ids = records.map((r) => String(r?.record?.[idField] ?? ''))
   const [stored, adminIds, bucketIds, courseIds] = await Promise.all([
-    db.collection(resource).find({ _id: { $in: ids } }).toArray(),
+    list.find().toArray(),
     db.collection('admins').distinct('_id'),
     db.collection('buckets').distinct('_id'),
     db.collection('courses').distinct('_id'),
   ])
-  const existing = new Map(stored.map((doc) => [doc._id, doc]))
-  const seen = new Set()
+  // "24cs101" and "24CS101" are the same record, so they never become two.
+  const existing = new Map(stored.map((doc) => [doc._id.toLowerCase(), doc]))
+  const firstRow = new Map()
   const problems = []
   const changes = []
   for (const { row, record: given } of records.map((r) => r || {})) {
+    const givenId = typeof given?.[idField] === 'string' ? given[idField].trim() : ''
     try {
-      const doc = existing.get(given?.[idField])
+      const doc = existing.get(givenId.toLowerCase())
       const before = doc ? toAdminRow[resource](doc) : {}
-      const merged = { ...before, ...given, counselor: { ...before.counselor, ...given?.counselor } }
+      const merged = { ...before, ...given, [idField]: doc?._id ?? givenId, counselor: { ...before.counselor, ...given?.counselor } }
       const { _id, ...fields } = parse[resource](merged)
-      if (seen.has(_id)) throw new InvalidRecord(`${_id} is in the file twice.`)
-      seen.add(_id)
+      const key = _id.toLowerCase()
+      if (firstRow.has(key)) throw new InvalidRecord(`Duplicate: ${_id} is already in row ${firstRow.get(key)}. Keep only one of them.`)
+      firstRow.set(key, row)
       if (resource === 'courses' && !bucketIds.includes(fields.bucket)) throw new InvalidRecord(`Bucket ${fields.bucket} does not exist.`)
       const missing = resource === 'faculty' ? fields.courses.filter((c) => !courseIds.includes(c)) : []
       if (missing.length) throw new InvalidRecord(`Unknown course code: ${missing.join(', ')}.`)
@@ -131,33 +188,46 @@ export const PATCH = handler(async (request, { params }) => {
         // It becomes the first password; without it nobody would know the password.
         if (fields.mobileNumber.replace(/\D/g, '').length < 10) throw new InvalidRecord('A new student needs a 10-digit mobile number.')
       }
-      if (!doc || Object.keys(fields).some((k) => !isDeepStrictEqual(fields[k], doc[k]))) changes.push({ _id, fields, isNew: !doc })
+      if (!doc || Object.keys(fields).some((k) => !isDeepStrictEqual(fields[k], doc[k]))) changes.push({ _id, fields, doc })
     } catch (err) {
       if (!(err instanceof InvalidRecord)) throw err
-      problems.push(`Row ${Number(row) || '?'}: ${err.message}`)
+      problems.push({ row: Number(row) || null, id: givenId.slice(0, 40), message: err.message })
     }
   }
-  if (problems.length) {
-    const more = problems.length > 10 ? `\n…and ${problems.length - 10} more.` : ''
-    throw new HttpError(400, `Nothing was imported. Fix these rows and try again:\n${problems.slice(0, 10).join('\n')}${more}`)
+  if (problems.length && dryRun) return { problems }
+  if (problems.length) throw new HttpError(400, `Row ${problems[0].row}: ${problems[0].message}`)
+
+  const created = changes.filter((c) => !c.doc).length
+  const counts = { created, updated: changes.length - created, unchanged: records.length - changes.length }
+  if (dryRun) {
+    const ids = new Set([...firstRow.keys()].map((key) => existing.get(key)?._id).filter(Boolean))
+    const extra = body.replace ? await findExtra(ids) : []
+    const newNumbers = changes.filter((c) => resource === 'students' && c.doc && c.doc.mobileNumber !== c.fields.mobileNumber).length
+    return { problems, ...counts, newNumbers, removed: extra.length, removedSample: extra.slice(0, 5) }
   }
-  if (!dryRun && changes.length) {
-    const updatedAt = new Date()
-    const operations = await Promise.all(
-      changes.map(async ({ _id, fields, isNew }) => {
-        if (!isNew) return { updateOne: { filter: { _id }, update: { $set: { ...fields, updatedAt } } } }
-        const document = { _id, ...fields, updatedAt }
-        if (resource === 'students') {
-          Object.assign(document, (await issueFirstPassword(fields.mobileNumber)).fields, { department: 'CSE-2', year: '3rd Year' })
-        }
-        if (resource === 'courses') document.sortOrder = 1000
-        return { insertOne: { document } }
-      }),
-    )
-    await db.collection(resource).bulkWrite(operations, { ordered: false })
-  }
-  const created = changes.filter((c) => c.isNew).length
-  return { created, updated: changes.length - created, unchanged: records.length - changes.length }
+
+  const updatedAt = new Date()
+  const operations = await Promise.all(
+    changes.map(async ({ _id, fields, doc }) => {
+      if (doc) {
+        const renewed = resource === 'students' && (await passwordForNewNumber(doc, fields.mobileNumber))
+        return [
+          { updateOne: { filter: { _id }, update: { $set: { ...fields, updatedAt } } } },
+          ...(renewed ? [{ updateOne: renewed.update }] : []),
+        ]
+      }
+      const document = { _id, ...fields, updatedAt }
+      if (resource === 'students') {
+        Object.assign(document, (await issueFirstPassword(fields.mobileNumber)).fields, { department: 'CSE-2', year: '3rd Year' })
+      }
+      if (resource === 'courses') document.sortOrder = 1000
+      return [{ insertOne: { document } }]
+    }),
+  )
+  if (operations.length) await list.bulkWrite(operations.flat(), { ordered: false })
+  await saveLog({ ...counts, rows: records.length })
+  // The IDs as stored, for the `keep` request that may follow.
+  return { ...counts, ids: [...firstRow.keys()].map((key) => existing.get(key)?._id ?? changes.find((c) => c._id.toLowerCase() === key)._id) }
 })
 
 export const DELETE = handler(async (request, { params }) => {

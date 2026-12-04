@@ -300,16 +300,19 @@ test('bulk exports match what students chose', async () => {
   assert.equal(toCsv([['=1+1', '+91 98765 43210', 'a "b"', '-x', true]]), '﻿"\'=1+1","+91 98765 43210","a ""b""","\'-x","Yes"\r\n')
 })
 
-test('bulk import adds and updates without touching the rest', async () => {
+test('bulk import overwrites by ID, never duplicates, and is logged', async () => {
   const admin = await signIn(ADMIN, 'admin-pass')
-  const patch = (list, records, dryRun = false) => admin('PATCH', list, { records, dryRun })
+  const check = (list, records, replace = false) => admin('PATCH', list, { records, replace, dryRun: true })
+  let files = 0
+  const save = (list, records) => admin('PATCH', list, { records, log: { id: `import-${++files}`, file: `${list}.csv`, total: records.length } })
   // Every export imports back as "no changes".
   for (const active of ['Students', 'Faculty', 'Courses', 'Buckets']) {
     const list = active.toLowerCase()
     const { docs } = await admin('GET', list)
-    const first = toRecords(active, parseCsv(toCsv(exportRows(list, { [list]: docs }))))
-    assert.equal((await patch(list, first)).status, 200)
-    assert.equal((await patch(list, first)).unchanged, docs.length, active)
+    const same = toRecords(active, parseCsv(toCsv(exportRows(list, { [list]: docs }))))
+    assert.equal((await save(list, same)).status, 200)
+    const plan = await check(list, same, true)
+    assert.deepEqual([plan.created, plan.updated, plan.unchanged, plan.removed], [0, 0, docs.length, 0], active)
   }
 
   const records = toRecords('Students', parseCsv(
@@ -317,30 +320,69 @@ test('bulk import adds and updates without touching the rest', async () => {
   ))
   assert.deepEqual(records.map((r) => r.row), [2, 4])
   const before = await db.collection('students').findOne({ _id: C })
-  const dry = await patch('students', records, true)
-  assert.deepEqual([dry.created, dry.updated], [1, 1])
+  const plan = await check('students', records)
+  assert.deepEqual([plan.created, plan.updated, plan.removed], [1, 1, 0])
   assert.equal(await db.collection('students').countDocuments({ _id: '2400000050' }), 0)
-  assert.equal((await patch('students', records)).created, 1)
+  assert.equal((await save('students', records)).created, 1)
   const after = await db.collection('students').findOne({ _id: C })
   assert.equal(after.name, 'Semi; "Colon"')
   assert.deepEqual([after.passwordHash, after.dateOfBirth, after.cluster, after.counselor], [before.passwordHash, before.dateOfBirth, before.cluster, before.counselor])
   const added = await (await signIn('2400000050', '9876543210'))('GET', 'auth')
   assert.deepEqual([added.student.dateOfBirth, added.student.counselor.name], ['2006-01-31', 'Dr Z'])
 
-  // One bad row stops everything, and each problem names its row.
+  // The password follows the mobile number, by import or by form, until the student chooses one.
+  const number = (mobileNumber) => [{ row: 2, record: { username: '2400000050', mobileNumber } }]
+  assert.equal((await check('students', number('9000011111'))).newNumbers, 1)
+  await save('students', number('9000011111'))
+  assert.equal((await client()('POST', 'auth', { username: '2400000050', password: '9876543210' })).status, 401)
+  await signIn('2400000050', '9000011111')
+  const row = (await admin('GET', 'students')).docs.find((s) => s.id === '2400000050')
+  assert.equal((await admin('PUT', 'students?id=2400000050', { ...row, mobileNumber: '9000022222' })).firstPassword, '9000022222')
+  const own = await signIn('2400000050', '9000022222')
+  await own('PUT', 'auth', { currentPassword: '9000022222', newPassword: 'chosen-pass' })
+  await save('students', number('9000033333'))
+  assert.equal((await admin('PUT', 'students?id=2400000050', { ...row, mobileNumber: '9000044444' })).firstPassword, undefined)
+  await signIn('2400000050', 'chosen-pass')
+
+  // All problems are listed with their rows, and nothing is saved.
   const good = { username: '2400000051', name: 'X', dateOfBirth: '2006-01-01', cluster: 'Cluster 1', mobileNumber: '9876543210' }
-  const bad = await patch('students', [
+  const bad = [
     { row: 2, record: good }, { row: 3, record: good }, { row: 4, record: { ...good, username: '2400000052', mobileNumber: '' } },
     { row: 5, record: { ...good, username: ADMIN } }, { row: 6, record: { ...good, username: { $ne: 1 } } }, { row: 7 }, null,
-  ])
-  assert.equal(bad.status, 400)
-  for (const row of [3, 4, 5, 6, 7]) assert.match(bad.message, new RegExp(`Row ${row}:`))
+  ]
+  const { problems } = await check('students', bad)
+  assert.deepEqual(problems.map((p) => p.row), [3, 4, 5, 6, 7, null])
+  assert.match(problems[0].message, /Duplicate: 2400000051 is already in row 2/)
+  assert.equal((await save('students', bad)).status, 400)
   assert.equal(await db.collection('students').countDocuments({ _id: '2400000051' }), 0)
-  assert.match((await patch('faculty', [{ row: 2, record: { employeeId: 'F1', courseCode: 'NOPE' } }])).message, /Unknown course code: NOPE/)
+  assert.match((await check('faculty', [{ row: 2, record: { employeeId: 'F1', courseCode: 'NOPE' } }])).problems[0].message, /Unknown course code: NOPE/)
   assert.throws(() => toRecords('Students', parseCsv('Foo\n1')), /does not look like/)
 
+  // Same ID in other letters is the same record; "replace" then removes what the file leaves out.
+  const file = [{ row: 2, record: { employeeId: 'f1', facultyName: 'Renamed' } }, { row: 3, record: { employeeId: 'N1', facultyName: 'New', component: ['L'], courseCode: 'X1' } }]
+  const total = await db.collection('faculty').countDocuments()
+  const swap = await check('faculty', file, true)
+  assert.deepEqual([swap.created, swap.updated, swap.removed], [1, 1, total - 1])
+  const log = { id: 'swap', file: 'faculty.csv', total: 2 }
+  const { ids } = await admin('PATCH', 'faculty', { records: file, log })
+  assert.deepEqual(ids, ['F1', 'N1'])
+  assert.equal((await admin('PATCH', 'faculty', { keep: ids, expected: 1, log })).status, 409)
+  assert.equal((await admin('PATCH', 'faculty', { keep: [], expected: total + 1, log })).status, 400)
+  assert.equal((await admin('PATCH', 'faculty', { keep: ids, expected: swap.removed, log })).removed, total - 1)
+  assert.deepEqual((await db.collection('faculty').distinct('_id')).sort(), ['F1', 'N1'])
+  assert.match((await check('buckets', [{ row: 2, record: { code: 'C0' } }], true)).message, /still have courses: C1/)
+
+  const [last] = (await admin('GET', 'imports')).docs
+  assert.deepEqual(
+    [last.adminId, last.adminName, last.resource, last.file, last.created, last.updated, last.removed, last.rows],
+    [ADMIN, 'Admin', 'faculty', 'faculty.csv', 1, 1, total - 1, 2],
+  )
+  assert.ok(Date.now() - new Date(last.at) < 60000)
+
+  const student = await signIn(A, 'pass-of-a')
   assert.equal((await client()('PATCH', 'students', { records })).status, 401)
-  assert.equal((await (await signIn(A, 'pass-of-a'))('PATCH', 'students', { records })).status, 403)
+  assert.equal((await student('PATCH', 'students', { records })).status, 403)
+  assert.equal((await student('GET', 'imports')).status, 403)
   await admin('DELETE', 'students?id=2400000050')
 })
 
@@ -354,6 +396,8 @@ test('admins can manage admin accounts but not lock themselves out', async () =>
   assert.match(firstPassword, /^[2-9A-HJKMNP-Z]{10}$/)
   assert.deepEqual([doc.username, doc.email], [NEW, 's@example.com'])
   assert.ok(!JSON.stringify(await admin('GET', 'admins')).includes('passwordHash'))
+  const seen = Object.fromEntries((await admin('GET', 'admins')).docs.map((d) => [d.id, d.lastActiveAt]))
+  assert.ok(seen[ADMIN] && !seen[NEW])
   const second = await signIn(NEW, firstPassword)
   assert.deepEqual((await second('GET', 'auth')).user, { username: NEW, name: 'Second', role: 'admin', email: 's@example.com' })
   assert.equal((await admin('PUT', `admins?id=${NEW}`, { ...body, name: 'Renamed' })).doc.name, 'Renamed')

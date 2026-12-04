@@ -89,7 +89,13 @@ export default function Admin() {
   };
 
   useEffect(() => {
-    if (isAdmin) load();
+    if (!isAdmin) return;
+    load();
+    const timer = setInterval(() => {
+      if (document.hidden) return;
+      request("admins").then(({ docs }) => setData((all) => ({ ...all, admins: docs })), () => {});
+    }, 60_000);
+    return () => clearInterval(timer);
   }, [isAdmin]);
 
   useEffect(() => {
@@ -295,6 +301,7 @@ export default function Admin() {
               onNavigate={(key) => navigate(`/KLEF/3-2/Admin/G-Bhaanu-Sai/${key}.php`)}
               onQuickCreate={handleQuickCreate}
               onImported={load}
+              ownId={admin.username}
             />
           )}
 

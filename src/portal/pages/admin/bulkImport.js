@@ -71,24 +71,37 @@ export function toRecords(active, rows) {
   return records;
 }
 
-/** Checks the whole file first; `confirm` gets the counts and decides. Returns a message for the admin. */
-export async function importFile(active, file, confirm, onProgress) {
+/**
+ * Checks the whole file first; `confirm` gets what would happen and decides.
+ * Returns { message } or, when rows are wrong and nothing was saved, { message, problems }.
+ */
+export async function importFile(active, file, { replace, confirm, onProgress }) {
   const text = await file.text();
-  if (text.startsWith("PK") || text.includes("�")) {
-    throw new Error('In Excel, use Save As and choose "CSV UTF-8 (Comma delimited)", then import that file.');
+  if (text.startsWith("PK") || text.includes("\uFFFD")) {
+    throw new Error('This is not a CSV UTF-8 file. In Excel, use Save As and choose "CSV UTF-8 (Comma delimited)", then import that file.');
   }
   const records = toRecords(active, parseCsv(text));
-  const send = (list, dryRun) => request(active.toLowerCase(), { method: "PATCH", body: { records: list, dryRun } });
-  const { created, updated, unchanged } = await send(records, true);
-  if (!created && !updated) return `${active}: nothing to import, all ${unchanged} rows already match.`;
-  if (!confirm({ created, updated, unchanged })) return "Import cancelled. Nothing was changed.";
+  const send = (body) => request(active.toLowerCase(), { method: "PATCH", body });
+
+  const plan = await send({ records, replace, dryRun: true });
+  if (plan.problems.length) {
+    return { message: `${file.name}: nothing was imported. ${plan.problems.length} ${plan.problems.length === 1 ? "row needs" : "rows need"} fixing.`, problems: plan.problems };
+  }
+  if (!plan.created && !plan.updated && !plan.removed) return { message: `${active}: nothing to import, all ${plan.unchanged} rows already match.` };
+  if (!confirm(plan)) return { message: "Import cancelled. Nothing was changed." };
+
+  const log = { id: crypto.randomUUID(), file: file.name.slice(-200), total: records.length };
+  const keep = [];
   for (let done = 0; done < records.length; done += CHUNK) {
     onProgress(`Importing ${Math.min(done + CHUNK, records.length)} of ${records.length}…`);
     try {
-      await send(records.slice(done, done + CHUNK), false);
+      keep.push(...(await send({ records: records.slice(done, done + CHUNK), log })).ids);
     } catch (err) {
       throw new Error(`Stopped after ${done} of ${records.length} rows: ${err.message} It is safe to import the same file again.`);
     }
   }
-  return `${active} imported: ${created} added, ${updated} changed, ${unchanged} unchanged.`;
+  if (plan.removed) await send({ keep, expected: plan.removed, log });
+  return {
+    message: `${active} imported from ${file.name}: ${plan.created} added, ${plan.updated} changed, ${plan.unchanged} unchanged${plan.removed ? `, ${plan.removed} deleted` : ""}.`,
+  };
 }

@@ -26,10 +26,25 @@ const randomPassword = () => Array.from({ length: 10 }, () => ALPHABET[crypto.ra
  * knows the number can sign in until it is changed). Without a valid number it is random.
  */
 export async function issueFirstPassword(mobileNumber) {
-  const digits = String(mobileNumber || '').replace(/\D/g, '').slice(-10)
+  const digits = lastTenDigits(mobileNumber)
   const password = digits.length === 10 ? digits : randomPassword()
   return {
     password,
     fields: { passwordHash: await hashPassword(password) },
   }
+}
+
+const lastTenDigits = (mobileNumber) => String(mobileNumber || '').replace(/\D/g, '').slice(-10)
+
+/**
+ * When a student's mobile number changes, the password follows it, unless the student chose their own.
+ * Returns the new password with the update that stores it, or null if the password stays.
+ */
+export async function passwordForNewNumber(student, mobileNumber) {
+  const [before, after] = [lastTenDigits(student.mobileNumber), lastTenDigits(mobileNumber)]
+  if (after.length !== 10 || after === before) return null
+  if (before.length === 10 && student.passwordHash && !(await verifyPassword(before, student.passwordHash))) return null
+  const { password, fields } = await issueFirstPassword(after)
+  // Matching the old hash: a password the student chooses at this very moment wins.
+  return { password, update: { filter: { _id: student._id, passwordHash: student.passwordHash }, update: { $set: fields } } }
 }

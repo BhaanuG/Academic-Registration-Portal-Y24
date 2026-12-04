@@ -12,9 +12,9 @@ function required(value, label) {
   return clean
 }
 
-function id(value, label, pattern = /^[A-Za-z0-9-]{1,20}$/) {
+function id(value, label, pattern = /^[A-Za-z0-9-]{1,20}$/, rule = 'may only have letters, numbers and hyphens (20 at most)') {
   const clean = required(value, label)
-  if (!pattern.test(clean)) throw new InvalidRecord(`${label} is not valid.`)
+  if (!pattern.test(clean)) throw new InvalidRecord(`${label} "${clean.slice(0, 40)}" ${rule}.`)
   return clean
 }
 
@@ -26,7 +26,7 @@ function number(value, label, max) {
 
 function components(value) {
   const list = COMPONENTS.filter((c) => Array.isArray(value) && value.includes(c))
-  if (!list.length) throw new InvalidRecord('Select at least one component.')
+  if (!list.length) throw new InvalidRecord('Select at least one component (L, T, P or S).')
   return list
 }
 
@@ -42,8 +42,8 @@ function dateOfBirth(value) {
 /** Admin form -> stored document. Only listed fields can ever be written. */
 export const parse = {
   students: (body) => {
-    const _id = id(body.username, 'Student ID', /^\d{10}$/)
-    if (!['Cluster 1', 'Cluster 2'].includes(body.cluster)) throw new InvalidRecord('Select a cluster.')
+    const _id = id(body.username, 'Student ID', /^\d{10}$/, 'must be exactly 10 digits')
+    if (!['Cluster 1', 'Cluster 2'].includes(body.cluster)) throw new InvalidRecord('Cluster must be Cluster 1 or Cluster 2.')
     return {
       _id,
       name: required(body.name, 'Student name'),
@@ -62,7 +62,7 @@ export const parse = {
     }
   },
   admins: (body) => ({
-    _id: id(body.username, 'Admin ID', /^\d{10}$/),
+    _id: id(body.username, 'Admin ID', /^\d{10}$/, 'must be exactly 10 digits'),
     name: required(body.name, 'Name'),
     email: text(body.email),
   }),
@@ -104,7 +104,7 @@ export const toAdminRow = {
     id: _id,
     username: _id,
   }),
-  admins: (a) => ({ id: a._id, username: a._id, name: a.name, email: a.email, updatedAt: a.updatedAt }),
+  admins: (a) => ({ id: a._id, username: a._id, name: a.name, email: a.email, lastActiveAt: a.lastActiveAt, updatedAt: a.updatedAt }),
   faculty: (f, courseNames = {}) => ({
     id: f._id,
     employeeId: f._id,
