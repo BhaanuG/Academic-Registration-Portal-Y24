@@ -15,6 +15,8 @@ export default function MyPreference({ selections, prefs, cluster }) {
       const dataUrl = await toPng(tableRef.current, {
         backgroundColor: "#FFFFFF",
         pixelRatio: 2,
+        // The whole table, not just the part a phone screen shows.
+        width: tableRef.current.scrollWidth,
         cacheBust: true,
       });
       const link = document.createElement("a");

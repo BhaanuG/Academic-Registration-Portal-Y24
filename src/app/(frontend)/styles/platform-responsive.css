@@ -318,3 +318,30 @@ img, svg, canvas, video {
     min-height: 42px;
   }
 }
+
+/* --------------------------------------------------------------------------
+   PHONES: keep everything on screen and within reach
+   -------------------------------------------------------------------------- */
+@media (max-width: 640px) {
+  .curriculum-metrics-grid {
+    grid-template-columns: 1fr 1fr !important;
+  }
+
+  .preference-subject-head {
+    flex-wrap: wrap !important;
+  }
+
+  .preference-subject-head > div {
+    flex: 1 1 100% !important;
+  }
+
+  .subject-selection-page .bucket-nav-item {
+    flex: 0 0 auto !important;
+    height: auto !important;
+  }
+
+  .admin-filter-bar .admin-search-box {
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+  }
+}
