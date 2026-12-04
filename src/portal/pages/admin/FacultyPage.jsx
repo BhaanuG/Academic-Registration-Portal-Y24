@@ -394,19 +394,32 @@ export default function FacultyPage({
                 <div className="drawer-section">
                   <h3>Assigned Courses &amp; Components</h3>
                   <dl className="drawer-dl">
-                    {(Array.isArray(selectedFaculty.subjects) && selectedFaculty.subjects.length > 0
-                      ? selectedFaculty.subjects
-                      : [selectedFaculty.courseCode ? `${selectedFaculty.courseCode} · ${selectedFaculty.courseName}` : selectedFaculty.courseName].filter(Boolean)
-                    ).map((subj, i) => (
-                      <div key={`${subj}-${i}`}>
-                        <dt>{subj}</dt>
-                        <dd>
-                          {(Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
-                            .filter(Boolean)
-                            .join(", ") || "L"}
-                        </dd>
-                      </div>
-                    ))}
+                    {(() => {
+                      const codes = String(selectedFaculty.courseCode || "")
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      const names = String(selectedFaculty.courseName || "")
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean);
+                      const rows = codes.length > 0 || names.length > 0
+                        ? Array.from({ length: Math.max(codes.length, names.length) }, (_, i) => {
+                            const code = codes[i] || "";
+                            const name = names[i] || "";
+                            return code && name ? `${code} - ${name}` : code || name;
+                          })
+                        : (Array.isArray(selectedFaculty.subjects) ? selectedFaculty.subjects : []);
+                      const comps = (Array.isArray(selectedFaculty.component) ? selectedFaculty.component : [selectedFaculty.component])
+                        .filter(Boolean)
+                        .join(", ") || "L";
+                      return rows.map((label, i) => (
+                        <div key={`${label}-${i}`}>
+                          <dt>{label}</dt>
+                          <dd>{comps}</dd>
+                        </div>
+                      ));
+                    })()}
                   </dl>
                 </div>
               </div>
