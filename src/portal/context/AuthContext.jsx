@@ -48,13 +48,13 @@ export function AuthProvider({ children }) {
         if (!active) return;
         if (sData?.docs?.length) {
           hydrateStudents(sData.docs);
-          writeLocalRecord("klef-admin-students", sData.docs);
+          writeLocalRecord("klef-admin-students", sData.docs, true);
         }
         if (fData?.docs?.length || bData?.docs?.length) {
           hydrateAcademicData({ faculty: fData?.docs || [], buckets: bData?.docs || [] });
-          if (fData?.docs?.length) writeLocalRecord("klef-admin-faculty", fData.docs);
+          if (fData?.docs?.length) writeLocalRecord("klef-admin-faculty", fData.docs, true);
           if (bData?.docs?.length) {
-            writeLocalRecord("klef-admin-buckets", bData.docs);
+            writeLocalRecord("klef-admin-buckets", bData.docs, true);
             const courses = bData.docs.flatMap((b) =>
               (b.subjects || []).map((s) => ({
                 ...s,
@@ -64,7 +64,7 @@ export function AuthProvider({ children }) {
                 active: true,
               }))
             );
-            writeLocalRecord("klef-admin-courses", courses);
+            writeLocalRecord("klef-admin-courses", courses, true);
           }
         }
       })

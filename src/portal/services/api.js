@@ -53,13 +53,13 @@ export function readLocalRecord(key, fallback) {
   return fallback;
 }
 
-export function writeLocalRecord(key, value) {
+export function writeLocalRecord(key, value, skipServerSync = false) {
   let cloned = value;
   try {
     cloned = JSON.parse(JSON.stringify(value));
   } catch {}
   inMemoryStore.set(key, cloned);
-  if (typeof window !== "undefined") {
+  if (!skipServerSync && typeof window !== "undefined") {
     fetch("/portal-api/auth", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
