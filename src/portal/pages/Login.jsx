@@ -102,7 +102,7 @@ export default function Login() {
                   autoComplete="current-password"
                   required
                 />
-                <small className="field-help-text">First time here? Use the one-time password you were given.</small>
+                <small className="field-help-text">First time here? Use the first password the department told you.</small>
               </label>
 
               {error && <p className="form-error">{error}</p>}

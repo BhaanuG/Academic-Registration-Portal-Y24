@@ -260,9 +260,13 @@ test('admin changes persist and reach students', async () => {
   assert.ok(!(await a('GET', 'auth')).buckets[1].subjects.some((s) => s.code === 'Y2'))
 
   const student = { username: '2400000009', name: 'New Student', dateOfBirth: '2006-09-09', cluster: 'Cluster 2', counselor: { name: 'Dr C' }, passwordHash: 'x' }
-  const created = await admin('POST', 'students', student)
+  const created = await admin('POST', 'students', { ...student, mobileNumber: '+91 98765 43210' })
+  assert.equal(created.oneTimePassword, '9876543210')
   const added = await signIn('2400000009', created.oneTimePassword)
+  assert.equal((await added('GET', 'auth')).user.mustChangePassword, true)
+  assert.equal((await added('PUT', 'auth', { newPassword: '9876543210' })).status, 400)
   assert.equal((await added('PUT', 'auth', { newPassword: 'added-pass' })).status, 200)
+  assert.equal((await client()('POST', 'auth', { username: '2400000009', password: '9876543210' })).status, 401)
   assert.equal((await (await openTab(added))({ selections: { C0: 'X2' } })).status, 200)
   assert.ok((await list('registrations')).some((r) => r._id === '2400000009'))
   // Editing a student must not touch the password they chose.

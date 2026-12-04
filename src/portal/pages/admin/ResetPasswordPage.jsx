@@ -82,7 +82,7 @@ export default function AdminResetPasswordPage({ students }) {
       setMessage({
         type: "success",
         title: "Password Reset Completed",
-        text: `One-time password for ${matchedAccount.name} (${targetId}): ${oneTimePassword}. It is shown only now. The student must choose their own password when they use it.`,
+        text: `One-time password for ${matchedAccount.name} (${targetId}): ${oneTimePassword}. The student must choose their own password when they use it.`,
       });
     } catch (err) {
       setMessage({
@@ -249,7 +249,7 @@ export default function AdminResetPasswordPage({ students }) {
                   </div>
                   <div className="admin-confirm-row">
                     <span>New Credential:</span>
-                    <strong>Random one-time password</strong>
+                    <strong>Their mobile number</strong>
                   </div>
                 </div>
                 <p className="admin-confirm-disclaimer">

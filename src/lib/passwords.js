@@ -20,9 +20,14 @@ export async function verifyPassword(password, stored) {
 const ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ'
 const oneTimePassword = () => Array.from({ length: 10 }, () => ALPHABET[crypto.randomInt(ALPHABET.length)]).join('')
 
-/** A random password the owner must replace at first sign-in, and the fields that store it. */
-export async function issueOneTimePassword() {
-  const password = oneTimePassword()
+/**
+ * A first password the owner must replace when they sign in, and the fields that store it.
+ * Students get their mobile number (the department's choice: easy to hand out, but anyone who
+ * knows the number can claim the account first). Without a valid number it is random.
+ */
+export async function issueOneTimePassword(mobileNumber) {
+  const digits = String(mobileNumber || '').replace(/\D/g, '').slice(-10)
+  const password = digits.length === 10 ? digits : oneTimePassword()
   return {
     password,
     fields: { passwordHash: await hashPassword(password), mustChangePassword: true },

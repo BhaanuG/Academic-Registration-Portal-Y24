@@ -35,7 +35,7 @@ export default function SetPassword() {
           <div>
             <p className="eyebrow">First sign-in · {studentId}</p>
             <h1>Choose your password</h1>
-            <p>Your one-time password stops working once you save this.</p>
+            <p>Your first password stops working once you save this.</p>
           </div>
           <form className="reset-form" onSubmit={submit}>
             <label>

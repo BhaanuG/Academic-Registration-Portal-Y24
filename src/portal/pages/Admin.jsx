@@ -182,7 +182,7 @@ export default function Admin() {
       setEditing(null);
       setStatus(
         oneTimePassword
-          ? `Record saved. One-time password for ${doc.username}: ${oneTimePassword} (shown only now).`
+          ? `Record saved. One-time password for ${doc.username}: ${oneTimePassword}.`
           : "Record saved.",
       );
     } catch (err) {
@@ -204,14 +204,14 @@ export default function Admin() {
   };
 
   const resetPassword = async (record) => {
-    if (!window.confirm(`Replace ${record.name}'s password with a new one-time password?`)) return;
+    if (!window.confirm(`Replace ${record.name}'s password with their mobile number?`)) return;
     try {
       const { doc, oneTimePassword } = await request("auth", {
         method: "PATCH",
         body: { studentId: record.username },
       });
       replaceRecord("students", doc);
-      setStatus(`One-time password for ${record.name} (${record.username}): ${oneTimePassword} (shown only now).`);
+      setStatus(`One-time password for ${record.name} (${record.username}): ${oneTimePassword}.`);
     } catch (err) {
       setStatus(err.message);
     }

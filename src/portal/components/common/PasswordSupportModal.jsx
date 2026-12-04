@@ -5,7 +5,7 @@ const SUPPORT_TEMPLATE = `Hi,
 
 My name is [Your Name], and my Student ID is [Your Student ID]. I am a student at KL University and I cannot sign in to the Academic Registration Portal.
 
-Kindly verify my identity and issue a new one-time password.
+Kindly verify my identity and reset my password.
 
 Thank you.`;
 
@@ -49,7 +49,7 @@ export default function PasswordSupportModal({ onClose }) {
               <div className="flex flex-wrap items-center justify-between gap-2 text-[13.5px]">
                 <span className="text-slate-600">Step 1 · First Sign-In</span>
                 <strong className="font-semibold text-slate-900">
-                  Use your one-time password
+                  Use the first password you were told
                 </strong>
               </div>
 

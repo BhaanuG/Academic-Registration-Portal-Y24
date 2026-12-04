@@ -68,8 +68,8 @@ export const PUT = handler(async (request) => {
   if (typeof newPassword !== 'string' || newPassword.length < 8 || newPassword.length > 200) {
     throw new HttpError(400, 'New password must be at least 8 characters.')
   }
-  if (newPassword.includes(account._id) || /^[\d\s./-]+$/.test(newPassword)) {
-    throw new HttpError(400, 'Do not use your ID, a date or only numbers as your password.')
+  if (newPassword.includes(account._id) || (account.mobileNumber && newPassword.includes(account.mobileNumber)) || /^[\d\s./-]+$/.test(newPassword)) {
+    throw new HttpError(400, 'Do not use your ID, phone number, a date or only numbers as your password.')
   }
   const db = await getDb()
   if (!account.mustChangePassword) {
@@ -94,15 +94,16 @@ export const PUT = handler(async (request) => {
   return {}
 })
 
-/** Admin: replace a student's password with a one-time password, shown once. */
+/** Admin: put a student back on their first password, which they must replace again. */
 export const PATCH = handler(async (request) => {
   await requireAccount('admin')
   const body = await request.json().catch(() => null)
   if (!isId(body?.studentId)) throw new HttpError(400, 'Enter a valid 10-digit Student ID.')
-  const { password, fields } = await issueOneTimePassword()
-  const student = await (await getDb())
-    .collection('students')
-    .findOneAndUpdate({ _id: body.studentId }, { $set: fields }, { returnDocument: 'after' })
+  const students = (await getDb()).collection('students')
+  const current = await students.findOne({ _id: body.studentId })
+  if (!current) throw new HttpError(404, 'Student record not found.')
+  const { password, fields } = await issueOneTimePassword(current.mobileNumber)
+  const student = await students.findOneAndUpdate({ _id: body.studentId }, { $set: fields }, { returnDocument: 'after' })
   if (!student) throw new HttpError(404, 'Student record not found.')
   return { doc: toAdminRow.students(student), oneTimePassword: password }
 })

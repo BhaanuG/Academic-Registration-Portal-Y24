@@ -8,7 +8,7 @@
 // halfway, finish it with --write --resume.
 //
 // Old passwords are NOT copied: anyone could have set or known them. Every new account
-// gets a random one-time password, written to one-time-passwords-<time>.csv (readable only
+// gets a first password (students: their mobile number, admins: random), written to one-time-passwords-<time>.csv (readable only
 // by you, ignored by git). Send each person their own, then delete the file.
 // An admin who later loses their password: see reset-admin.mjs.
 import { writeFileSync } from 'node:fs'
@@ -114,7 +114,7 @@ try {
       out[name]
         .filter((account) => !existing.has(account._id))
         .map(async (account) => {
-          const { password, fields } = await issueOneTimePassword()
+          const { password, fields } = await issueOneTimePassword(account.mobileNumber)
           Object.assign(account, fields)
           issued.push([name === 'admins' ? 'admin' : 'student', account._id, account.name, account.universityEmail || '', password])
         }),

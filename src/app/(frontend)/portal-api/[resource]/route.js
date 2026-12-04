@@ -60,7 +60,7 @@ export const POST = handler(async (request, { params }) => {
     if (await db.collection('admins').findOne({ _id: record._id })) {
       throw new HttpError(409, `${record._id} already exists.`)
     }
-    const issued = await issueOneTimePassword()
+    const issued = await issueOneTimePassword(record.mobileNumber)
     oneTimePassword = issued.password
     Object.assign(record, issued.fields, { department: 'CSE-2', year: '3rd Year' })
   }
