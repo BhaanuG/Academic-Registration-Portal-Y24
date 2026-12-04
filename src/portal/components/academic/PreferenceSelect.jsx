@@ -47,6 +47,7 @@ export default function PreferenceSelect({
         <select
           value={value || ""}
           onChange={(e) => onChange(e.target.value)}
+          aria-label={label || placeholder}
           className="pref-native-select"
         >
           <option value="">{placeholder}</option>
@@ -64,7 +65,7 @@ export default function PreferenceSelect({
             );
           })}
         </select>
-        <ChevronDown size={16} className="pref-select-arrow" />
+        <ChevronDown size={16} className="pref-select-arrow" aria-hidden="true" />
       </div>
 
       <div className="pref-meta-row">
