@@ -9,17 +9,30 @@
 **Complete Technical Reference, Architecture Guide, and Course Registration Platform for KLEF CSE-2**
 
 <p align="center">
-  <a href="#1-project-introduction--background">Introduction</a> &bull;
-  <a href="#4-detailed-feature-documentation">Features</a> &bull;
-  <a href="#7-system-frontend--backend-architecture">Architecture</a> &bull;
-  <a href="#9-complete-api-documentation">API Reference</a> &bull;
-  <a href="#11-directory-structure-onboarding--configuration">Setup</a> &bull;
-  <a href="#12-codebase-granular-statistics">Statistics</a>
+  <b>Built by <a href="mailto:Bhaanugali@gmail.com">Bhaanu G (G. Bhaanu Sai)</a></b><br/>
+  <code>Student ID / Reg No: 2400030952</code> &bull; 
+  <a href="mailto:Bhaanugali@gmail.com">Bhaanugali@gmail.com</a> &bull; 
+  <a href="mailto:2400030952@kluniversity.in">2400030952@kluniversity.in</a> &bull; 
+  <a href="https://github.com/BhaanuG/Academic-Registration-Portal-Y24">GitHub Repository</a>
 </p>
 
 <p align="center">
+  <a href="#1-project-introduction--background">Introduction</a> &bull;
+  <a href="#4-detailed-feature-documentation">Features</a> &bull;
+  <a href="#6-complete-page-address-map">Page Map</a> &bull;
+  <a href="#7-system-frontend--backend-architecture">Architecture</a> &bull;
+  <a href="#10-complete-api-documentation">API Reference</a> &bull;
+  <a href="#12-directory-structure-onboarding--configuration">Setup</a> &bull;
+  <a href="#13-codebase-granular-statistics">Statistics</a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Active%20Students-716-blue?style=flat-square" alt="Students" />
+  <img src="https://img.shields.io/badge/Faculty%20Members-12-indigo?style=flat-square" alt="Faculty" />
+  <img src="https://img.shields.io/badge/Course%20Buckets-7-orange?style=flat-square" alt="Buckets" />
   <img src="https://img.shields.io/badge/Next.js-16.4.6-000000?style=flat-square&logo=next.js" alt="Next.js 16.4.6" />
   <img src="https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19.3.1" />
+  <img src="https://img.shields.io/badge/Tailwind-v4.0-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
   <img src="https://img.shields.io/badge/MongoDB-Atlas%207.10-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB Atlas" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
 </p>
@@ -34,15 +47,16 @@
 2. [Complete Project Overview & Key Concepts](#2-complete-project-overview--key-concepts)
 3. [User Roles & Permissions](#3-user-roles--permissions)
 4. [Detailed Feature Documentation](#4-detailed-feature-documentation)
-5. [Complete Application Workflows](#5-complete-application-workflows)
-6. [Complete Technology Stack](#6-complete-technology-stack)
+5. [How It Works (Student & Admin)](#5-how-it-works-student--admin)
+6. [Complete Page Address Map](#6-complete-page-address-map)
 7. [System, Frontend & Backend Architecture](#7-system-frontend--backend-architecture)
-8. [Database Design & Data Management](#8-database-design--data-management)
-9. [Complete API Documentation](#9-complete-api-documentation)
-10. [Security & Accessibility Implementation](#10-security--accessibility-implementation)
-11. [Directory Structure, Onboarding & Configuration](#11-directory-structure-onboarding--configuration)
-12. [Codebase Granular Statistics](#12-codebase-granular-statistics)
-13. [Limitations, Roadmap, Governance & Contributors](#13-limitations-roadmap-governance--contributors)
+8. [Complete Technology Stack](#8-complete-technology-stack)
+9. [Database Design & Data Management](#9-database-design--data-management)
+10. [Complete API Documentation](#10-complete-api-documentation)
+11. [Security & Accessibility Implementation](#11-security--accessibility-implementation)
+12. [Directory Structure, Onboarding & Configuration](#12-directory-structure-onboarding--configuration)
+13. [Codebase Granular Statistics](#13-codebase-granular-statistics)
+14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
 
 ---
 
@@ -53,10 +67,10 @@
 
 ### What problem does it solve?
 Traditional semester course registration workflows suffer from recurring operational failures:
-- **Traffic spikes & timeouts:** Registration opens and hundreds of students hit the portal simultaneously, causing pages to freeze.
-- **Lost selections:** A dropped connection wipes out 20 minutes of careful subject and faculty selection.
+- **Traffic spikes & timeouts:** Registration opens, and hundreds of students hit the website at once — pages freeze or time out.
+- **Lost selections:** A student spends 20 minutes carefully picking subjects, only for a dropped connection to wipe out their selections.
 - **Cohort & timetable clashes:** Students accidentally pick a section meant for a different specialization cohort.
-- **Lack of verifiable proof:** Students have no confirmation receipt and resort to taking phone photos of their screens.
+- **Lack of verifiable proof:** Nobody knows for sure if their choices were saved, and students have to take phone photos of their screens as proof.
 
 ### Objectives & Intended Users
 - **Students (716 Y24 CSE-2):** Guided, mobile-friendly registration from sign-in to downloadable PDF/PNG proof.
@@ -111,9 +125,61 @@ Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccoun
 
 ---
 
-## 5. Complete Application Workflows
+## 5. How It Works (Student & Admin)
 
-### Student Registration Flow
+### Student Journey
+
+1. **Simple Sign-In (`/KLEF/3-2/GBS.php`)**: Sign in with your 10-digit University Registration Number and registered Date of Birth (or custom password).
+2. **Academic Overview (`Academic-Overview.php`)**: View your enrollment identity, assigned counselor, registration progress, and credit summary.
+3. **Cluster Confirmation (`Cluster-Selection.php`)**: Automatically locks you into your assigned cohort (`Cluster 1` or `Cluster 2`).
+4. **Course Selection (`Subject-Selection.php`)**: Pick subjects across the 7 academic buckets with live credit tracking.
+5. **Faculty Preferences & Directory (`Faculty-Preferences.php`, `Faculty-Directory.php`)**: Rank 1st, 2nd, and 3rd choice professors per component (`L`, `T`, `P`, `S`) and export the Faculty Directory as a PDF.
+6. **Summary & Profile (`My-Preference.php`, `My-Profile.php`)**: Review your final preference grid, download a PNG receipt, and manage your password.
+
+### Administrator Workspace (`/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php`)
+
+- **Dashboard**: Live registration statistics and quick actions.
+- **Students Management**: Search, filter, inspect, and update all **716** student records.
+- **Faculty Allocations**: Search faculty, inspect assigned courses and components (`L`, `T`, `P`, `S`), and manage allocations.
+- **Course Buckets & Catalog**: Configure the 7 academic bucket rules and manage curriculum courses.
+- **Reset Password**: Reset student passwords or use the Admin-only **Login to Student ID** lookup to troubleshoot a student's view.
+
+---
+
+## 6. Complete Page Address Map
+
+| View | Web Address | Who uses it | Purpose |
+| :--- | :--- | :--- | :--- |
+| **Sign-In** | `/KLEF/3-2/GBS.php` | Students & Staff | Login with 10-digit ID and DOB / password |
+| **Overview** | `/KLEF/3-2/{id}/{name}/Academic-Overview.php` | Students | Progress, credit summary, and counselor info |
+| **Cluster** | `/KLEF/3-2/{id}/{name}/Cluster-Selection.php` | Students | View specialization cohort (`Cluster 1` or `2`) |
+| **Courses** | `/KLEF/3-2/{id}/{name}/Subject-Selection.php` | Students | Pick subjects across 7 buckets |
+| **Faculty** | `/KLEF/3-2/{id}/{name}/Faculty-Preferences.php` | Students | Rank 1st, 2nd, and 3rd choice professors |
+| **Directory** | `/KLEF/3-2/{id}/{name}/Faculty-Directory.php` | Students | Searchable faculty directory with PDF export |
+| **Summary** | `/KLEF/3-2/{id}/{name}/My-Preference.php` | Students | Final review grid with PNG receipt download |
+| **Profile** | `/KLEF/3-2/{id}/{name}/My-Profile.php` | Students | Personal info and password management |
+| **Admin** | `/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php` | Staff / Admin | Overall registration stats and quick actions |
+| **Students** | `/KLEF/3-2/Admin/G-Bhaanu-Sai/Students.php` | Staff / Admin | Search and manage all 716 student records |
+| **Faculty** | `/KLEF/3-2/Admin/G-Bhaanu-Sai/Faculty.php` | Staff / Admin | Search and inspect faculty assignments |
+| **Buckets** | `/KLEF/3-2/Admin/G-Bhaanu-Sai/Buckets.php` | Staff / Admin | Configure academic bucket rules |
+| **Catalog** | `/KLEF/3-2/Admin/G-Bhaanu-Sai/Courses.php` | Staff / Admin | View curriculum courses |
+| **About Me** | `/KLEF/3-2/Developer/G-Bhaanu-Sai.php` | Everyone | Developer portfolio and bio |
+
+---
+
+## 7. System, Frontend & Backend Architecture
+
+### High-Level System Architecture
+
+```mermaid
+flowchart LR
+  U["Students & Admins (Browser)"] -->|"HTTPS / UI"| FE["Next.js 16 + React 19 Frontend"]
+  FE -->|"fetch /portal-api/*"| API["Next.js Route Handlers"]
+  API -->|"Signed httpOnly Cookie"| AUTH["Session & Rate Limiter"]
+  API -->|"CRUD & Queries"| DB[("MongoDB Atlas")]
+```
+
+### Student Registration Workflow
 
 ```mermaid
 flowchart LR
@@ -139,9 +205,12 @@ sequenceDiagram
   API-->>UI: Set httpOnly Session Cookie + Portal State
 ```
 
+- **Frontend (`src/portal/` & `src/app/(frontend)/`):** Client-rendered React 19 views wrapped in `PortalShell.jsx` with responsive CSS (`src/app/(frontend)/styles.css` and `src/app/(frontend)/styles/`).
+- **Backend (`src/app/(frontend)/portal-api/` & `src/lib/`):** Next.js Route Handlers wrapped with `handler()` (`src/lib/db.js`) for uniform `HttpError` JSON responses.
+
 ---
 
-## 6. Complete Technology Stack
+## 8. Complete Technology Stack
 
 Verified directly from [`../package.json`](../package.json):
 
@@ -159,22 +228,7 @@ Verified directly from [`../package.json`](../package.json):
 
 ---
 
-## 7. System, Frontend & Backend Architecture
-
-```mermaid
-flowchart LR
-  U["Students & Admins (Browser)"] -->|"HTTPS / UI"| FE["Next.js 16 + React 19 Frontend"]
-  FE -->|"fetch /portal-api/*"| API["Next.js Route Handlers"]
-  API -->|"Signed httpOnly Cookie"| AUTH["Session & Rate Limiter"]
-  API -->|"CRUD & Queries"| DB[("MongoDB Atlas")]
-```
-
-- **Frontend (`src/portal/` & `src/app/(frontend)/`):** Client-rendered React 19 views wrapped in `PortalShell.jsx` with responsive CSS (`src/app/(frontend)/styles.css` and `src/app/(frontend)/styles/`).
-- **Backend (`src/app/(frontend)/portal-api/` & `src/lib/`):** Next.js Route Handlers wrapped with `handler()` (`src/lib/db.js`) for uniform `HttpError` JSON responses.
-
----
-
-## 8. Database Design & Data Management
+## 9. Database Design & Data Management
 
 MongoDB Atlas (`MONGODB_DB=academic_registration`) stores:
 - `students` — Student profiles, clusters, and password hashes
@@ -190,7 +244,7 @@ See [Database Documentation](DATABASE.md) for full schema details.
 
 ---
 
-## 9. Complete API Documentation
+## 10. Complete API Documentation
 
 | Method | Endpoint | Auth / Role | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -205,14 +259,14 @@ See [API Reference](API.md) for full request/response payloads.
 
 ---
 
-## 10. Security & Accessibility Implementation
+## 11. Security & Accessibility Implementation
 
 - **Security ([SECURITY.md](SECURITY.md)):** Signed `httpOnly` session cookies, rate-limited login (`limitPasswordCheck`), role-based API guards (`requireAccount('admin')`), and audited password lookups (`password_views`).
 - **Accessibility ([ACCESSIBILITY.md](ACCESSIBILITY.md)):** Responsive Tailwind v4.0 layout, descriptive `alt` text, and semantic HTML structure; formal WCAG 2.1 AA and screen-reader audits are not yet completed.
 
 ---
 
-## 11. Directory Structure, Onboarding & Configuration
+## 12. Directory Structure, Onboarding & Configuration
 
 ```text
 Academic-Registration-Portal-Y24/
@@ -237,19 +291,29 @@ cp .env.example .env.local
 npm run dev
 ```
 
+**Verification & Build Commands:**
+- `npm test` — Runs `node --test tests/e2e.test.mjs`
+- `npm run format` — Formats codebase with `oxfmt`
+- `npm run build` — Builds the Next.js production bundle
+- `npm start` — Starts the production server
+- `npm run count` — Runs `scripts/count-code.mjs`
+
 **Environment Variables ([`.env.example`](../.env.example)):** `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (plus `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for `npm run migrate`).
 
 ---
 
-## 12. Codebase Granular Statistics
+## 13. Codebase Granular Statistics
 
 Measured reproducibly across all **137** `git ls-files` tracked files (**131** text files + **6** binary assets) across **24** directories:
 
+### Repository-Wide Totals (Text Files)
 - **Total Tracked Files:** `137` (`131` text files, `6` binary assets)
 - **Total Bytes (Text):** `918,309`
 - **Total Lines:** `29,064` (`25,435` code, `508` comment, `3,121` blank)
 - **Total Words:** `84,590`
 - **Total Characters:** `892,207` (`679,263` excluding whitespace)
+
+### Language-Wise Breakdown
 
 | Language / Type | Files | Code Lines | Comment Lines | Blank Lines | Total Lines | Words | Characters |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -263,9 +327,29 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 | Other Config / Script | 9 | 45 | 0 | 10 | 55 | 253 | 1,724 |
 | Env Template | 1 | 5 | 3 | 1 | 9 | 38 | 344 |
 
+### Directory-Level Breakdown
+
+| Directory | Files | Total Lines | Code Lines | Comment Lines | Blank Lines | Words | Characters | Bytes |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `src/` | 84 | 22,781 | 19,802 | 421 | 2,558 | 58,181 | 631,682 | 651,146 |
+| `(root)` | 19 | 4,408 | 4,154 | 46 | 208 | 12,522 | 164,076 | 167,822 |
+| `docs/` | 13 | 1,071 | 787 | 0 | 284 | 9,044 | 54,009 | 56,133 |
+| `tests/` | 1 | 511 | 450 | 22 | 39 | 3,442 | 30,265 | 30,782 |
+| `scripts/` | 3 | 243 | 198 | 19 | 26 | 1,299 | 11,210 | 11,455 |
+| `.figma/` | 11 | 50 | 44 | 0 | 6 | 102 | 965 | 971 |
+
+### Top 5 Largest Files (by Bytes)
+1. `src/app/(frontend)/styles.css` — `118,336` bytes (`6,232` lines)
+2. `package-lock.json` — `113,693` bytes (`3,245` lines)
+3. `src/portal/pages/FacultyPreferences.jsx` — `31,982` bytes (`734` lines)
+4. `tests/e2e.test.mjs` — `30,782` bytes (`511` lines)
+5. `docs/AGENTS.md` — `25,263` bytes (`496` lines)
+
+*Counting methodology: Computed via Python over `git ls-files` UTF-8 text files. Blank lines have no non-whitespace characters; `/* ... */`, `//`, and `#` lines are classified as comments for their respective languages; words are whitespace-delimited tokens; binary assets (`.png`, etc.) are excluded from text counts.*
+
 ---
 
-## 13. Limitations, Roadmap, Governance & Contributors
+## 14. Limitations, Roadmap, Governance & Contributors
 
 - **Governance & Guides:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md) &bull; [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md) &bull; [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
 - **Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG) — Architecture, Student Portal, Admin Console, Auth & Deployment (`Bhaanugali@gmail.com` / `2400030952@kluniversity.in`)
