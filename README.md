@@ -36,9 +36,18 @@
 
 ## What is this project?
 
-At KL University, hundreds of Y24 CSE-2 engineering students register each semester for their upcoming courses, pick their subjects across academic buckets, and rank their preferred faculty members.
+At KL University, **716** Y24 CSE-2 engineering students register each semester for their upcoming courses, pick subjects across **7 academic buckets**, and rank their preferred faculty members for each teaching component.
 
-I designed and built this portal to replace manual, error-prone registration with a clean, dependable web app that works smoothly on phones, tablets, and laptops — guiding each student step-by-step through cluster allocation, bucket-based course selection, faculty preference ranking, and profile/password management.
+Doing this manually or through scattered spreadsheets leads to confusion, missed prerequisites, and uneven faculty selections. This portal replaces that process with a single, guided web application that works smoothly on phones, tablets, and laptops.
+
+### Key Concepts (For First-Time Readers)
+
+If you are completely new to university course registration, here is what the terms in this portal mean:
+
+- **Cluster (`Cluster 1` or `Cluster 2`)**: Every student is pre-assigned to a specialization cohort. Your cluster determines which set of courses and sections are available to you.
+- **Academic Buckets (7 Buckets)**: Courses are organized into 7 themed groups ("buckets"). Instead of picking random subjects, you choose courses from each bucket while the portal automatically tracks your total credits.
+- **Course Components (`L`, `T`, `P`, `S`)**: A single course can be split into **L**ecture, **T**utorial, **P**ractical (Lab), and **S**kill sessions. Different faculty members may teach different components of the same course.
+- **Faculty Preferences (1st, 2nd, 3rd Choice)**: For each component of your selected courses, you rank your top 3 preferred professors so the department can allocate seats fairly.
 
 ---
 
@@ -53,12 +62,24 @@ Enter ID & DOB/PW        See progress & counselor    Assigned to Cluster 1 / 2
 Manage password & info     Rank preferred faculty        Pick subjects across 7 buckets
 ```
 
-1. **Simple Sign-In (`/KLEF/3-2/GBS.php`)**: Students sign in with their 10-digit University Registration Number and registered Date of Birth (or custom password).
-2. **Academic Overview (`Academic-Overview.php`)**: Displays enrollment identity, counselor details, and registration progress.
-3. **Cluster Confirmation (`Cluster-Selection.php`)**: Automatically locks students into their assigned cohort (`Cluster 1` or `Cluster 2`).
-4. **Course Selection (`Subject-Selection.php`)**: Students pick subjects across the 7 academic buckets with live credit tracking.
-5. **Faculty Preferences & Directory**: Students rank 1st, 2nd, and 3rd choice professors per component (`L`, `T`, `P`, `S`) and browse the searchable faculty directory.
-6. **Administrator Workspace (`/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php`)**: Full admin console for Dashboard, Students Management, Faculty Allocations, Course Buckets, Course Catalog, Reset Password (with Admin-only **Login to Student ID** lookup), and Administrator My Profile.
+1. **Simple Sign-In (`/KLEF/3-2/GBS.php`)**: Students sign in using their 10-digit University Registration Number and registered Date of Birth (or custom password).
+2. **Academic Overview (`Academic-Overview.php`)**: Shows your student identity, assigned faculty counselor, and a live checklist of your registration progress.
+3. **Cluster Confirmation (`Cluster-Selection.php`)**: Displays and locks your assigned cohort (`Cluster 1` or `Cluster 2`).
+4. **Course Selection (`Subject-Selection.php`)**: Browse all 7 academic buckets, select your subjects, and see live credit totals update automatically.
+5. **Faculty Preferences & Directory**: Rank your 1st, 2nd, and 3rd choice professors per component (`L`, `T`, `P`, `S`), or browse the searchable **Faculty Directory** (with PDF export).
+6. **Final Summary (`My-Preference.php`) & Profile (`My-Profile.php`)**: Review your complete registration grid, download a PNG receipt for your records, and manage your password.
+
+---
+
+## What can Administrators do?
+
+Staff and department administrators have a dedicated workspace at `/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php` to manage the entire semester registration:
+
+- **Dashboard**: View live registration counts, student completion stats, and quick actions.
+- **Students Management**: Search, filter, inspect, and update all **716** student records.
+- **Faculty Allocations**: View and manage faculty assignments, course codes, and teaching components (`L`, `T`, `P`, `S`).
+- **Course Buckets & Catalog**: Configure the 7 academic bucket rules and manage curriculum courses.
+- **Reset Password & Student Lookup**: Reset forgotten student passwords or use the Admin-only **Login to Student ID** lookup to troubleshoot a student's view.
 
 ---
 
@@ -85,12 +106,21 @@ Manage password & info     Rank preferred faculty        Pick subjects across 7 
 
 ## How to run this project locally
 
+**Prerequisites:** Install [Node.js](https://nodejs.org/) (v20 or newer) and [Git](https://git-scm.com/) on your computer.
+
 ```bash
+# 1. Download the project files
 git clone https://github.com/BhaanuG/Academic-Registration-Portal-Y24.git
 cd "Academic-Registration-Portal-Y24"
+
+# 2. Install required packages
 npm install
+
+# 3. Start the local development server
 npm run dev
 ```
+
+Once started, open your browser and go to `http://localhost:3000`.
 
 Build for production:
 ```bash
