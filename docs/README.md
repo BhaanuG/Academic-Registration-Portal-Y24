@@ -523,8 +523,8 @@ Contact: `Bhaanugali@gmail.com` &bull; `2400030952@kluniversity.in`
 
 **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi)
 
-- **Security:** Contributions to application security and authentication-related supporting implementation (`src/lib/portal-auth.js`).
-- **Database Management:** Contributions to database connectivity and database management (`src/lib/db.js`, MongoDB Atlas integration).
+- **Security:** Application security, session handling, and authentication guards (`src/lib/portal-auth.js`).
+- **Database Management:** MongoDB Atlas connectivity, query helpers, and database operations (`src/lib/db.js`).
 
 ### 18.5 Acknowledgement
 
