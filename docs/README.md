@@ -56,11 +56,11 @@
 11. [Security & Accessibility Implementation](#11-security--accessibility-implementation)
 12. [Directory Structure, Onboarding & Configuration](#12-directory-structure-onboarding--configuration)
 13. [Codebase Granular Statistics](#13-codebase-granular-statistics)
-14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
-15. [Implementation Deep-Dive & Maintainer Guide](#15-implementation-deep-dive--maintainer-guide)
-16. [Functional Implementation & API-to-UI Mapping](#16-functional-implementation--api-to-ui-mapping)
-17. [Authentication, Security & Data Lifecycle Deep Dive](#17-authentication-security--data-lifecycle-deep-dive)
-18. [Testing, Deployment & Production Operations](#18-testing-deployment--production-operations)
+14. [Implementation Deep-Dive & Maintainer Guide](#14-implementation-deep-dive--maintainer-guide)
+15. [Functional Implementation & API-to-UI Mapping](#15-functional-implementation--api-to-ui-mapping)
+16. [Authentication, Security & Data Lifecycle Deep Dive](#16-authentication-security--data-lifecycle-deep-dive)
+17. [Testing, Deployment & Production Operations](#17-testing-deployment--production-operations)
+18. [Limitations, Roadmap, Governance & Contributors](#18-limitations-roadmap-governance--contributors)
 
 ---
 
@@ -260,6 +260,8 @@ See [Database Documentation](DATABASE.md) for full schema details.
 
 ## 10. Complete API Documentation
 
+All backend endpoints live under `src/app/(frontend)/portal-api/` and return structured JSON responses:
+
 | Method | Endpoint | Auth / Role | Purpose |
 | :--- | :--- | :--- | :--- |
 | `GET` | `/portal-api/auth` | Optional | Returns current user + portal state (`{ user: null }` if signed out) |
@@ -368,49 +370,9 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 
 ---
 
-## 14. Limitations, Roadmap, Governance & Contributors
+## 14. Implementation Deep-Dive & Maintainer Guide
 
-### 14.1 Project Governance & Documentation
-
-This project is supported by dedicated technical, operational, security, and contribution guidelines organized by audience and purpose:
-
-- **Technical Documentation:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md)
-- **Development & Operations:** [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Contributing](CONTRIBUTING.md)
-- **User Documentation:** [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md)
-- **Project Policies & Governance:** [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
-
-### 14.2 Project Limitations & Future Roadmap
-
-- **Current Limitations:** Authentication relies on 10-digit ID and password/DOB rather than OAuth/SSO; automated dependency scanning (e.g., Dependabot) is not configured in `.github/`; formal WCAG 2.1 AA and screen-reader audits have not yet been completed (see [SECURITY.md](SECURITY.md) and [ACCESSIBILITY.md](ACCESSIBILITY.md)).
-- **Future Roadmap:** No fixed delivery dates are committed; potential improvements include automated CI/CD workflows, formal accessibility auditing, and expanded test coverage.
-
-### 14.3 Project Ownership & Maintenance
-
-**Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG)  
-Contact: `Bhaanugali@gmail.com` &bull; `2400030952@kluniversity.in`
-
-- **Architecture:** Overall application architecture and technical structure.
-- **Student Portal:** Development and implementation of student-facing portal functionality.
-- **Admin Console:** Development and implementation of administrative functionality.
-- **Authentication:** Authentication-related implementation and integration.
-- **Deployment:** Deployment configuration and operational setup.
-
-### 14.4 Project Contributors & Acknowledgements
-
-**Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi)
-
-- **Security:** Contributions to application security and authentication-related supporting implementation (`src/lib/portal-auth.js`).
-- **Database Management:** Contributions to database connectivity and database management (`src/lib/db.js`, MongoDB Atlas integration).
-
-### 14.5 Acknowledgement
-
-We thank all contributors for their engineering efforts in building, securing, and maintaining the Academic Registration Portal (Y24 Batch) for KLEF CSE-2.
-
----
-
-## 15. Implementation Deep-Dive & Maintainer Guide
-
-### 15.1 Core Server Modules (`src/lib/`)
+### 14.1 Core Server Modules (`src/lib/`)
 
 | Module | Key Exports | Responsibility |
 | :--- | :--- | :--- |
@@ -421,7 +383,7 @@ We thank all contributors for their engineering efforts in building, securing, a
 | `src/lib/catalogue.js` | `loadCatalogue(db)` | Loads visible and complete course/bucket/faculty catalogue data for student and admin views. |
 | `src/lib/records.js` | `parse`, `toAdminRow`, `cleanRegistration`, `InvalidRecord` | Validates incoming payloads (`parse[resource]`), formats admin table rows, and reconciles student registrations against active courses/faculty. |
 
-### 15.2 Database Relationships (MongoDB Atlas)
+### 14.2 Database Relationships (MongoDB Atlas)
 
 ```mermaid
 erDiagram
@@ -432,7 +394,7 @@ erDiagram
   STUDENTS ||--o{ PASSWORD_VIEWS : "target (studentId)"
 ```
 
-### 15.3 Extending & Maintaining the Codebase
+### 14.3 Extending & Maintaining the Codebase
 
 - **Adding an Admin Resource:** Add the resource key to `RESOURCES` in `src/app/(frontend)/portal-api/[resource]/route.js` and define its `parse[resource]` and `toAdminRow[resource]` handlers in `src/lib/records.js`.
 - **Adding a Portal Page:** Create the React component under `src/portal/pages/` (or `src/portal/pages/admin/`) and wire its route in the frontend router under `src/app/(frontend)/`.
@@ -440,9 +402,9 @@ erDiagram
 
 ---
 
-## 16. Functional Implementation & API-to-UI Mapping
+## 15. Functional Implementation & API-to-UI Mapping
 
-### 16.1 Student Portal Modules (`src/portal/pages/`)
+### 15.1 Student Portal Modules (`src/portal/pages/`)
 
 | Page Component | Route | Responsibility & Data Flow |
 | :--- | :--- | :--- |
@@ -454,7 +416,7 @@ erDiagram
 | `MyPreference.jsx` | `My-Preference.php` | Final registration summary grid with `html-to-image` PNG receipt download. |
 | `MyProfile.jsx` | `My-Profile.php` | Displays personal details and submits password updates via `PUT /portal-api/auth`. |
 
-### 16.2 Administrator Portal Modules (`src/portal/pages/admin/`)
+### 15.2 Administrator Portal Modules (`src/portal/pages/admin/`)
 
 All admin modules are protected by `requireAccount('admin')` in `src/app/(frontend)/portal-api/[resource]/route.js`:
 - **`DashboardPage.jsx`:** Aggregates live registration counts and active admin status (`lastActiveAt` updated on `GET /portal-api/admins`).
@@ -462,7 +424,7 @@ All admin modules are protected by `requireAccount('admin')` in `src/app/(fronte
 - **`FacultyPage.jsx`:** Inspects faculty profiles, assigned courses, and `L`/`T`/`P`/`S` component allocations.
 - **`BucketsPage.jsx` & `CoursesPage.jsx`:** Configures the 7 academic bucket rules and curriculum course catalog.
 
-### 16.3 API-to-UI Integration Matrix
+### 15.3 API-to-UI Integration Matrix
 
 | Frontend Page | User Action | API Endpoint | Auth Check | Database Operation |
 | :--- | :--- | :--- | :--- | :--- |
@@ -473,21 +435,21 @@ All admin modules are protected by `requireAccount('admin')` in `src/app/(fronte
 
 ---
 
-## 17. Authentication, Security & Data Lifecycle Deep Dive
+## 16. Authentication, Security & Data Lifecycle Deep Dive
 
-### 17.1 Authentication & Session Lifecycle
+### 16.1 Authentication & Session Lifecycle
 - **Login (`POST /portal-api/auth`):** Validates that `username` is a 10-digit string (`/^\d{10}$/`) and `password` is non-empty (`<= 200` chars). Runs `limitPasswordCheck(db, request, username)` (`src/lib/rate-limit.js`), queries `admins` and `students`, verifies `passwordHash` via `verifyPassword()`, and calls `startSession(role, username, account.passwordHash)` (`src/lib/portal-auth.js`) to set a signed `httpOnly` cookie.
 - **Session Check (`GET /portal-api/auth`):** Calls `getAccount()`. Returns `{ user: null }` if unauthenticated, or `openPortal(db, account)` with student profile, catalogue (`loadCatalogue(db)`), and cleaned registration (`cleanRegistration()`).
 - **Password Change (`PUT /portal-api/auth`):** Requires `requireAccount()`, validates `newPassword` with `weakPassword()` (`src/portal/utils/validation.js`), rate-limits with `limitPasswordCheck()`, verifies `currentPassword`, and updates `passwordHash`.
 - **Logout (`DELETE /portal-api/auth`):** Calls `endSession()` to clear the session cookie.
 
-### 17.2 Error & Failure Handling (`src/lib/db.js`)
+### 16.2 Error & Failure Handling (`src/lib/db.js`)
 All `/portal-api/*` route handlers are wrapped in `handler()`, which catches `HttpError(status, message)` and returns structured JSON error responses:
 - **`400 Bad Request`:** Malformed 10-digit ID, invalid `InvalidRecord` payload from `parse[resource]()`, missing bucket, or unknown course code.
 - **`401 Unauthorized`:** Invalid ID/password on login or unauthenticated access to `requireAccount()`.
 - **`404 Not Found`:** Unknown `[resource]` key or missing student record (`Student record not found.`).
 
-### 17.3 Password & Registration Data Lifecycle
+### 16.3 Password & Registration Data Lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -505,14 +467,14 @@ sequenceDiagram
 
 ---
 
-## 18. Testing, Deployment & Production Operations
+## 17. Testing, Deployment & Production Operations
 
-### 18.1 Testing Architecture (`tests/e2e.test.mjs`)
+### 17.1 Testing Architecture (`tests/e2e.test.mjs`)
 - **Runner:** Node.js built-in test runner (`node --test tests/e2e.test.mjs` via `npm test`).
 - **Database Requirement:** Requires `MONGODB_URI` to be set so the suite can connect and run end-to-end checks against a temporary database.
 - **Formatting:** `npm run format` runs `oxfmt` across the codebase.
 
-### 18.2 Build & Deployment Lifecycle (`vercel.json` / Next.js)
+### 17.2 Build & Deployment Lifecycle (`vercel.json` / Next.js)
 - **Local Production Build:** `npm run build` (`next build` with Turbopack) compiles the App Router frontend and `/portal-api/*` route handlers; `npm start` serves the production bundle.
 - **Hosting:** `vercel.json` is configured in the repository root for Vercel deployment. Production requires `MONGODB_URI`, `MONGODB_DB`, and `SESSION_SECRET` to be configured in the hosting environment.
 
@@ -523,3 +485,43 @@ flowchart LR
   TEST --> BLD["npm run build (next build)"]
   BLD --> PROD["Production (npm start / Vercel)"]
 ```
+
+## 18. Limitations, Roadmap, Governance & Contributors
+
+### 18.1 Project Governance & Documentation
+
+This project is supported by dedicated technical, operational, security, and contribution guidelines organized by audience and purpose:
+
+- **Technical Documentation:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md)
+- **Development & Operations:** [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Contributing](CONTRIBUTING.md)
+- **User Documentation:** [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md)
+- **Project Policies & Governance:** [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
+
+### 18.2 Project Limitations & Future Roadmap
+
+- **Current Limitations:** Authentication relies on 10-digit ID and password/DOB rather than OAuth/SSO; automated dependency scanning (e.g., Dependabot) is not configured in `.github/`; formal WCAG 2.1 AA and screen-reader audits have not yet been completed (see [SECURITY.md](SECURITY.md) and [ACCESSIBILITY.md](ACCESSIBILITY.md)).
+- **Future Roadmap:** No fixed delivery dates are committed; potential improvements include automated CI/CD workflows, formal accessibility auditing, and expanded test coverage.
+
+### 18.3 Project Ownership & Maintenance
+
+**Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG)  
+Contact: `Bhaanugali@gmail.com` &bull; `2400030952@kluniversity.in`
+
+- **Architecture:** Overall application architecture and technical structure.
+- **Student Portal:** Development and implementation of student-facing portal functionality.
+- **Admin Console:** Development and implementation of administrative functionality.
+- **Authentication:** Authentication-related implementation and integration.
+- **Deployment:** Deployment configuration and operational setup.
+
+### 18.4 Project Contributors & Acknowledgements
+
+**Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi)
+
+- **Security:** Contributions to application security and authentication-related supporting implementation (`src/lib/portal-auth.js`).
+- **Database Management:** Contributions to database connectivity and database management (`src/lib/db.js`, MongoDB Atlas integration).
+
+### 18.5 Acknowledgement
+
+We thank all contributors for their engineering efforts in building, securing, and maintaining the Academic Registration Portal (Y24 Batch) for KLEF CSE-2.
+
+---
