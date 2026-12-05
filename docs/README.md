@@ -57,6 +57,7 @@
 12. [Directory Structure, Onboarding & Configuration](#12-directory-structure-onboarding--configuration)
 13. [Codebase Granular Statistics](#13-codebase-granular-statistics)
 14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
+15. [Implementation Deep-Dive & Maintainer Guide](#15-implementation-deep-dive--maintainer-guide)
 
 ---
 
@@ -369,3 +370,35 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 - **Governance & Guides:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md) &bull; [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md) &bull; [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
 - **Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG) — Architecture, Student Portal, Admin Console, Auth & Deployment (`Bhaanugali@gmail.com` / `2400030952@kluniversity.in`)
 - **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi) — Security & Database (DB) Management
+
+---
+
+## 15. Implementation Deep-Dive & Maintainer Guide
+
+### 15.1 Core Server Modules (`src/lib/`)
+
+| Module | Key Exports | Responsibility |
+| :--- | :--- | :--- |
+| `src/lib/db.js` | `getDb()`, `handler()`, `HttpError` | Manages the MongoDB Atlas client connection and wraps Next.js Route Handlers so thrown `HttpError(status, message)` instances return uniform JSON error responses. |
+| `src/lib/portal-auth.js` | `getAccount()`, `requireAccount(role)`, `startSession()`, `endSession()` | Reads and verifies signed `httpOnly` session cookies and enforces Student vs. Admin (`requireAccount('admin')`) access control. |
+| `src/lib/passwords.js` | `verifyPassword()`, `hashPassword()`, `issueFirstPassword()`, `readStudentPassword()` | Handles password hashing, verification, initial password issuance, and admin password retrieval. |
+| `src/lib/rate-limit.js` | `limitPasswordCheck(db, request, id)` | Enforces rate limiting on `/portal-api/auth` login and password-change attempts. |
+| `src/lib/catalogue.js` | `loadCatalogue(db)` | Loads visible and complete course/bucket/faculty catalogue data for student and admin views. |
+| `src/lib/records.js` | `parse`, `toAdminRow`, `cleanRegistration`, `InvalidRecord` | Validates incoming payloads (`parse[resource]`), formats admin table rows, and reconciles student registrations against active courses/faculty. |
+
+### 15.2 Database Relationships (MongoDB Atlas)
+
+```mermaid
+erDiagram
+  STUDENTS ||--o| REGISTRATIONS : "submits (_id)"
+  BUCKETS ||--o{ COURSES : "contains (bucket)"
+  COURSES ||--o{ FACULTY : "assigned to (courses[])"
+  ADMINS ||--o{ PASSWORD_VIEWS : "audits (adminId)"
+  STUDENTS ||--o{ PASSWORD_VIEWS : "target (studentId)"
+```
+
+### 15.3 Extending & Maintaining the Codebase
+
+- **Adding an Admin Resource:** Add the resource key to `RESOURCES` in `src/app/(frontend)/portal-api/[resource]/route.js` and define its `parse[resource]` and `toAdminRow[resource]` handlers in `src/lib/records.js`.
+- **Adding a Portal Page:** Create the React component under `src/portal/pages/` (or `src/portal/pages/admin/`) and wire its route in the frontend router under `src/app/(frontend)/`.
+- **Verifying Changes:** Run `npm run format` (`oxfmt`), `npm test` (`node --test tests/e2e.test.mjs` with `MONGODB_URI`), and `npm run build` before committing.
