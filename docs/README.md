@@ -519,15 +519,11 @@ Contact: `Bhaanugali@gmail.com` &bull; `2400030952@kluniversity.in`
 - **Authentication:** Authentication-related implementation and integration.
 - **Deployment:** Deployment configuration and operational setup.
 
-### 18.4 Project Contributors & Acknowledgements
+### 18.4 Project Contributors
 
 **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi)
 
 - **Security:** Application security, session handling, and authentication guards (`src/lib/portal-auth.js`).
 - **Database Management:** MongoDB Atlas connectivity, query helpers, and database operations (`src/lib/db.js`).
-
-### 18.5 Acknowledgement
-
-We thank all contributors for their engineering efforts in building, securing, and maintaining the Academic Registration Portal (Y24 Batch) for KLEF CSE-2.
 
 ---
