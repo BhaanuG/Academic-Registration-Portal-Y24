@@ -60,6 +60,7 @@
 15. [Implementation Deep-Dive & Maintainer Guide](#15-implementation-deep-dive--maintainer-guide)
 16. [Functional Implementation & API-to-UI Mapping](#16-functional-implementation--api-to-ui-mapping)
 17. [Authentication, Security & Data Lifecycle Deep Dive](#17-authentication-security--data-lifecycle-deep-dive)
+18. [Testing, Deployment & Production Operations](#18-testing-deployment--production-operations)
 
 ---
 
@@ -468,4 +469,25 @@ sequenceDiagram
   Client->>Res: GET /portal-api/students?id=2400030952 (Admin)
   Res->>DB: insertOne(password_views) then readStudentPassword()
   Res-->>Client: { password }
+```
+
+---
+
+## 18. Testing, Deployment & Production Operations
+
+### 18.1 Testing Architecture (`tests/e2e.test.mjs`)
+- **Runner:** Node.js built-in test runner (`node --test tests/e2e.test.mjs` via `npm test`).
+- **Database Requirement:** Requires `MONGODB_URI` to be set so the suite can connect and run end-to-end checks against a temporary database.
+- **Formatting:** `npm run format` runs `oxfmt` across the codebase.
+
+### 18.2 Build & Deployment Lifecycle (`vercel.json` / Next.js)
+- **Local Production Build:** `npm run build` (`next build` with Turbopack) compiles the App Router frontend and `/portal-api/*` route handlers; `npm start` serves the production bundle.
+- **Hosting:** `vercel.json` is configured in the repository root for Vercel deployment. Production requires `MONGODB_URI`, `MONGODB_DB`, and `SESSION_SECRET` to be configured in the hosting environment.
+
+```mermaid
+flowchart LR
+  DEV["npm run dev"] --> FMT["npm run format (oxfmt)"]
+  FMT --> TEST["npm test (e2e.test.mjs)"]
+  TEST --> BLD["npm run build (next build)"]
+  BLD --> PROD["Production (npm start / Vercel)"]
 ```
