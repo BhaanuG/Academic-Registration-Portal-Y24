@@ -18,25 +18,39 @@
   <a href="https://github.com/BhaanuG/Academic-Registration-Portal-Y24">GitHub Repository</a>
 </p>
 
----
-
 <p align="center">
-  <img src="https://img.shields.io/badge/Active%20Students-716-blue?style=flat-square" alt="Students" />
-  <img src="https://img.shields.io/badge/Faculty%20Members-12-indigo?style=flat-square" alt="Faculty" />
-  <img src="https://img.shields.io/badge/Course%20Buckets-7-orange?style=flat-square" alt="Buckets" />
-  <img src="https://img.shields.io/badge/Next.js-16.5.0-black?style=flat-square&logo=next.js" alt="Next.js" />
-  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
+  <img src="https://img.shields.io/badge/Next.js-16.4.6-black?style=flat-square&logo=next.js" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19.3.1-61DAFB?style=flat-square&logo=react&logoColor=black" alt="React 19" />
   <img src="https://img.shields.io/badge/Tailwind-v4.0-38BDF8?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
-  <img src="https://img.shields.io/badge/Auth-HS256%20JWT-10B981?style=flat-square" alt="HS256 JWT" />
+  <img src="https://img.shields.io/badge/MongoDB-Atlas%207.10-47A248?style=flat-square&logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License" />
 </p>
 
 </div>
 
 ---
 
+## Table of Contents
+
+- [What is this project?](#what-is-this-project)
+- [Key Concepts (Zero-Knowledge Guide)](#key-concepts-zero-knowledge-guide)
+- [Technology Stack](#technology-stack)
+- [System Architecture & Diagrams](#system-architecture--diagrams)
+- [How It Works (Student & Admin)](#how-it-works-student--admin)
+- [Complete Page Address Map](#complete-page-address-map)
+- [API Endpoints](#api-endpoints)
+- [Environment Variables](#environment-variables)
+- [Installation, Setup & Testing](#installation-setup--testing)
+- [Project Directory Structure](#project-directory-structure)
+- [Codebase Granular Statistics](#codebase-granular-statistics)
+- [Contributors & Author](#contributors--author)
+- [Governance & Documentation](#governance--documentation)
+
+---
+
 ## What is this project?
 
-At KL University, **716** Y24 CSE-2 engineering students register each semester for their upcoming courses, pick their subjects across **7 academic buckets**, and rank their preferred faculty members.
+At **KL University**, **716** Y24 CSE-2 engineering students register each semester for their upcoming courses, pick their subjects across **7 academic buckets**, and rank their preferred faculty members.
 
 If you have ever been through university course registration, you know how messy it usually is:
 - Registration opens, and hundreds of students hit the website at once — pages freeze or time out.
@@ -48,71 +62,95 @@ I designed and built this portal to completely replace that messy process with a
 
 ---
 
-## Technologies Used (Explained Simply)
+## Key Concepts (Zero-Knowledge Guide)
 
-| Technology | Version | What it does in this project |
-| :--- | :--- | :--- |
-| **Next.js** | `16.5.0` | Powers the web application, server-side rendering, and `/portal-api/*` backend routes. |
-| **React** | `19` | Builds the interactive user interface (modals, live credit counters, preference selectors, and tables). |
-| **Tailwind CSS** | `v4.0` | Styles every page cleanly so it adapts to phones, tablets, and desktop screens. |
-| **HS256 JWT** | `httpOnly` | Secures student and administrator sessions with signed, tamper-proof login cookies. |
-| **PDF & PNG Export** | Client-side | Lets students download an official PDF Faculty Directory and a PNG Preference Receipt. |
+| Term | Plain-English Meaning |
+| :--- | :--- |
+| **Cluster (`Cluster 1` / `Cluster 2`)** | Your pre-assigned specialization cohort. The portal locks you into your assigned cluster so you cannot accidentally register for the wrong group. |
+| **Academic Buckets (7 Buckets)** | Courses are grouped into 7 themed categories. You pick subjects from each bucket while a live counter tracks your total credits. |
+| **Course Components (`L`, `T`, `P`, `S`)** | A single course can have **L**ecture, **T**utorial, **P**ractical (Lab), and **S**kill sessions. Different professors may teach different components of the same course. |
+| **Faculty Preferences (1st / 2nd / 3rd)** | For each component of your chosen courses, you rank your top 3 preferred professors so the department can allocate seats fairly. |
 
 ---
 
-## How does it work for a student?
+## Technology Stack
 
-Here is the exact journey a student goes through when using the portal:
+Verified directly from [`package.json`](package.json):
 
+| Category | Technology | Version | Actual Usage in This Project |
+| :--- | :--- | :--- | :--- |
+| **Framework** | Next.js | `^16.4.6` | App Router, SSR, and `/portal-api/*` backend route handlers |
+| **UI Library** | React / React DOM | `19.3.1` | Interactive client pages, modals, and live credit/preference state |
+| **Styling** | Tailwind CSS | `^4.0.0` | Responsive utility-first styling via `@tailwindcss/postcss` |
+| **Database** | MongoDB (`mongodb`) | `^7.10.0` | Stores students, faculty, buckets, courses, registrations, and audit logs |
+| **Icons** | Lucide React | `^0.468.0` | UI icons across student and admin dashboards |
+| **PDF Export** | `jspdf` + `jspdf-autotable` | `^4.2.1` / `^5.0.9` | Generates downloadable PDF Faculty Directory |
+| **Image Export** | `html-to-image` | `1.11.13` | Generates downloadable PNG Preference Receipt |
+| **Testing** | Node.js Test Runner | `node --test` | End-to-end test suite in `tests/e2e.test.mjs` |
+| **Formatter** | `oxfmt` | `^0.73.0` | Code formatting via `npm run format` |
+
+---
+
+## System Architecture & Diagrams
+
+### 1. High-Level System Architecture
+
+```mermaid
+flowchart LR
+  U["Students & Admins (Browser)"] -->|"HTTPS / UI"| FE["Next.js 16 + React 19 Frontend"]
+  FE -->|"fetch /portal-api/*"| API["Next.js Route Handlers"]
+  API -->|"Signed httpOnly Cookie"| AUTH["Session & Rate Limiter"]
+  API -->|"CRUD & Queries"| DB[("MongoDB Atlas")]
 ```
-[ Step 1: Login ] ──▶ [ Step 2: Overview ] ──▶ [ Step 3: Cluster Cohort ]
-Enter ID & DOB/PW        See progress & counselor    Assigned to Cluster 1 / 2
-                                                               │
-                                                               ▼
-[ Step 6: Get Receipts ] ◀── [ Step 5: Faculty Rank ] ◀── [ Step 4: Pick Courses ]
-Download PDF & PNG proof     Rank 1st, 2nd, 3rd choices     Pick subjects across 7 buckets
+
+### 2. Student Registration Workflow
+
+```mermaid
+flowchart LR
+  S1["1. Sign-In (/KLEF/3-2/GBS.php)"] --> S2["2. Academic Overview"]
+  S2 --> S3["3. Cluster Cohort (1 or 2)"]
+  S3 --> S4["4. Course Selection (7 Buckets)"]
+  S4 --> S5["5. Faculty Preferences (L/T/P/S)"]
+  S5 --> S6["6. Summary & PNG/PDF Receipt"]
 ```
 
-### 1. Simple Sign-In (`/KLEF/3-2/GBS.php`)
-Students sign in using their 10-digit University Registration Number (like `2400030952`) and their registered Date of Birth (or custom password).
+### 3. Authentication Flow
 
-### 2. Academic Overview (`Academic-Overview.php`)
-Right after signing in, students see their personalized dashboard:
-- Their enrollment identity and registration progress checklist.
-- Their assigned academic counselor's name and contact details.
-- Live credit summary and important university registration guidelines.
-
-### 3. Cluster Confirmation (`Cluster-Selection.php`)
-To keep sections balanced and prevent timetable clashes, the department assigns students to one of two cohorts:
-- **Cluster 1** and **Cluster 2** — the portal automatically locks each student into their assigned cluster so they cannot accidentally register for the wrong group.
-
-### 4. Course Selection (`Subject-Selection.php`)
-The curriculum is organized into **7 academic buckets**. As the student selects subjects from each bucket, a live counter updates their total credits in real time so they never submit under or over the required limit.
-
-### 5. Ranking Preferred Teachers (`Faculty-Preferences.php` & `Faculty-Directory.php`)
-For every selected course, students rank their **1st, 2nd, and 3rd choice professors** per teaching component:
-- **L** (Lecture), **T** (Tutorial), **P** (Practical / Lab), and **S** (Skill).
-- Students can also browse the searchable **Faculty Directory** and export it as a **PDF**.
-
-### 6. Saving and Getting Proof (`My-Preference.php` & `My-Profile.php`)
-When finished, the student sees a clean summary grid of all chosen subjects and faculty rankings:
-- **Download PNG Receipt:** Generates an official image receipt with their name, registration number, and selections.
-- **My Profile:** Lets students view their personal details and update their password.
+```mermaid
+sequenceDiagram
+  participant User as Student / Admin
+  participant UI as Sign-In Page
+  participant API as POST /portal-api/auth
+  participant DB as MongoDB Atlas
+  User->>UI: Enter 10-digit ID & Password/DOB
+  UI->>API: POST { username, password }
+  API->>DB: Rate-limit check + findOne(admins/students)
+  API->>API: verifyPassword()
+  API-->>UI: Set httpOnly Session Cookie + Portal Data
+```
 
 ---
 
-## Administrator Workspace (`/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php`)
+## How It Works (Student & Admin)
 
-Staff and department administrators have a dedicated console to manage the entire semester registration:
-- **Dashboard:** Live registration statistics and quick actions.
-- **Students Management:** Search, filter, inspect, and update all **716** student records.
-- **Faculty Allocations:** Search faculty, view assigned courses and components (`L`, `T`, `P`, `S`), and manage allocations.
-- **Course Buckets & Catalog:** Configure the 7 academic bucket rules and manage curriculum courses.
-- **Reset Password:** Reset student passwords or use the Admin-only **Login to Student ID** lookup to troubleshoot a student's view.
+### Student Journey
+1. **Simple Sign-In (`/KLEF/3-2/GBS.php`)**: Sign in with your 10-digit University Registration Number and registered Date of Birth (or custom password).
+2. **Academic Overview (`Academic-Overview.php`)**: View your enrollment identity, assigned counselor, registration progress, and credit summary.
+3. **Cluster Confirmation (`Cluster-Selection.php`)**: Automatically locks you into your assigned cohort (`Cluster 1` or `Cluster 2`).
+4. **Course Selection (`Subject-Selection.php`)**: Pick subjects across the 7 academic buckets with live credit tracking.
+5. **Faculty Preferences & Directory (`Faculty-Preferences.php`, `Faculty-Directory.php`)**: Rank 1st, 2nd, and 3rd choice professors per component (`L`, `T`, `P`, `S`) and export the Faculty Directory as a PDF.
+6. **Summary & Profile (`My-Preference.php`, `My-Profile.php`)**: Review your final preference grid, download a PNG receipt, and manage your password.
+
+### Administrator Workspace (`/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php`)
+- **Dashboard**: Live registration statistics and quick actions.
+- **Students Management**: Search, filter, inspect, and update all **716** student records.
+- **Faculty Allocations**: Search faculty, inspect assigned courses and components (`L`, `T`, `P`, `S`), and manage allocations.
+- **Course Buckets & Catalog**: Configure the 7 academic bucket rules and manage curriculum courses.
+- **Reset Password**: Reset student passwords or use the Admin-only **Login to Student ID** lookup to troubleshoot a student's view.
 
 ---
 
-## Complete page address map
+## Complete Page Address Map
 
 | View | Web Address | Who uses it | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -133,9 +171,38 @@ Staff and department administrators have a dedicated console to manage the entir
 
 ---
 
-## How to run this project locally
+## API Endpoints
 
-**Prerequisites:** Install [Node.js](https://nodejs.org/) (v20 or newer) and [Git](https://git-scm.com/).
+Verified from `src/app/(frontend)/portal-api/`:
+
+| Method | Endpoint | Authentication | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/portal-api/auth` | Optional session | Returns current user + portal state (`{ user: null }` if signed out) |
+| `POST` | `/portal-api/auth` | Public (rate-limited) | Validates 10-digit ID + password, sets `httpOnly` session cookie |
+| `PUT` | `/portal-api/auth` | Authenticated | Changes current user's password |
+| `DELETE` | `/portal-api/auth` | Optional | Ends session (logout) |
+| `GET` | `/portal-api/[resource]` | Admin | Lists `students`, `faculty`, `buckets`, `courses`, `admins`, `registrations`, `imports`, or single student password (audited) |
+| `POST` / `PUT` / `DELETE` | `/portal-api/[resource]` | Admin (or Student for own registration) | Creates, updates, or deletes records in MongoDB |
+
+---
+
+## Environment Variables
+
+Verified from [`.env.example`](.env.example). Copy `.env.example` to `.env.local` and fill in your values (never commit `.env.local`):
+
+| Variable | Purpose | Required | Example |
+| :--- | :--- | :--- | :--- |
+| `MONGODB_URI` | MongoDB Atlas connection string | Yes | `mongodb+srv://USER:PASSWORD@CLUSTER.mongodb.net/` |
+| `MONGODB_DB` | MongoDB database name | Yes | `academic_registration` |
+| `SESSION_SECRET` | Secret key for signing session cookies | Yes | `<64-char-hex-string>` |
+| `TURSO_DATABASE_URL` | Legacy Turso DB URL (only for `npm run migrate`) | No | `libsql://...` |
+| `TURSO_AUTH_TOKEN` | Legacy Turso auth token (only for `npm run migrate`) | No | `<token>` |
+
+---
+
+## Installation, Setup & Testing
+
+**Prerequisites:** [Node.js](https://nodejs.org/) `>= 20.0.0` and [Git](https://git-scm.com/).
 
 ```bash
 # 1. Clone the repository
@@ -145,36 +212,84 @@ cd "Academic-Registration-Portal-Y24"
 # 2. Install dependencies
 npm install
 
-# 3. Start the development server (http://localhost:3000)
+# 3. Configure environment variables
+cp .env.example .env.local
+
+# 4. Start the development server (http://localhost:3000)
 npm run dev
 ```
 
-Build for production:
-```bash
-npm run build
-npm start
+**Other Verified Scripts (`package.json`):**
+- `npm run build` — Builds the Next.js production bundle.
+- `npm start` — Starts the production server.
+- `npm test` — Runs the end-to-end test suite (`node --test tests/e2e.test.mjs`).
+- `npm run format` — Formats code with `oxfmt`.
+- `npm run count` — Runs `scripts/count-code.mjs`.
+
+---
+
+## Project Directory Structure
+
+```text
+Academic-Registration-Portal-Y24/
+├── src/
+│   ├── app/(frontend)/          # Next.js App Router pages, styles, and /portal-api/* routes
+│   ├── lib/                     # Database (MongoDB), auth, rate-limiting, catalogue & record helpers
+│   └── portal/                  # React UI components, student pages, admin pages, and utils
+├── docs/                        # Architecture, design, and logic documentation
+├── public/assets/               # Static images and logos (including klef-logo-readme.png)
+├── scripts/                     # Utility scripts (code counter, Atlas migration)
+├── tests/                       # End-to-end test suite (e2e.test.mjs)
+├── .env.example                 # Environment variable template
+└── package.json                 # Dependencies and npm scripts
 ```
 
 ---
 
-## Codebase Granular Character, Word, File & Line Counts
+## Codebase Granular Statistics
 
-Measured across all **111** tracked repository files (**106** text files + **5** binary assets):
+Measured reproducibly across all **137** `git ls-files` tracked files (**131** text files + **6** binary assets) across **24** directories (excluding `node_modules/`, `.next/`, and `.git/`):
 
-- **Total Tracked Files**: 111 (106 text files)
-- **Total Lines**: 26,890
-- **Total Words**: 69,480
-- **Total Characters**: 805,654
+### Repository-Wide Totals (Text Files)
+- **Total Tracked Files:** `137` (`131` text files, `6` binary assets)
+- **Total Bytes (Text):** `918,309`
+- **Total Lines:** `29,064` (`25,435` code, `508` comment, `3,121` blank)
+- **Total Words:** `84,590`
+- **Total Characters:** `892,207` (`679,263` excluding whitespace)
 
-| File Type | Files | Lines | Words | Characters |
-| --- | ---: | ---: | ---: | ---: |
-| `.jsx` | 39 | 7,105 | 19,663 | 274,843 |
-| `.css` | 18 | 13,184 | 26,506 | 269,115 |
-| `.js` | 24 | 1,819 | 8,930 | 74,251 |
-| `.mjs` | 5 | 697 | 4,124 | 36,835 |
-| `.json` | 8 | 3,359 | 5,916 | 116,060 |
-| `.md` | 1 | 497 | 3,550 | 25,254 |
-| Other config/scripts | 11 | 229 | 791 | 9,296 |
+### Language-Wise Breakdown
+
+| Language / Type | Files | Code Lines | Comment Lines | Blank Lines | Total Lines | Words | Characters |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CSS | 18 | 11,342 | 236 | 1,883 | 13,461 | 27,214 | 269,205 |
+| React JSX | 42 | 6,881 | 47 | 513 | 7,441 | 21,456 | 285,279 |
+| JSON | 9 | 3,355 | 0 | 0 | 3,355 | 5,923 | 112,838 |
+| JavaScript | 25 | 1,587 | 138 | 163 | 1,888 | 9,539 | 77,423 |
+| Markdown | 19 | 1,403 | 0 | 466 | 1,869 | 14,634 | 94,468 |
+| JavaScript (ESM) | 6 | 697 | 43 | 71 | 811 | 4,863 | 42,667 |
+| Git Config | 2 | 120 | 41 | 14 | 175 | 670 | 8,259 |
+| Other Config / Script | 9 | 45 | 0 | 10 | 55 | 253 | 1,724 |
+| Env Template | 1 | 5 | 3 | 1 | 9 | 38 | 344 |
+
+### Directory-Level Breakdown
+
+| Directory | Files | Total Lines | Code Lines | Comment Lines | Blank Lines | Words | Characters | Bytes |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `src/` | 84 | 22,781 | 19,802 | 421 | 2,558 | 58,181 | 631,682 | 651,146 |
+| `(root)` | 19 | 4,408 | 4,154 | 46 | 208 | 12,522 | 164,076 | 167,822 |
+| `docs/` | 13 | 1,071 | 787 | 0 | 284 | 9,044 | 54,009 | 56,133 |
+| `tests/` | 1 | 511 | 450 | 22 | 39 | 3,442 | 30,265 | 30,782 |
+| `scripts/` | 3 | 243 | 198 | 19 | 26 | 1,299 | 11,210 | 11,455 |
+| `.figma/` | 11 | 50 | 44 | 0 | 6 | 102 | 965 | 971 |
+
+### Top 5 Largest Files (by Bytes)
+1. `src/app/(frontend)/styles.css` — `118,336` bytes (`6,232` lines)
+2. `package-lock.json` — `113,693` bytes (`3,245` lines)
+3. `src/portal/pages/FacultyPreferences.jsx` — `31,982` bytes (`734` lines)
+4. `tests/e2e.test.mjs` — `30,782` bytes (`511` lines)
+5. `AGENTS.md` — `25,263` bytes (`496` lines)
+
+*Counting methodology: Computed via Python over `git ls-files` UTF-8 text files. Blank lines have no non-whitespace characters; `/* ... */`, `//`, and `#` lines are classified as comments for their respective languages; words are whitespace-delimited tokens; binary assets (`.png`, etc.) are excluded from text counts.*
 
 ---
 
@@ -185,9 +300,11 @@ Measured across all **111** tracked repository files (**106** text files + **5**
 
 ---
 
-## Project Documentation & Guidelines
+## Governance & Documentation
 
 - [Architecture Documentation](docs/ARCHITECTURE.md)
+- [Design Documentation](docs/DESIGN.md)
+- [Logic Documentation](docs/LOGIC.md)
 - [MIT License](LICENSE)
 - [Contributing Guidelines](CONTRIBUTING.md)
 - [Code of Conduct](CODE_OF_CONDUCT.md)
