@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://github.com/BhaanuG/Academic-Registration-Portal-Y24">
-  <img src="public/assets/klef-logo.png" alt="KLEF University Logo" width="380" style="object-fit: contain;" />
+  <img src="public/assets/klef-logo-readme.png" alt="KLEF University Logo" width="340" />
 </a>
 
 # Academic Registration Portal (Y24 Batch)
