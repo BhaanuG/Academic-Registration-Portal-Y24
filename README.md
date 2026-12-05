@@ -296,7 +296,7 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 ## Contributors & Author
 
 - **Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG) — Architecture, Student Portal, Admin Console, Auth & Deployment
-- **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi) — UI & Feature Contributions
+- **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi) — Security & Database (DB) Management
 
 ---
 
