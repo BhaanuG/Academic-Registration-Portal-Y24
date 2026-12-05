@@ -370,9 +370,41 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 
 ## 14. Limitations, Roadmap, Governance & Contributors
 
-- **Governance & Guides:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md) &bull; [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md) &bull; [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
-- **Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG) — Architecture, Student Portal, Admin Console, Auth & Deployment (`Bhaanugali@gmail.com` / `2400030952@kluniversity.in`)
-- **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi) — Security & Database (DB) Management
+### 14.1 Project Governance & Documentation
+
+This project is supported by dedicated technical, operational, security, and contribution guidelines organized by audience and purpose:
+
+- **Technical Documentation:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md)
+- **Development & Operations:** [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Contributing](CONTRIBUTING.md)
+- **User Documentation:** [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md)
+- **Project Policies & Governance:** [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
+
+### 14.2 Project Limitations & Future Roadmap
+
+- **Current Limitations:** Authentication relies on 10-digit ID and password/DOB rather than OAuth/SSO; automated dependency scanning (e.g., Dependabot) is not configured in `.github/`; formal WCAG 2.1 AA and screen-reader audits have not yet been completed (see [SECURITY.md](SECURITY.md) and [ACCESSIBILITY.md](ACCESSIBILITY.md)).
+- **Future Roadmap:** No fixed delivery dates are committed; potential improvements include automated CI/CD workflows, formal accessibility auditing, and expanded test coverage.
+
+### 14.3 Project Ownership & Maintenance
+
+**Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG)  
+Contact: `Bhaanugali@gmail.com` &bull; `2400030952@kluniversity.in`
+
+- **Architecture:** Overall application architecture and technical structure.
+- **Student Portal:** Development and implementation of student-facing portal functionality.
+- **Admin Console:** Development and implementation of administrative functionality.
+- **Authentication:** Authentication-related implementation and integration.
+- **Deployment:** Deployment configuration and operational setup.
+
+### 14.4 Project Contributors & Acknowledgements
+
+**Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi)
+
+- **Security:** Contributions to application security and authentication-related supporting implementation (`src/lib/portal-auth.js`).
+- **Database Management:** Contributions to database connectivity and database management (`src/lib/db.js`, MongoDB Atlas integration).
+
+### 14.5 Acknowledgement
+
+We thank all contributors for their engineering efforts in building, securing, and maintaining the Academic Registration Portal (Y24 Batch) for KLEF CSE-2.
 
 ---
 
