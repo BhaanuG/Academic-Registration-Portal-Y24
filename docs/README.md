@@ -6,7 +6,7 @@
 
 # Academic Registration Portal (Y24 Batch)
 
-**Complete Technical Reference, Architecture Guide, and Course Registration Platform for KLEF CSE-2**
+**Course Registration, Bucket Selection, and Faculty Preference Platform for KLEF CSE-2**
 
 <p align="center">
   <b>Built by <a href="mailto:Bhaanugali@gmail.com">Bhaanu G (G. Bhaanu Sai)</a></b><br/>
@@ -14,16 +14,6 @@
   <a href="mailto:Bhaanugali@gmail.com">Bhaanugali@gmail.com</a> &bull; 
   <a href="mailto:2400030952@kluniversity.in">2400030952@kluniversity.in</a> &bull; 
   <a href="https://github.com/BhaanuG/Academic-Registration-Portal-Y24">GitHub Repository</a>
-</p>
-
-<p align="center">
-  <a href="#1-project-introduction--background">Introduction</a> &bull;
-  <a href="#4-detailed-feature-documentation">Features</a> &bull;
-  <a href="#6-complete-page-address-map">Page Map</a> &bull;
-  <a href="#7-system-frontend--backend-architecture">Architecture</a> &bull;
-  <a href="#10-complete-api-documentation">API Reference</a> &bull;
-  <a href="#12-directory-structure-onboarding--configuration">Setup</a> &bull;
-  <a href="#13-codebase-granular-statistics">Statistics</a>
 </p>
 
 <p align="center">
@@ -43,42 +33,27 @@
 
 ## Table of Contents
 
-1. [Project Introduction & Background](#1-project-introduction--background)
-2. [Complete Project Overview & Key Concepts](#2-complete-project-overview--key-concepts)
-3. [User Roles & Permissions](#3-user-roles--permissions)
-4. [Detailed Feature Documentation](#4-detailed-feature-documentation)
-5. [How It Works (Student & Admin)](#5-how-it-works-student--admin)
-6. [Complete Page Address Map](#6-complete-page-address-map)
-7. [System, Frontend & Backend Architecture](#7-system-frontend--backend-architecture)
-8. [Complete Technology Stack](#8-complete-technology-stack)
-9. [Database Design & Data Management](#9-database-design--data-management)
-10. [Complete API Documentation](#10-complete-api-documentation)
-11. [Security & Accessibility Implementation](#11-security--accessibility-implementation)
-12. [Directory Structure, Onboarding & Configuration](#12-directory-structure-onboarding--configuration)
-13. [Codebase Granular Statistics](#13-codebase-granular-statistics)
-14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
+- [Level 1 — Product Identity](#level-1--product-identity)
+- [Level 2 — Product Capabilities & Modules](#level-2--product-capabilities--modules)
+- [Level 3 — Technical Architecture](#level-3--technical-architecture)
+- [Level 4 — Engineering Reference](#level-4--engineering-reference)
+- [Level 5 — Development, Operations & Statistics](#level-5--development-operations--statistics)
 
 ---
 
-## 1. Project Introduction & Background
+## Level 1 — Product Identity
 
-### What is this project?
 **Academic Registration Portal (Y24 Batch)** is a full-stack web application built for **716** CSE-2 undergraduate engineering students and department administrators at **KLEF Deemed to be University (KL University)**.
 
-### What problem does it solve?
 Traditional semester course registration workflows suffer from recurring operational failures:
 - **Traffic spikes & timeouts:** Registration opens, and hundreds of students hit the website at once — pages freeze or time out.
 - **Lost selections:** A student spends 20 minutes carefully picking subjects, only for a dropped connection to wipe out their selections.
 - **Cohort & timetable clashes:** Students accidentally pick a section meant for a different specialization cohort.
 - **Lack of verifiable proof:** Nobody knows for sure if their choices were saved, and students have to take phone photos of their screens as proof.
 
-### Objectives & Intended Users
-- **Students (716 Y24 CSE-2):** Guided, mobile-friendly registration from sign-in to downloadable PDF/PNG proof.
-- **Administrators / Staff:** Centralized management of student records, faculty component allocations (`L`, `T`, `P`, `S`), bucket rules, course catalogs, and audited password resets.
+This platform replaces that process with a responsive, role-based web application that works smoothly on phones, tablets, and laptops — guiding each student step-by-step through cluster allocation, bucket-based course selection, faculty preference ranking (`L`, `T`, `P`, `S`), and downloadable PDF/PNG proof.
 
----
-
-## 2. Complete Project Overview & Key Concepts
+### Key Concepts (Zero-Knowledge Guide)
 
 | Concept | Plain-English Meaning |
 | :--- | :--- |
@@ -89,7 +64,9 @@ Traditional semester course registration workflows suffer from recurring operati
 
 ---
 
-## 3. User Roles & Permissions
+## Level 2 — Product Capabilities & Modules
+
+### User Roles & Permissions
 
 Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccount()` and `requireAccount(role)`:
 
@@ -104,49 +81,25 @@ Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccoun
 | Manage all 716 students, faculty, buckets & courses | — | Yes (`requireAccount('admin')`) |
 | Audited student password lookup & reset | — | Yes (`password_views` audit log) |
 
----
+### Module 1: Authentication & Session Management
+- **Purpose:** Authenticate students and administrators using their 10-digit University ID and password/DOB.
+- **Users:** Students and Administrators.
+- **Internal Implementation & Architecture:** `POST /portal-api/auth` in `src/app/(frontend)/portal-api/auth/route.js` checks `limitPasswordCheck` (`src/lib/rate-limit.js`), queries `admins` and `students` in MongoDB, verifies credentials via `verifyPassword()` (`src/lib/passwords.js`), and issues a signed `httpOnly` session cookie via `startSession()`.
+- **Validation & Error Handling:** Returns `400` for malformed 10-digit IDs and `401` for invalid credentials.
 
-## 4. Detailed Feature Documentation
+### Module 2: Student Course & Faculty Preference Workflow
+- **Purpose:** Guide students from sign-in through cluster verification, 7-bucket course selection, `L`/`T`/`P`/`S` faculty ranking, and receipt export.
+- **Users:** Students (`716` Y24 CSE-2).
+- **Internal Implementation & Architecture:** React 19 pages under `src/portal/pages/` (`AcademicOverview.jsx`, `ClusterSelection.jsx`, `SubjectSelection.jsx`, `FacultyPreferences.jsx`, `FacultyDirectory.jsx`, `MyPreference.jsx`, `MyProfile.jsx`) wrapped in `PortalShell.jsx`.
+- **Exports:** `jspdf` + `jspdf-autotable` for PDF Faculty Directory export and `html-to-image` for PNG Preference Receipt download.
 
-### 4.1 Authentication & Session Management
-- **Purpose:** Authenticate students and admins using their 10-digit University ID and password/DOB.
-- **Technical Implementation:** `POST /portal-api/auth` in `src/app/(frontend)/portal-api/auth/route.js` checks `limitPasswordCheck` (`src/lib/rate-limit.js`), queries `admins` and `students` in MongoDB, verifies the password via `verifyPassword()` (`src/lib/passwords.js`), and sets a signed `httpOnly` session cookie via `startSession()`.
-- **Validation & Errors:** Returns `400` for malformed 10-digit IDs and `401` for invalid credentials.
-
-### 4.2 Student Course & Faculty Preference Workflow
-- **Purpose:** Guide students through cluster verification, 7-bucket course selection, and `L`/`T`/`P`/`S` faculty ranking.
-- **Technical Implementation:** React 19 pages under `src/portal/pages/` (`AcademicOverview.jsx`, `ClusterSelection.jsx`, `SubjectSelection.jsx`, `FacultyPreferences.jsx`, `FacultyDirectory.jsx`, `MyPreference.jsx`, `MyProfile.jsx`).
-- **Exports:** Uses `jspdf` + `jspdf-autotable` for PDF Faculty Directory export and `html-to-image` for PNG Preference Receipt download.
-
-### 4.3 Administrator Console & Audited Password Lookup
-- **Purpose:** Enable staff to manage all 716 students, faculty allocations, buckets, and courses.
-- **Technical Implementation:** Admin pages under `src/portal/pages/admin/` (`DashboardPage.jsx`, `StudentsPage.jsx`, `FacultyPage.jsx`, `BucketsPage.jsx`, `CoursesPage.jsx`) backed by `/portal-api/[resource]`.
+### Module 3: Administrator Console & Audited Password Lookup
+- **Purpose:** Enable staff to manage all 716 student records, faculty allocations, buckets, courses, and password resets.
+- **Users:** Administrators (`requireAccount('admin')`).
+- **Internal Implementation & Architecture:** Admin pages under `src/portal/pages/admin/` (`DashboardPage.jsx`, `StudentsPage.jsx`, `FacultyPage.jsx`, `BucketsPage.jsx`, `CoursesPage.jsx`) backed by `/portal-api/[resource]`.
 - **Audit Trail:** Viewing a student's password (`GET /portal-api/students?id=...`) writes an audit record to `password_views` *before* returning the password.
 
----
-
-## 5. How It Works (Student & Admin)
-
-### Student Journey
-
-1. **Simple Sign-In (`/KLEF/3-2/GBS.php`)**: Sign in with your 10-digit University Registration Number and registered Date of Birth (or custom password).
-2. **Academic Overview (`Academic-Overview.php`)**: View your enrollment identity, assigned counselor, registration progress, and credit summary.
-3. **Cluster Confirmation (`Cluster-Selection.php`)**: Automatically locks you into your assigned cohort (`Cluster 1` or `Cluster 2`).
-4. **Course Selection (`Subject-Selection.php`)**: Pick subjects across the 7 academic buckets with live credit tracking.
-5. **Faculty Preferences & Directory (`Faculty-Preferences.php`, `Faculty-Directory.php`)**: Rank 1st, 2nd, and 3rd choice professors per component (`L`, `T`, `P`, `S`) and export the Faculty Directory as a PDF.
-6. **Summary & Profile (`My-Preference.php`, `My-Profile.php`)**: Review your final preference grid, download a PNG receipt, and manage your password.
-
-### Administrator Workspace (`/KLEF/3-2/Admin/G-Bhaanu-Sai/Dashboard.php`)
-
-- **Dashboard**: Live registration statistics and quick actions.
-- **Students Management**: Search, filter, inspect, and update all **716** student records.
-- **Faculty Allocations**: Search faculty, inspect assigned courses and components (`L`, `T`, `P`, `S`), and manage allocations.
-- **Course Buckets & Catalog**: Configure the 7 academic bucket rules and manage curriculum courses.
-- **Reset Password**: Reset student passwords or use the Admin-only **Login to Student ID** lookup to troubleshoot a student's view.
-
----
-
-## 6. Complete Page Address Map
+### Complete Page Address Map
 
 | View | Web Address | Who uses it | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -167,7 +120,7 @@ Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccoun
 
 ---
 
-## 7. System, Frontend & Backend Architecture
+## Level 3 — Technical Architecture
 
 ### High-Level System Architecture
 
@@ -178,6 +131,8 @@ flowchart LR
   API -->|"Signed httpOnly Cookie"| AUTH["Session & Rate Limiter"]
   API -->|"CRUD & Queries"| DB[("MongoDB Atlas")]
 ```
+
+Requests flow from the React 19 client UI to Next.js App Router API handlers (`/portal-api/auth` and `/portal-api/[resource]`), which validate `httpOnly` session cookies, enforce role-based access, and persist records to MongoDB Atlas.
 
 ### Student Registration Workflow
 
@@ -205,14 +160,11 @@ sequenceDiagram
   API-->>UI: Set httpOnly Session Cookie + Portal State
 ```
 
-- **Frontend (`src/portal/` & `src/app/(frontend)/`):** Client-rendered React 19 views wrapped in `PortalShell.jsx` with responsive CSS (`src/app/(frontend)/styles.css` and `src/app/(frontend)/styles/`).
-- **Backend (`src/app/(frontend)/portal-api/` & `src/lib/`):** Next.js Route Handlers wrapped with `handler()` (`src/lib/db.js`) for uniform `HttpError` JSON responses.
-
 ---
 
-## 8. Complete Technology Stack
+## Level 4 — Engineering Reference
 
-Verified directly from [`../package.json`](../package.json):
+### Technology Stack (`../package.json`)
 
 | Category | Technology | Version | Actual Usage |
 | :--- | :--- | :--- | :--- |
@@ -226,25 +178,10 @@ Verified directly from [`../package.json`](../package.json):
 | **Testing** | Node.js Test Runner | `node --test` | End-to-end test suite in `tests/e2e.test.mjs` |
 | **Formatter** | `oxfmt` | `^0.73.0` | Code formatting via `npm run format` |
 
----
+### Database Collections (`academic_registration`)
+`students`, `admins`, `faculty`, `buckets`, `courses`, `registrations`, `imports`, and `password_views` (audit log for admin password lookups). See [Database Documentation](DATABASE.md) for full schema details.
 
-## 9. Database Design & Data Management
-
-MongoDB Atlas (`MONGODB_DB=academic_registration`) stores:
-- `students` — Student profiles, clusters, and password hashes
-- `admins` — Administrator accounts and `lastActiveAt` timestamps
-- `faculty` — Faculty members, assigned courses, and `L`/`T`/`P`/`S` components
-- `buckets` — 7 academic bucket definitions and credit rules
-- `courses` — Curriculum course catalog
-- `registrations` — Student course selections and ranked faculty preferences
-- `imports` — Import history logs
-- `password_views` — Audit log of admin student-password lookups
-
-See [Database Documentation](DATABASE.md) for full schema details.
-
----
-
-## 10. Complete API Documentation
+### API Endpoints
 
 | Method | Endpoint | Auth / Role | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -257,16 +194,7 @@ See [Database Documentation](DATABASE.md) for full schema details.
 
 See [API Reference](API.md) for full request/response payloads.
 
----
-
-## 11. Security & Accessibility Implementation
-
-- **Security ([SECURITY.md](SECURITY.md)):** Signed `httpOnly` session cookies, rate-limited login (`limitPasswordCheck`), role-based API guards (`requireAccount('admin')`), and audited password lookups (`password_views`).
-- **Accessibility ([ACCESSIBILITY.md](ACCESSIBILITY.md)):** Responsive Tailwind v4.0 layout, descriptive `alt` text, and semantic HTML structure; formal WCAG 2.1 AA and screen-reader audits are not yet completed.
-
----
-
-## 12. Directory Structure, Onboarding & Configuration
+### Directory Structure
 
 ```text
 Academic-Registration-Portal-Y24/
@@ -282,7 +210,12 @@ Academic-Registration-Portal-Y24/
 └── package.json                 # Dependencies and npm scripts
 ```
 
-**Quick Start:**
+---
+
+## Level 5 — Development, Operations & Statistics
+
+### Quick Start & Environment Variables
+
 ```bash
 git clone https://github.com/BhaanuG/Academic-Registration-Portal-Y24.git
 cd "Academic-Registration-Portal-Y24"
@@ -291,29 +224,18 @@ cp .env.example .env.local
 npm run dev
 ```
 
-**Verification & Build Commands:**
-- `npm test` — Runs `node --test tests/e2e.test.mjs`
-- `npm run format` — Formats codebase with `oxfmt`
-- `npm run build` — Builds the Next.js production bundle
-- `npm start` — Starts the production server
-- `npm run count` — Runs `scripts/count-code.mjs`
+- **Commands:** `npm test` (`node --test tests/e2e.test.mjs`), `npm run format` (`oxfmt`), `npm run build`, `npm start`, `npm run count`.
+- **Environment Variables ([`.env.example`](../.env.example)):** `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (plus `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` for `npm run migrate`).
 
-**Environment Variables ([`.env.example`](../.env.example)):** `MONGODB_URI`, `MONGODB_DB`, `SESSION_SECRET` (plus `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` for `npm run migrate`).
-
----
-
-## 13. Codebase Granular Statistics
+### Codebase Granular Statistics
 
 Measured reproducibly across all **137** `git ls-files` tracked files (**131** text files + **6** binary assets) across **24** directories:
 
-### Repository-Wide Totals (Text Files)
 - **Total Tracked Files:** `137` (`131` text files, `6` binary assets)
 - **Total Bytes (Text):** `918,309`
 - **Total Lines:** `29,064` (`25,435` code, `508` comment, `3,121` blank)
 - **Total Words:** `84,590`
 - **Total Characters:** `892,207` (`679,263` excluding whitespace)
-
-### Language-Wise Breakdown
 
 | Language / Type | Files | Code Lines | Comment Lines | Blank Lines | Total Lines | Words | Characters |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -327,8 +249,6 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 | Other Config / Script | 9 | 45 | 0 | 10 | 55 | 253 | 1,724 |
 | Env Template | 1 | 5 | 3 | 1 | 9 | 38 | 344 |
 
-### Directory-Level Breakdown
-
 | Directory | Files | Total Lines | Code Lines | Comment Lines | Blank Lines | Words | Characters | Bytes |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `src/` | 84 | 22,781 | 19,802 | 421 | 2,558 | 58,181 | 631,682 | 651,146 |
@@ -338,19 +258,11 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 | `scripts/` | 3 | 243 | 198 | 19 | 26 | 1,299 | 11,210 | 11,455 |
 | `.figma/` | 11 | 50 | 44 | 0 | 6 | 102 | 965 | 971 |
 
-### Top 5 Largest Files (by Bytes)
-1. `src/app/(frontend)/styles.css` — `118,336` bytes (`6,232` lines)
-2. `package-lock.json` — `113,693` bytes (`3,245` lines)
-3. `src/portal/pages/FacultyPreferences.jsx` — `31,982` bytes (`734` lines)
-4. `tests/e2e.test.mjs` — `30,782` bytes (`511` lines)
-5. `docs/AGENTS.md` — `25,263` bytes (`496` lines)
+**Top 5 Largest Files (by Bytes):** `src/app/(frontend)/styles.css` (`118,336`), `package-lock.json` (`113,693`), `src/portal/pages/FacultyPreferences.jsx` (`31,982`), `tests/e2e.test.mjs` (`30,782`), `docs/AGENTS.md` (`25,263`).
 
 *Counting methodology: Computed via Python over `git ls-files` UTF-8 text files. Blank lines have no non-whitespace characters; `/* ... */`, `//`, and `#` lines are classified as comments for their respective languages; words are whitespace-delimited tokens; binary assets (`.png`, etc.) are excluded from text counts.*
 
----
-
-## 14. Limitations, Roadmap, Governance & Contributors
-
-- **Governance & Guides:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md) &bull; [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md) &bull; [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
+### Governance & Contributors
+- **Documentation:** [Architecture](ARCHITECTURE.md) &bull; [Design](DESIGN.md) &bull; [Logic](LOGIC.md) &bull; [Database](DATABASE.md) &bull; [API](API.md) &bull; [Testing](TESTING.md) &bull; [Deployment](DEPLOYMENT.md) &bull; [Student Guide](STUDENT_GUIDE.md) &bull; [Admin Guide](ADMIN_GUIDE.md) &bull; [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
 - **Lead Author & Maintainer:** [**BhaanuG** (G. Bhaanu Sai)](https://github.com/BhaanuG) — Architecture, Student Portal, Admin Console, Auth & Deployment (`Bhaanugali@gmail.com` / `2400030952@kluniversity.in`)
 - **Contributor:** [**Akhilpanvi**](https://github.com/Akhilpanvi) — Security & Database (DB) Management
