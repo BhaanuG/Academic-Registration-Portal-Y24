@@ -59,6 +59,7 @@
 14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
 15. [Implementation Deep-Dive & Maintainer Guide](#15-implementation-deep-dive--maintainer-guide)
 16. [Functional Implementation & API-to-UI Mapping](#16-functional-implementation--api-to-ui-mapping)
+17. [Authentication, Security & Data Lifecycle Deep Dive](#17-authentication-security--data-lifecycle-deep-dive)
 
 ---
 
@@ -436,3 +437,35 @@ All admin modules are protected by `requireAccount('admin')` in `src/app/(fronte
 | `MyProfile.jsx` | Change password | `PUT /portal-api/auth` | `requireAccount()` + `verifyPassword` | Updates `passwordHash` in `students` / `admins` |
 | `StudentsPage.jsx` | View student password | `GET /portal-api/students?id=...` | `requireAccount('admin')` | Inserts audit log in `password_views`, reads `students` |
 | `FacultyPage.jsx` / `BucketsPage.jsx` / `CoursesPage.jsx` | Create / Update / Delete | `POST` / `PUT` / `DELETE /portal-api/[resource]` | `requireAccount('admin')` | Validates via `parse[resource]()` and writes to MongoDB |
+
+---
+
+## 17. Authentication, Security & Data Lifecycle Deep Dive
+
+### 17.1 Authentication & Session Lifecycle
+- **Login (`POST /portal-api/auth`):** Validates that `username` is a 10-digit string (`/^\d{10}$/`) and `password` is non-empty (`<= 200` chars). Runs `limitPasswordCheck(db, request, username)` (`src/lib/rate-limit.js`), queries `admins` and `students`, verifies `passwordHash` via `verifyPassword()`, and calls `startSession(role, username, account.passwordHash)` (`src/lib/portal-auth.js`) to set a signed `httpOnly` cookie.
+- **Session Check (`GET /portal-api/auth`):** Calls `getAccount()`. Returns `{ user: null }` if unauthenticated, or `openPortal(db, account)` with student profile, catalogue (`loadCatalogue(db)`), and cleaned registration (`cleanRegistration()`).
+- **Password Change (`PUT /portal-api/auth`):** Requires `requireAccount()`, validates `newPassword` with `weakPassword()` (`src/portal/utils/validation.js`), rate-limits with `limitPasswordCheck()`, verifies `currentPassword`, and updates `passwordHash`.
+- **Logout (`DELETE /portal-api/auth`):** Calls `endSession()` to clear the session cookie.
+
+### 17.2 Error & Failure Handling (`src/lib/db.js`)
+All `/portal-api/*` route handlers are wrapped in `handler()`, which catches `HttpError(status, message)` and returns structured JSON error responses:
+- **`400 Bad Request`:** Malformed 10-digit ID, invalid `InvalidRecord` payload from `parse[resource]()`, missing bucket, or unknown course code.
+- **`401 Unauthorized`:** Invalid ID/password on login or unauthenticated access to `requireAccount()`.
+- **`404 Not Found`:** Unknown `[resource]` key or missing student record (`Student record not found.`).
+
+### 17.3 Password & Registration Data Lifecycle
+
+```mermaid
+sequenceDiagram
+  participant Client as React UI
+  participant Auth as /portal-api/auth
+  participant Res as /portal-api/[resource]
+  participant DB as MongoDB Atlas
+  Client->>Auth: PUT { currentPassword, newPassword }
+  Auth->>DB: limitPasswordCheck + verifyPassword + updateOne(passwordHash)
+  Auth-->>Client: 200 OK
+  Client->>Res: GET /portal-api/students?id=2400030952 (Admin)
+  Res->>DB: insertOne(password_views) then readStudentPassword()
+  Res-->>Client: { password }
+```
