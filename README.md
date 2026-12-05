@@ -13,6 +13,8 @@ A planning portal for the Y24 batch of **CSE-2, Koneru Lakshmaiah Education Foun
 | [Student guide](docs/STUDENT_GUIDE.md) | Signing in and making your choices |
 | [Administrator guide](docs/ADMIN_GUIDE.md) | Managing students, faculty, courses, imports, exports and passwords |
 | [Architecture](docs/ARCHITECTURE.md) | How the parts fit together, and a map of the source code |
+| [Logic](docs/LOGIC.md) | Every rule: passwords, choices, saving, sections, import and export |
+| [Design](docs/DESIGN.md) | Colours, type, layout, screen sizes and components |
 | [API reference](docs/API.md) | Every endpoint, who may call it and what it returns |
 | [Database](docs/DATABASE.md) | Every collection and field |
 | [Deployment](docs/DEPLOYMENT.md) | Vercel, MongoDB Atlas, environment variables, problems and fixes |
@@ -132,24 +134,24 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 <!-- counts:start -->
 
-**129 files** are tracked besides this README: 125 text files and 4 images.
+**131 files** are tracked besides this README: 127 text files and 4 images.
 
 | Total | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| All text files | 125 | 28,427 | 79,162 | 857,807 |
-| Without the generated `package-lock.json` | 124 | 25,182 | 73,438 | 747,359 |
+| All text files | 127 | 28,765 | 82,562 | 877,179 |
+| Without the generated `package-lock.json` | 126 | 25,520 | 76,838 | 766,731 |
 
 ### By area
 
 | Area | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| Pages and components (`src/portal`) | 50 | 8,125 | 24,894 | 312,884 |
+| Pages and components (`src/portal`) | 50 | 8,109 | 24,895 | 312,298 |
 | Styles (`src/app/**/*.css`) | 18 | 13,461 | 27,214 | 269,205 |
 | API and page shell (`src/app`) | 8 | 617 | 3,301 | 27,259 |
 | Server library (`src/lib`) | 8 | 594 | 2,773 | 22,920 |
 | Tests (`tests`) | 1 | 511 | 3,443 | 30,265 |
 | Scripts (`scripts`) | 3 | 243 | 1,299 | 11,210 |
-| Documentation (`docs`) | 11 | 717 | 5,648 | 34,097 |
+| Documentation (`docs`) | 13 | 1,071 | 9,047 | 54,055 |
 | `package-lock.json` (generated) | 1 | 3,245 | 5,724 | 110,448 |
 | Configuration and other | 25 | 914 | 4,866 | 39,519 |
 
@@ -157,10 +159,10 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Type | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| `.jsx` | 42 | 7,457 | 21,455 | 285,865 |
+| `.jsx` | 42 | 7,441 | 21,456 | 285,279 |
 | `.js` | 25 | 1,888 | 9,541 | 77,423 |
 | `.css` | 18 | 13,461 | 27,214 | 269,205 |
-| `.md` | 12 | 1,213 | 9,198 | 59,351 |
+| `.md` | 14 | 1,567 | 12,597 | 79,309 |
 | `no extension` | 10 | 227 | 916 | 9,935 |
 | `.json` | 9 | 3,355 | 5,923 | 112,838 |
 | `.mjs` | 6 | 811 | 4,864 | 42,667 |
@@ -193,11 +195,13 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `docs/ACCESSIBILITY.md` | 31 | 342 | 1,917 |
 | `docs/ADMIN_GUIDE.md` | 80 | 680 | 3,885 |
 | `docs/API.md` | 94 | 719 | 4,040 |
-| `docs/ARCHITECTURE.md` | 126 | 933 | 5,929 |
+| `docs/ARCHITECTURE.md` | 126 | 937 | 5,971 |
 | `docs/CODE_OF_CONDUCT.md` | 47 | 354 | 2,199 |
 | `docs/CONTRIBUTING.md` | 43 | 336 | 2,199 |
 | `docs/DATABASE.md` | 84 | 561 | 3,324 |
 | `docs/DEPLOYMENT.md` | 81 | 553 | 3,616 |
+| `docs/DESIGN.md` | 140 | 1,334 | 7,940 |
+| `docs/LOGIC.md` | 214 | 2,061 | 11,976 |
 | `docs/SECURITY.md` | 55 | 528 | 3,074 |
 | `docs/STUDENT_GUIDE.md` | 42 | 340 | 2,096 |
 | `docs/TESTING.md` | 34 | 302 | 1,818 |
@@ -279,7 +283,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `src/portal/pages/admin/BulkDataPanel.jsx` | 175 | 749 | 8,249 |
 | `src/portal/pages/admin/CoursesPage.jsx` | 463 | 1,080 | 16,513 |
 | `src/portal/pages/admin/DashboardPage.jsx` | 204 | 473 | 7,238 |
-| `src/portal/pages/admin/FacultyPage.jsx` | 419 | 979 | 15,393 |
+| `src/portal/pages/admin/FacultyPage.jsx` | 403 | 980 | 14,807 |
 | `src/portal/pages/admin/RecordModal.jsx` | 152 | 446 | 5,611 |
 | `src/portal/pages/admin/ResetPasswordPage.jsx` | 299 | 743 | 10,828 |
 | `src/portal/pages/admin/StudentLoginDialog.jsx` | 142 | 514 | 6,095 |
