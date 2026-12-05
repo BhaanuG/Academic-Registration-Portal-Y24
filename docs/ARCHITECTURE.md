@@ -1,6 +1,6 @@
 # Architecture
 
-[← README](../README.md) · See also: [API](API.md) · [Database](DATABASE.md) · [Security](SECURITY.md) · [Deployment](DEPLOYMENT.md)
+[← README](../README.md) · See also: [Logic](LOGIC.md) · [Design](DESIGN.md) · [API](API.md) · [Database](DATABASE.md) · [Security](SECURITY.md) · [Deployment](DEPLOYMENT.md)
 
 ## Overview
 
