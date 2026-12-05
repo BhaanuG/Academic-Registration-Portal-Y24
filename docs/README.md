@@ -84,6 +84,8 @@ Traditional semester course registration workflows suffer from recurring operati
 
 ## 2. Complete Project Overview & Key Concepts
 
+The following domain concepts define how courses, cohorts, and faculty preferences are structured across the portal:
+
 | Concept | Plain-English Meaning |
 | :--- | :--- |
 | **Cluster (`Cluster 1` / `Cluster 2`)** | Pre-assigned specialization cohort. The portal locks each student into their assigned cluster so they cannot register for the wrong group. |
@@ -152,6 +154,8 @@ Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccoun
 
 ## 6. Complete Page Address Map
 
+All student, administrator, and developer views are mapped to their respective routes below:
+
 | View | Web Address | Who uses it | Purpose |
 | :--- | :--- | :--- | :--- |
 | **Sign-In** | `/KLEF/3-2/GBS.php` | Students & Staff | Login with 10-digit ID and DOB / password |
@@ -174,6 +178,8 @@ Authorization is enforced server-side in `src/lib/portal-auth.js` via `getAccoun
 ## 7. System, Frontend & Backend Architecture
 
 ### High-Level System Architecture
+
+Requests flow from the React 19 client UI to Next.js App Router API handlers, which validate `httpOnly` session cookies and persist records to MongoDB Atlas:
 
 ```mermaid
 flowchart LR
@@ -226,7 +232,7 @@ flowchart LR
 
 ## 8. Complete Technology Stack
 
-Verified directly from [`../package.json`](../package.json):
+All core dependencies and tooling below are verified directly from [`../package.json`](../package.json):
 
 | Category | Technology | Version | Actual Usage |
 | :--- | :--- | :--- | :--- |
