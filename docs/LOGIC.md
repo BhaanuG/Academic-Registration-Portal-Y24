@@ -56,8 +56,8 @@ stateDiagram-v2
   [*] --> First: student added
   First --> Chosen: student changes it
   Chosen --> First: admin resets
-  First --> First: admin changes the mobile number<br/>(password follows the number)
-  Chosen --> Chosen: admin changes the mobile number<br/>(password stays)
+  First --> First: new mobile number, password follows it
+  Chosen --> Chosen: new mobile number, password stays
 ```
 
 | Event | What is stored (*server*) |

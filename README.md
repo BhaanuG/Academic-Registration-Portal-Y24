@@ -138,8 +138,8 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 
 | Total | Files | Lines | Words | Characters |
 | --- | ---: | ---: | ---: | ---: |
-| All text files | 127 | 28,765 | 82,562 | 877,179 |
-| Without the generated `package-lock.json` | 126 | 25,520 | 76,838 | 766,731 |
+| All text files | 127 | 28,765 | 82,559 | 877,133 |
+| Without the generated `package-lock.json` | 126 | 25,520 | 76,835 | 766,685 |
 
 ### By area
 
@@ -151,7 +151,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | Server library (`src/lib`) | 8 | 594 | 2,773 | 22,920 |
 | Tests (`tests`) | 1 | 511 | 3,443 | 30,265 |
 | Scripts (`scripts`) | 3 | 243 | 1,299 | 11,210 |
-| Documentation (`docs`) | 13 | 1,071 | 9,047 | 54,055 |
+| Documentation (`docs`) | 13 | 1,071 | 9,044 | 54,009 |
 | `package-lock.json` (generated) | 1 | 3,245 | 5,724 | 110,448 |
 | Configuration and other | 25 | 914 | 4,866 | 39,519 |
 
@@ -162,7 +162,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `.jsx` | 42 | 7,441 | 21,456 | 285,279 |
 | `.js` | 25 | 1,888 | 9,541 | 77,423 |
 | `.css` | 18 | 13,461 | 27,214 | 269,205 |
-| `.md` | 14 | 1,567 | 12,597 | 79,309 |
+| `.md` | 14 | 1,567 | 12,594 | 79,263 |
 | `no extension` | 10 | 227 | 916 | 9,935 |
 | `.json` | 9 | 3,355 | 5,923 | 112,838 |
 | `.mjs` | 6 | 811 | 4,864 | 42,667 |
@@ -201,7 +201,7 @@ Counted by `npm run count`. Words are separated by spaces or line breaks; charac
 | `docs/DATABASE.md` | 84 | 561 | 3,324 |
 | `docs/DEPLOYMENT.md` | 81 | 553 | 3,616 |
 | `docs/DESIGN.md` | 140 | 1,334 | 7,940 |
-| `docs/LOGIC.md` | 214 | 2,061 | 11,976 |
+| `docs/LOGIC.md` | 214 | 2,058 | 11,930 |
 | `docs/SECURITY.md` | 55 | 528 | 3,074 |
 | `docs/STUDENT_GUIDE.md` | 42 | 340 | 2,096 |
 | `docs/TESTING.md` | 34 | 302 | 1,818 |
