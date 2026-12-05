@@ -58,6 +58,7 @@
 13. [Codebase Granular Statistics](#13-codebase-granular-statistics)
 14. [Limitations, Roadmap, Governance & Contributors](#14-limitations-roadmap-governance--contributors)
 15. [Implementation Deep-Dive & Maintainer Guide](#15-implementation-deep-dive--maintainer-guide)
+16. [Functional Implementation & API-to-UI Mapping](#16-functional-implementation--api-to-ui-mapping)
 
 ---
 
@@ -402,3 +403,36 @@ erDiagram
 - **Adding an Admin Resource:** Add the resource key to `RESOURCES` in `src/app/(frontend)/portal-api/[resource]/route.js` and define its `parse[resource]` and `toAdminRow[resource]` handlers in `src/lib/records.js`.
 - **Adding a Portal Page:** Create the React component under `src/portal/pages/` (or `src/portal/pages/admin/`) and wire its route in the frontend router under `src/app/(frontend)/`.
 - **Verifying Changes:** Run `npm run format` (`oxfmt`), `npm test` (`node --test tests/e2e.test.mjs` with `MONGODB_URI`), and `npm run build` before committing.
+
+---
+
+## 16. Functional Implementation & API-to-UI Mapping
+
+### 16.1 Student Portal Modules (`src/portal/pages/`)
+
+| Page Component | Route | Responsibility & Data Flow |
+| :--- | :--- | :--- |
+| `AcademicOverview.jsx` | `Academic-Overview.php` | Displays student identity, counselor details, and live registration progress from `openPortal()`. |
+| `ClusterSelection.jsx` | `Cluster-Selection.php` | Displays and locks the student's assigned cohort (`Cluster 1` or `Cluster 2`). |
+| `SubjectSelection.jsx` | `Subject-Selection.php` | Renders the 7 academic buckets with live credit validation and persists selections. |
+| `FacultyPreferences.jsx` | `Faculty-Preferences.php` | Lets students rank 1st, 2nd, and 3rd choice faculty per `L`, `T`, `P`, `S` component. |
+| `FacultyDirectory.jsx` | `Faculty-Directory.php` | Searchable faculty directory with `jspdf` + `jspdf-autotable` PDF export. |
+| `MyPreference.jsx` | `My-Preference.php` | Final registration summary grid with `html-to-image` PNG receipt download. |
+| `MyProfile.jsx` | `My-Profile.php` | Displays personal details and submits password updates via `PUT /portal-api/auth`. |
+
+### 16.2 Administrator Portal Modules (`src/portal/pages/admin/`)
+
+All admin modules are protected by `requireAccount('admin')` in `src/app/(frontend)/portal-api/[resource]/route.js`:
+- **`DashboardPage.jsx`:** Aggregates live registration counts and active admin status (`lastActiveAt` updated on `GET /portal-api/admins`).
+- **`StudentsPage.jsx`:** Search, inspect, edit, and reset passwords for all **716** students; password lookups (`GET /portal-api/students?id=...`) write an audit record to `password_views` before returning data.
+- **`FacultyPage.jsx`:** Inspects faculty profiles, assigned courses, and `L`/`T`/`P`/`S` component allocations.
+- **`BucketsPage.jsx` & `CoursesPage.jsx`:** Configures the 7 academic bucket rules and curriculum course catalog.
+
+### 16.3 API-to-UI Integration Matrix
+
+| Frontend Page | User Action | API Endpoint | Auth Check | Database Operation |
+| :--- | :--- | :--- | :--- | :--- |
+| Sign-In (`GBS.php`) | Submit 10-digit ID + password | `POST /portal-api/auth` | `limitPasswordCheck` + `verifyPassword` | `findOne` on `admins` / `students`, sets `httpOnly` cookie |
+| `MyProfile.jsx` | Change password | `PUT /portal-api/auth` | `requireAccount()` + `verifyPassword` | Updates `passwordHash` in `students` / `admins` |
+| `StudentsPage.jsx` | View student password | `GET /portal-api/students?id=...` | `requireAccount('admin')` | Inserts audit log in `password_views`, reads `students` |
+| `FacultyPage.jsx` / `BucketsPage.jsx` / `CoursesPage.jsx` | Create / Update / Delete | `POST` / `PUT` / `DELETE /portal-api/[resource]` | `requireAccount('admin')` | Validates via `parse[resource]()` and writes to MongoDB |
