@@ -1,43 +1,63 @@
-# Contributing
+# Contributing to Academic Registration Portal (Y24 Batch)
 
-[← README](../README.md) · See also: [Architecture](ARCHITECTURE.md) · [Testing](TESTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Security](SECURITY.md)
+Thank you for your interest in contributing to the **Academic Registration Portal (Y24 Batch)**! Whether you are fixing a bug, improving documentation, or proposing a feature, your help is welcome.
 
-Thank you for helping. Small, focused changes are easiest to review.
+## Prerequisites
 
-## Steps
+- **Node.js:** `>= 20.0.0` (as specified in `package.json`)
+- **Git:** Latest stable version
+- **MongoDB Atlas:** Connection string for local development
 
-1. Create a branch from `main`, or fork the repository.
-2. Set the project up as in the [README](../README.md#run-it-on-your-computer).
-3. Make the change, and add or adjust a test if behaviour changes.
-4. Run `npm run build` and [`npm test`](TESTING.md).
-5. Open a pull request that says what changed, why, and how you checked it. Add a screenshot if it can be seen.
+## Local Development Setup
 
-**Merging into `main` puts the change live straight away.**
+1. **Fork and clone** the repository:
+   ```bash
+   git clone https://github.com/BhaanuG/Academic-Registration-Portal-Y24.git
+   cd "Academic-Registration-Portal-Y24"
+   ```
+2. **Install dependencies:**
+   ```bash
+   npm install
+   ```
+3. **Configure environment variables:**
+   Copy `.env.example` to `.env.local` and fill in `MONGODB_URI`, `MONGODB_DB`, and `SESSION_SECRET`:
+   ```bash
+   cp .env.example .env.local
+   ```
+4. **Start the development server:**
+   ```bash
+   npm run dev
+   ```
+   The application runs at `http://localhost:3000`.
 
-## Never commit
+## Repository Structure
 
-- `.env` files, connection strings or secrets
-- Real student, parent or faculty data: exports, backups, screenshots, test data
-- First-password lists (`one-time-passwords-*.csv`)
+- `src/app/(frontend)/` — Next.js App Router pages, styles, and `/portal-api/*` route handlers
+- `src/lib/` — MongoDB connection, authentication, rate limiting, catalogue, and record helpers
+- `src/portal/` — React UI components, student pages, admin pages, and utilities
+- `docs/` — Architecture (`ARCHITECTURE.md`), design (`DESIGN.md`), and logic (`LOGIC.md`)
+- `tests/` — End-to-end test suite (`e2e.test.mjs`)
+- `scripts/` — Utility scripts (`count-code.mjs`, `migrate-to-atlas.mjs`)
 
-Something slipped in? Deleting it in a new commit is not enough, because the history keeps it. Tell the maintainer privately at once, and change any secret it contained.
+## Branch & Commit Conventions
 
-## Conventions
+- **Branches:** Use descriptive names such as `feat/short-name`, `fix/short-name`, or `docs/short-name`.
+- **Commits:** Use clear, concise commit messages (e.g., `feat: add bucket filter`, `fix: handle empty faculty list`, `docs: update README`).
 
-- **Check on the server.** Every new endpoint starts with `requireAccount()`, with the role it needs.
-- **Validate in `src/lib/records.js`.** It lists the fields that can be written. Never pass a request body to the database.
-- **Expect errors to be read.** Throw `HttpError(status, 'A sentence the user understands.')`.
-- **Call the API through `request()`** in `src/portal/services/request.js`.
-- **Use the shared parts:** `Select` instead of `<select>`, `OverlayPortal` for dialogs, `PasswordInput` for passwords, `useAutoClear` for messages.
-- **Admin form fields** belong in `adminConfig.js`. The form, the export and the import follow.
-- **Styles:** Tailwind classes for new parts; screen-size rules in `platform-responsive.css`.
-- **Dependencies:** use what Node, the browser or the project already offers before adding one.
-- Comments explain *why*. The code shows *what*.
+## Coding Standards, Formatting & Testing
 
-## Pull request checklist
+- **Formatting:** Run `npm run format` (uses `oxfmt`) before committing.
+- **Testing:** Run `npm test` (`node --test tests/e2e.test.mjs`) to verify end-to-end behavior.
+- **Build Check:** Run `npm run build` to ensure the Next.js production build succeeds without errors.
+- **Data Privacy:** Never commit `.env.local`, secrets, API keys, or real student/faculty personal data.
 
-- [ ] `npm run build` and `npm test` pass
-- [ ] Works on a phone and with the keyboard
-- [ ] No personal data or secrets
-- [ ] Documentation in `docs/` still true
-- [ ] `npm run count` run if files were added or removed
+## Bug Reports & Feature Requests
+
+- **Bugs:** Open a GitHub Issue with a clear title, steps to reproduce, expected vs. actual behavior, and screenshots/logs if applicable.
+- **Features:** Open a GitHub Issue describing the problem you are solving and your proposed approach before writing large changes.
+
+## Pull Request & Code Review Process
+
+1. Ensure `npm run format`, `npm test`, and `npm run build` pass locally.
+2. Keep pull requests focused on a single concern and update documentation if behavior changes.
+3. All contributors must follow our [Code of Conduct](CODE_OF_CONDUCT.md).

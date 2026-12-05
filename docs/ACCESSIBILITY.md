@@ -1,31 +1,25 @@
-# Accessibility
+# Accessibility Statement
 
-[← README](../README.md) · See also: [Student guide](STUDENT_GUIDE.md) · [Contributing](CONTRIBUTING.md)
+The **Academic Registration Portal (Y24 Batch)** aims to be usable by all students, faculty, and administrators across mobile, tablet, and desktop devices.
 
-Everyone in the batch should be able to use the portal, on any device and with the keyboard or a screen reader. We aim for [WCAG 2.2](https://www.w3.org/TR/WCAG22/) level AA. It has **not been formally audited**, so we do not claim full conformance.
+## Current Accessibility Status
 
-## What is supported
+### Verified in Implementation
+- **Responsive Layout:** Styled with Tailwind CSS `v4.0` and custom CSS (`src/app/(frontend)/styles.css`) so student and admin workflows adapt across phone, tablet, and desktop viewports.
+- **Alternative Text:** Brand logos and key images include descriptive `alt` attributes (e.g., `alt="KLEF University Logo"`).
+- **Semantic Structure:** Pages use structured headings, HTML tables, and form controls.
 
-| | |
-| --- | --- |
-| Screen sizes | Checked from 320 px phones to 4K monitors. Pages do not scroll sideways; wide tables scroll inside their box. |
-| Touch | Buttons, fields and list entries are at least 42 px high on touch screens |
-| Dropdowns | Arrow keys, Home, End, Enter, Space, Escape, and typing the first letters. Announced as a combo box with its options. |
-| Dialogs | Marked as dialogs; most close with Escape; their content scrolls on short screens so the buttons stay reachable |
-| Messages | Announced by screen readers in most places. They disappear after 7 seconds. |
-| Forms | Labels on fields; the password rules update while typing |
-| Motion | Animations are reduced when the device asks for it |
-| Zoom | Browser zoom is not blocked |
+### Partially Supported / Not Yet Verified
+- **Screen Reader & ARIA Audit:** Full screen-reader testing (NVDA / VoiceOver) across all interactive modals and custom preference selectors has not been formally completed.
+- **Reduced Motion (`prefers-reduced-motion`):** Not systematically audited across all CSS transitions.
+- **WCAG 2.1 AA Compliance:** Formal automated and manual WCAG 2.1 AA compliance testing has **not** been performed yet, so full WCAG conformance is not claimed.
 
-## Known gaps
+## Testing Procedures
 
-- Keyboard focus is not kept inside an open dialog.
-- Messages that disappear after 7 seconds may be too quick for some people.
-- In some admin tables, opening a record's details by clicking its row works only with a mouse. The buttons at the end of the row work with the keyboard.
-- Scroll bars are hidden, so it is less obvious that a page continues.
-- The PDF and PNG downloads are not tagged for screen readers. The same information is on the pages.
-- Colour contrast has not been measured everywhere.
+Contributors can check accessibility locally using:
+- Browser DevTools **Lighthouse** Accessibility audit
+- Keyboard-only navigation (`Tab`, `Shift+Tab`, `Enter`, `Escape`) through login, course selection, and modals
 
-## Tell us
+## Feedback
 
-If something stops you from using the portal, email **Bhaanugali@gmail.com** with the page, your device and browser, and what happened. If it stops you from making your choices, say so, and the department can help you directly.
+If you encounter any accessibility barriers while using the portal, please contact **Bhaanugali@gmail.com** or **2400030952@kluniversity.in** so we can address them.

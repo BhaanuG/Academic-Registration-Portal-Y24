@@ -347,7 +347,7 @@ Measured reproducibly across all **137** `git ls-files` tracked files (**131** t
 - **Getting Started:** [Student Guide](docs/STUDENT_GUIDE.md) &bull; [Admin Guide](docs/ADMIN_GUIDE.md)
 - **Technical Architecture:** [Architecture](docs/ARCHITECTURE.md) &bull; [Design](docs/DESIGN.md) &bull; [Logic](docs/LOGIC.md) &bull; [Database](docs/DATABASE.md)
 - **Developer Reference:** [API Reference](docs/API.md) &bull; [Testing](docs/TESTING.md) &bull; [Deployment](docs/DEPLOYMENT.md)
-- **Community & Governance:** [Contributing](CONTRIBUTING.md) &bull; [Code of Conduct](CODE_OF_CONDUCT.md) &bull; [Security](SECURITY.md) &bull; [Accessibility](ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
+- **Community & Governance:** [Contributing](docs/CONTRIBUTING.md) &bull; [Code of Conduct](docs/CODE_OF_CONDUCT.md) &bull; [Security](docs/SECURITY.md) &bull; [Accessibility](docs/ACCESSIBILITY.md) &bull; [MIT License](LICENSE)
 
 ---
 

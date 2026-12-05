@@ -1,47 +1,44 @@
-# Code of conduct
+# Contributor Covenant Code of Conduct
 
-[← README](../README.md) · See also: [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+## Purpose and Community Values
 
-## Our pledge
+We as members, contributors, and maintainers of the **Academic Registration Portal (Y24 Batch)** pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
 
-We want taking part in this project to be free of harassment for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, colour, religion, or sexual identity and orientation.
+We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive, and healthy community.
 
-## What we expect
+## Expected Behavior
 
-- Be kind and patient, also with beginners.
-- Respect other opinions and experiences.
-- Give feedback about the work, not the person, and accept it gracefully.
-- Own your mistakes, say sorry to those affected, and learn from them.
-- Think about what is best for the students who use the portal.
+Examples of behavior that contributes to a positive environment for our community include:
 
-## What we do not accept
+- Demonstrating empathy and kindness toward other people
+- Using welcoming, inclusive, and respectful language in issues, pull requests, and reviews
+- Being respectful of differing opinions, viewpoints, and experiences
+- Giving and gracefully accepting constructive feedback
+- Accepting responsibility and apologizing to those affected by our mistakes, and learning from the experience
+- Focusing on what is best not just for us as individuals, but for the overall community
 
-- Insults, mockery, and personal or political attacks
-- Sexual language, images or attention of any kind
-- Harassment, in public or in private
-- Publishing someone's private information without their permission. **This includes any student data from the portal.**
-- Using access to the portal to look at someone's data without a reason
-- Anything else that would be out of place in a professional setting
+## Unacceptable Behavior
 
-## Where it applies
+Examples of unacceptable behavior include:
 
-In this repository, its issues and pull requests, and wherever someone represents the project.
+- The use of sexualized language or imagery, and sexual attention or advances of any kind
+- Trolling, insulting or derogatory comments, and personal or political attacks
+- Public or private harassment
+- Publishing others' private information (such as a physical address, email address, or student/faculty ID) without their explicit permission
+- Other conduct which could reasonably be considered inappropriate in a professional setting
 
-## Reporting
+## Scope of Application
 
-Email **Bhaanugali@gmail.com**. Reports are read promptly, handled fairly, and the reporter's privacy is respected. If your report is about the maintainer, contact the department instead.
+This Code of Conduct applies within all project spaces (GitHub repository, issues, pull requests, and discussions), and also applies when an individual is officially representing the community in public spaces.
 
-## Consequences
+## Reporting Unacceptable Behavior
 
-| | For | What happens |
-| --- | --- | --- |
-| 1. Correction | Unprofessional or unwelcome behaviour | A private note about what was wrong; possibly a request to apologise |
-| 2. Warning | One serious or several smaller incidents | No contact with the people involved for a set time |
-| 3. Temporary ban | A serious violation | No part in the project for a set time |
-| 4. Permanent ban | A pattern of violations, or harassment | No further part in the project |
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the project maintainer at **Bhaanugali@gmail.com** or **2400030952@kluniversity.in**. All complaints will be reviewed and investigated promptly, fairly, and confidentially.
 
-Misusing student data is also reported to the department.
+## Maintainer Responsibilities and Enforcement Guidelines
 
-## Source
+Project maintainers are responsible for clarifying and enforcing our standards of acceptable behavior and will take appropriate and fair corrective action in response to any behavior that they deem inappropriate, threatening, offensive, or harmful. Maintainers have the right and responsibility to remove, edit, or reject comments, commits, code, issues, and other contributions that are not aligned with this Code of Conduct.
 
-Adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.
+## Attribution
+
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1, available at [https://www.contributor-covenant.org/version/2/1/code_of_conduct.html](https://www.contributor-covenant.org/version/2/1/code_of_conduct.html).

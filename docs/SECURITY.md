@@ -1,55 +1,28 @@
-# Security policy
+# Security Policy
 
-[← README](../README.md) · See also: [API](API.md) · [Database](DATABASE.md) · [Deployment](DEPLOYMENT.md)
+## Supported Versions
 
-## Reporting a problem
+| Version / Branch | Supported |
+| :--- | :--- |
+| `main` (Y24 Production) | Yes |
 
-Please **do not open a public issue**. Email **Bhaanugali@gmail.com** with what you found, how to repeat it and what it allows.
+## Security Practices (Verified in Codebase)
 
-Use only your own account, do not look at other people's data, and do not try to overload the portal. We will answer as soon as we can and tell you when it is fixed.
+- **Session Management:** Authentication (`/portal-api/auth`) issues signed `httpOnly` session cookies (`startSession` / `endSession` in `src/lib/portal-auth.js`).
+- **Rate Limiting:** Login and password-check endpoints apply rate limiting (`limitPasswordCheck` in `src/lib/rate-limit.js`).
+- **Role-Based Access Control:** Admin endpoints (`/portal-api/[resource]`) enforce `requireAccount('admin')`, separating Student and Administrator capabilities.
+- **Audit Logging:** Admin student-password lookups are recorded in the `password_views` MongoDB collection before returning data.
+- **Environment & Secret Hygiene:** Secrets (`MONGODB_URI`, `SESSION_SECRET`, `TURSO_AUTH_TOKEN`) are loaded from environment variables (`.env.local`, gitignored) and never committed to source control.
 
-Only the current `main` branch, the version that is live, is supported.
+## Known Limitations
 
-## How it is protected
+- Passwordless/OAuth SSO is not implemented; authentication relies on 10-digit ID + password/DOB.
+- Automated dependency vulnerability scanning (e.g., Dependabot) is not currently configured in `.github/`.
 
-### Accounts
+## Reporting a Vulnerability
 
-| | |
-| --- | --- |
-| Sign-in | Passwords are checked against salted **scrypt** hashes. An unknown ID takes as long as a wrong password. |
-| Sessions | An `httpOnly`, `SameSite=Lax`, `Secure` cookie signed with HMAC-SHA-256, valid for 8 hours. It is tied to the password: changing or resetting it ends every other session. |
-| New passwords | At least 8 characters with a capital letter, small letter, number and symbol |
-| Guessing | Limited per account and per network ([numbers](API.md#limits)) |
-| Roles | Student or administrator, checked on the server for every request |
+If you discover a security vulnerability, please **do not** open a public GitHub issue. Report it privately to the maintainer:
 
-### Passwords administrators can read
+- **Email:** [Bhaanugali@gmail.com](mailto:Bhaanugali@gmail.com) / [2400030952@kluniversity.in](mailto:2400030952@kluniversity.in)
 
-The department asked for administrators to be able to tell students their password. This is a deliberate trade-off, so it is described here in full.
-
-- When a **student** chooses a password, the server stores the hash used for signing in **and** a copy encrypted with **AES-256-GCM**. Admin passwords have no such copy.
-- The key is derived from `SESSION_SECRET`, which exists only in the server's environment. A copy of the database alone does not reveal the passwords. Someone with **both** the database and that secret could read them.
-- The copy is tied to one student and one hash, so it cannot be moved to another account.
-- Only a signed-in administrator can request it, for one student at a time, and each request is recorded in `password_views`.
-- It is never part of any list, export or student answer.
-- Students are told on the page where they change their password, and asked not to reuse one from elsewhere.
-
-To end this practice: in `src/app/(frontend)/portal-api/auth/route.js` use `hashPassword` for students too, and remove `passwordCipher` from every student.
-
-### Data
-
-- Only listed fields can be written, and types are checked, so database operators cannot be passed in.
-- CSV exports neutralise text that Excel would run as a formula.
-- Error details stay in the server log. Users get a plain message.
-- Answers from the API are never cached.
-
-## For administrators
-
-- Change the first password at once and do not share accounts.
-- Remove admins who no longer need access.
-- Treat exports as confidential and delete them after use.
-- First passwords are easy to guess for someone who knows the student. Ask students to change theirs on the first day.
-
-## For maintainers
-
-- Secrets live only in Vercel and in a local `.env`.
-- If a secret or personal data was ever committed, change the secret and have the data removed from the Git history. A new commit does not remove it.
+Please include a description of the issue, affected routes or files, and steps to reproduce. We will acknowledge your report and work on a fix promptly.
