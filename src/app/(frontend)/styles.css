@@ -4073,6 +4073,13 @@ dd {
 
 body {
   font-family: var(--font-sans);
+  background: #fcf1da !important;
+}
+
+.portal-shell,
+.portal-main,
+main {
+  background: #fcf1da !important;
 }
 
 .portal-loading,
@@ -4081,7 +4088,7 @@ body {
   display: grid;
   place-content: center;
   text-align: center;
-  background: #f5f7fb;
+  background: #fcf1da;
   color: #24344d;
   gap: 14px
 }
