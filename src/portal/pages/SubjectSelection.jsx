@@ -63,7 +63,7 @@ export default function Subjects({ studentId, studentName, initialBucketId, sele
     <div className="subject-selection-page">
       <PageHeading
         title="Bucket-Wise Course Selection"
-        description="Choose one course from each academic bucket. Review credits, teaching components, and syllabus outlines. Your selections save automatically."
+        description="Select exactly one course option for each academic bucket. Your choices determine available faculty preferences."
         aside={
           <div className="subject-aside-meter-row">
             <div className="credit-meter">

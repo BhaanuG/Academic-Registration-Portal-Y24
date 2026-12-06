@@ -152,7 +152,7 @@ export default function Preferences({ studentId, studentName, initialBucketId, s
     <>
       <PageHeading
         title="Faculty Preferences"
-        description="Rank three faculty choices for Lecture. Each selected lecture section unlocks a dedicated sub-preference table to rank sub-sections (A, B, C) for Tutorial, Practical, and Skill."
+        description="Rank three faculty choices for Practical. Each selected section unlocks a dedicated sub-preference table to rank all allocated faculty members under that section."
         aside={
           <div className="flex items-center gap-3">
             <button
