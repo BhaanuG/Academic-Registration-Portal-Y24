@@ -210,10 +210,6 @@ export default function Profile({ studentId }) {
               </div>
             </div>
 
-            <p className="security-desc">
-              Ensure your account is protected with a strong password. Portal administrators can see the password you set here so they can help you sign in, so do not use one from your email, ERP or any other account.
-            </p>
-
             <form className="security-form" onSubmit={handlePasswordSubmit}>
               {/* Current Password Field */}
               <div className="field-block">
