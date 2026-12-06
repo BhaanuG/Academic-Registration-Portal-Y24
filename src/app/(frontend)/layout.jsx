@@ -26,6 +26,12 @@ const googleAnalyticsId = sanitizeHtmlAttribute(
   makeSiteSettings.analytics?.googleAnalyticsId,
 )
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+}
+
 export const metadata = {
   metadataBase: new URL("https://y24cse2registrations.klef.me"),
   manifest: "/manifest.webmanifest",
