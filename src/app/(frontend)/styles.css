@@ -4082,35 +4082,6 @@ main {
   background: #fcf1da !important;
 }
 
-/* Mobile & installed PWA app-like feel */
-html,
-body {
-  overscroll-behavior-y: contain;
-  -webkit-tap-highlight-color: transparent;
-}
-
-@media (max-width: 768px) {
-  body {
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  .login-page,
-  .login-shell {
-    min-height: 100dvh;
-    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .login-card {
-    margin: 0 auto;
-    width: 100%;
-    max-width: 420px;
-  }
-}
-
 .portal-loading,
 .admin-loading {
   min-height: 100vh;
