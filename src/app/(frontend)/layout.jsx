@@ -28,6 +28,7 @@ const googleAnalyticsId = sanitizeHtmlAttribute(
 
 export const metadata = {
   metadataBase: new URL("https://y24cse2registrations.klef.me"),
+  manifest: "/manifest.webmanifest",
   title,
   description,
   robots:
@@ -97,6 +98,9 @@ export default function RootLayout({ children }) {
         />
         {children}
         <BodyCustomCode html={customScripts?.bodyEnd} position="end" />
+        <Script id="sw-register" strategy="afterInteractive">
+          {`if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }`}
+        </Script>
       </body>
     </html>
   )

@@ -1,0 +1,24 @@
+{
+  "name": "KLEF Academic Registration Portal",
+  "short_name": "KLEF Portal",
+  "description": "KL University CSE-2: choose your semester subjects and faculty preferences.",
+  "start_url": "/3-2/GBS.php",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#fcf1da",
+  "theme_color": "#1e3a8a",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
