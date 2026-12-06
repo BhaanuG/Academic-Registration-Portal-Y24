@@ -1,4 +1,6 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { useNavigate } from "react-router";
+import { subjectBucketPath } from "../utils/routes";
 import PageHeading from "../components/common/PageHeading";
 import { buckets } from "../services/academicData";
 import {
@@ -14,12 +16,27 @@ import {
 } from "lucide-react";
 import OverlayPortal from "../components/common/OverlayPortal";
 
-export default function Subjects({ selections, setSelections, goTo }) {
-  const [active, setActive] = useState("C0");
+export default function Subjects({ studentId, studentName, initialBucketId, selections, setSelections, goTo }) {
+  const navigate = useNavigate();
+  const [active, setActive] = useState(() => initialBucketId || "C0");
   const [showResetModal, setShowResetModal] = useState(false);
   const [resetStatus, setResetStatus] = useState("");
 
+  useEffect(() => {
+    if (initialBucketId && buckets.some((b) => b.id === initialBucketId)) {
+      setActive(initialBucketId);
+    }
+  }, [initialBucketId]);
+
   const bucket = buckets.find((item) => item.id === active) || buckets[0];
+
+  useEffect(() => {
+    if (!studentId || !bucket) return;
+    const target = subjectBucketPath(studentId, studentName, bucket.id, bucket.title || bucket.name || bucket.id);
+    if (window.location.pathname !== target) {
+      navigate(target, { replace: true });
+    }
+  }, [studentId, studentName, bucket, navigate]);
 
   const selectedSubjects = useMemo(() => {
     return buckets

@@ -1,10 +1,10 @@
-import { useState } from "react";
-import { Link } from "react-router";
+import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router";
 import PageHeading from "../components/common/PageHeading";
 import PreferenceSelect from "../components/academic/PreferenceSelect";
 import { buckets, componentNames, faculty, sectionBase, sectionFor } from "../services/academicData";
 import { RotateCcw, AlertTriangle, CheckCircle2, X, Download, FileText, Users } from "lucide-react";
-import { HOME } from "../utils/routes";
+import { HOME, facultyPreferencePath } from "../utils/routes";
 import OverlayPortal from "../components/common/OverlayPortal";
 import {
   exportMyFacultyDirectoryPdf,
@@ -12,20 +12,42 @@ import {
 } from "../services/facultyDirectoryPdfService";
 import Select from "../components/common/Select";
 
-export default function Preferences({ studentId, selections, prefs, setPrefs, cluster }) {
+export default function Preferences({ studentId, studentName, initialBucketId, selections, prefs, setPrefs, cluster }) {
+  const navigate = useNavigate();
   const entries = buckets.map((bucket) => ({
     bucket,
     subject: bucket.subjects.find((subject) => subject.code === selections[bucket.id]),
   }));
-  const [activeBucket, setActiveBucket] = useState(entries[0].bucket.id);
+  const [activeBucket, setActiveBucket] = useState(() => initialBucketId || entries[0].bucket.id);
   const [showResetAllModal, setShowResetAllModal] = useState(false);
   const [showResetCurrentModal, setShowResetCurrentModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [isDownloading, setIsDownloading] = useState(false);
   const [resetStatus, setResetStatus] = useState("");
 
+  useEffect(() => {
+    if (initialBucketId && entries.some((e) => e.bucket.id === initialBucketId)) {
+      setActiveBucket(initialBucketId);
+    }
+  }, [initialBucketId]);
+
   const activeEntry = entries.find((entry) => entry.bucket.id === activeBucket) || entries[0];
   const subject = activeEntry.subject;
+
+  useEffect(() => {
+    if (!studentId || !activeEntry) return;
+    const target = facultyPreferencePath(
+      studentId,
+      studentName,
+      activeEntry.bucket.id,
+      activeEntry.bucket.title || activeEntry.bucket.name || activeEntry.bucket.id,
+      subject?.name || "unselected",
+      subject?.code || "none",
+    );
+    if (window.location.pathname !== target) {
+      navigate(target, { replace: true });
+    }
+  }, [studentId, studentName, activeEntry, subject, navigate]);
 
   const setPreference = (component, rank, value) => {
     if (!subject) return;

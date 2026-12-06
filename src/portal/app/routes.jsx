@@ -17,10 +17,10 @@ import { findStudentById } from "../services/studentData";
 import { HOME, portalPath, segmentPages, toTitleCase } from "../utils/routes";
 import RegistrationGuidelinesModal from "../components/common/RegistrationGuidelinesModal";
 
-function PortalRoute() {
+function PortalRoute({ forcedPage }) {
   const navigate = useNavigate();
-  const { studentId = "", studentName = "Student", pageName = "" } = useParams();
-  const page = segmentPages[pageName] || "overview";
+  const { studentId = "", studentName = "Student", pageName = "", bucketId = "" } = useParams();
+  const page = forcedPage || segmentPages[pageName] || "overview";
   const { studentId: authenticatedStudent, signOut, showGuidelines, dismissGuidelines } = useAuth();
   const studentRecord = useMemo(() => findStudentById(studentId), [studentId]);
   const currentStudentName = toTitleCase(studentRecord?.name || studentName || "Student");
@@ -48,12 +48,21 @@ function PortalRoute() {
       );
     if (page === "subjects")
       return (
-        <SubjectSelection selections={selections} setSelections={setSelections} goTo={setPage} />
+        <SubjectSelection
+          studentId={studentId}
+          studentName={currentStudentName}
+          initialBucketId={bucketId}
+          selections={selections}
+          setSelections={setSelections}
+          goTo={setPage}
+        />
       );
     if (page === "preferences")
       return (
         <FacultyPreferences
           studentId={studentId}
+          studentName={currentStudentName}
+          initialBucketId={bucketId}
           selections={selections}
           prefs={preferences}
           setPrefs={setPreferences}
@@ -135,7 +144,15 @@ export function PortalRoutes() {
         <Route path={HOME} element={<Login />} />
         <Route path="/3-2/Developer/G-Bhaanu-Sai.php" element={<Developer />} />
         <Route path="/3-2/Admin/G-Bhaanu-Sai/:pageName?" element={<Admin />} />
-        <Route path="/3-2/:studentId/:studentName/:pageName" element={<PortalRoute />} />
+        <Route path="/3-2/:studentId/:studentName/Student/:pageName" element={<PortalRoute />} />
+        <Route
+          path="/3-2/:studentId/:studentName/Student/Subject-Selection/:bucketId/:bucketSlug"
+          element={<PortalRoute forcedPage="subjects" />}
+        />
+        <Route
+          path="/3-2/:studentId/:studentName/Student/Faculty-Preferences/:bucketId/:bucketSlug/:courseName/:courseCodeSlug"
+          element={<PortalRoute forcedPage="preferences" />}
+        />
         {/* Addresses used to start with /KLEF: bookmarks and saved pages still work. */}
         <Route path="/KLEF/*" element={<WithoutPrefix />} />
         <Route path="*" element={<Navigate to={HOME} replace />} />
